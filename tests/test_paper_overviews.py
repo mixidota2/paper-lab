@@ -231,7 +231,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'trace-verifier-brittleness': ('25件', '0.250', '15〜36%'),
         'trajectory-deletion-prefix-cost': ('42条件', '9,400回', '26評価', '19評価'),
         'trial-by-trace-evidence-boundaries': ('95課題', '3,420回', '31.1%'),
-        'tsfm-sparse-event-ranking': ('5つ', '最大0.031', '30組中29組'),
+        'tsfm-sparse-event-ranking': ('5つ', '最大0.031', '30組中29組', '検証用データ', 'AmazonとM5'),
         'unipinrec': ('0.95%', '0.91%', '11.1%', '63.6%', 'PinRec', '後段の精密な順位付けは変えていません'),
         'walmart-demand-transfer': ('50カテゴリ', '代表5拠点', '誤差が小さくなった'),
         'whole-foods-shelf': ('7.5%', '6.7%', 'シミュレーション', '改装案は部門の面積', '過去の部門面積の分布と費用'),

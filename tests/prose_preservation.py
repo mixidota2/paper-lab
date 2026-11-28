@@ -237,6 +237,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = ono_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = sparse_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = sparse_inspection_full_prose_hash(root, path, expected, algorithm)
+    expected = tsfm_overview_reference_hash(root, path, expected, algorithm)
     expected = sgc_all_full_prose_hash(root, path, expected, algorithm)
     expected = tgr_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = genpage_reader_full_prose_hash(root, path, expected, algorithm)
@@ -4141,6 +4142,39 @@ def sparse_inspection_full_prose_hash(root, path, expected, algorithm='sha256'):
     return row['after'][algorithm]
 
 
+_TSFM_OVERVIEW_REFERENCE_FILES = {
+    'papers/tsfm-sparse-event-ranking/lab.yaml', 'papers/tsfm-sparse-event-ranking/README.md',
+}
+
+
+def _tsfm_overview_reference_row(root, path):
+    if path not in _TSFM_OVERVIEW_REFERENCE_FILES:
+        return None
+    rows = json.loads((root / 'tests/tsfm_overview_reference_receipt.json').read_text())
+    assert rows.keys() == _TSFM_OVERVIEW_REFERENCE_FILES
+    return rows[path]
+
+
+def tsfm_overview_reference_hash(root, path, expected, algorithm='sha256'):
+    row = _tsfm_overview_reference_row(root, path)
+    if row is None:
+        return expected
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_tsfm_overview_reference(root, path, raw):
+    row = _tsfm_overview_reference_row(root, path)
+    if row is None:
+        return raw
+    assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
+    old, new = row['old'].encode(), row['new'].encode()
+    assert raw.count(new) == 1, path
+    previous = raw.replace(new, old, 1)
+    assert hashlib.sha256(previous).hexdigest() == row['before']['sha256'], path
+    return previous
+
+
 def before_sparse_inspection_full_prose(root, path, content):
     import base64
     import zlib
@@ -4148,6 +4182,7 @@ def before_sparse_inspection_full_prose(root, path, content):
     row = sparse_inspection_full_prose_row(root, path)
     if row is None:
         return content
+    content = before_tsfm_overview_reference(root, path, content)
     assert hashlib.sha256(content).hexdigest() == row['after']['sha256'], path
     previous = zlib.decompress(base64.b64decode(row['prior_zlib_b64'], validate=True))
     assert hashlib.sha256(previous).hexdigest() == row['before']['sha256'], path
