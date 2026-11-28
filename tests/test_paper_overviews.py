@@ -9,7 +9,7 @@ import yaml
 
 from paper_lab.build import build
 from source_overview_corrections import before_hasterad_overview_correction
-from prose_preservation import before_shelf_comparison_overview, before_shelf_placement_overview
+from prose_preservation import before_shelf_comparison_overview, before_shelf_placement_overview, before_accuracy_rank_reading
 from prose_preservation import before_harness_bench_reader_assets
 from prose_preservation import before_agenttether_reader_assets
 from prose_preservation import before_dcdn_reader_assets
@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def before_full_article_rewrites(root, path, current):
+    current = before_accuracy_rank_reading(root, path, current)
     current = before_shelf_placement_overview(root, path, current)
     current = before_coral_reader_assets(root, path, current)
     current = before_unipinrec_reader_assets(root, path, current)
@@ -388,6 +389,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'static-constrained-gr',
                                      'deep-cross-division',
                                      'netflix-counterfactual-observability',
+                                     'accuracy-not-service-intermittent-demand',
                                      'sidinspector-mapping-diagnostics',
                                      'sidscope-diagnostics',
                                      'series-wise-validation',
