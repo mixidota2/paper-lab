@@ -2336,18 +2336,48 @@ def netflix_counterfactual_full_prose_row(root, path):
     return rows.get(path)
 
 
+NETFLIX_COUNTERFACTUAL_PAPER = 'papers/netflix-counterfactual-observability/lab.yaml'
+
+
+def _netflix_counterfactual_overview_receipt(root):
+    row = json.loads((root / 'tests/netflix_counterfactual_overview_receipt.json').read_text())
+    assert row['path'] == NETFLIX_COUNTERFACTUAL_PAPER
+    return row
+
+
+def netflix_counterfactual_overview_hash(root, path, expected, algorithm='sha256'):
+    if path != NETFLIX_COUNTERFACTUAL_PAPER:
+        return expected
+    row = _netflix_counterfactual_overview_receipt(root)
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_netflix_counterfactual_overview(root, path, raw):
+    if path != NETFLIX_COUNTERFACTUAL_PAPER:
+        return raw
+    row = _netflix_counterfactual_overview_receipt(root)
+    assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
+    old, new = row['old'].encode(), row['new'].encode()
+    assert raw.count(new) == 1, path
+    previous = raw.replace(new, old, 1)
+    assert hashlib.sha256(previous).hexdigest() == row['before']['sha256'], path
+    return previous
+
+
 def netflix_counterfactual_full_prose_hash(root, path, expected, algorithm='sha256'):
     row = netflix_counterfactual_full_prose_row(root, path)
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return netflix_counterfactual_overview_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_netflix_counterfactual_full_prose(root, path, current):
     row = netflix_counterfactual_full_prose_row(root, path)
     if row is None:
         return current
+    current = before_netflix_counterfactual_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):
