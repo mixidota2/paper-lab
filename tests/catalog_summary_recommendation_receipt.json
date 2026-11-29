@@ -1,0 +1,38 @@
+{
+  "papers/oneranker-ads/lab.yaml": {
+    "before": {
+      "sha256": "cd02dc7d8182100a09bd88f5ac8ac405c396adb68598ae35ed8e981060547a32",
+      "blob": "71577879cfa5a86d66093b9fad2103fc1fb52dae"
+    },
+    "after": {
+      "sha256": "bf56d76c7c6c3f639e2ded5a793d4f06b5d1e885555fc49cc8c7e3ff2278d47d",
+      "blob": "98abd8441e782aceb04e8e5655834cb5effe863c"
+    },
+    "old": "summary: TencentのOneRankerは、広告候補の生成と予備順位付けを一つのモデルにまとめる。候補を生成したときの情報を順位付けで使い、学習時には順位付けの情報を生成側へ戻す。既存の精密ランキングは残した。",
+    "new": "summary: \"Tencentの著者は広告候補の生成と予備順位付けを一つのモデルにまとめ、最後の順位付けは従来どおり残した。Weixin Channelsの配信5%段階では、クリックや購入などを重視する広告の取扱高（GMV-Normal）が1.34%増え、費用は0.72%増えた。全面展開後に一部を旧方式に戻した別の比較では、新方式の取扱高が2%高かったと著者は報告した。\""
+  },
+  "papers/rest-sequence-ranking/lab.yaml": {
+    "before": {
+      "sha256": "673196d04859daacdc50c6684441c38f0439d4df9bcbb3f266d868ae44d03c04",
+      "blob": "521e5a2bfb722b9d2b656d170ba2d3891ea3a1cc"
+    },
+    "after": {
+      "sha256": "f698e0290fb5867fde4d8941cfcfe27217575ca5413ba3ab29929be697d35dcc",
+      "blob": "cf72448deebba71e2cd8af6ce5eb5b26d01d7428"
+    },
+    "old": "summary: ReSTは、行動履歴を使う側の予測にも正解から直接勾配が届くようにして学習する。配信時は、同じ要求に含まれる候補が行動履歴の計算結果を共有する。",
+    "new": "summary: \"ReSTは利用者の行動履歴を配信リクエストごとに一度だけ処理し、その結果を候補広告の順位付けに使い回す。著者はTikTok Shop Adsで1週間のA/Bテストを行い、既存の順位付けモデルのうち履歴を処理する部分だけをReSTに置き換えた。応答時間の99パーセンタイルを50ミリ秒以内に抑えた構成で、既存モデルに比べオンラインAUCが1.31%、収益関連指標のAdvertiser Valueが11.93%上がった。\""
+  },
+  "papers/pinterest-causal-retrieval-shopping/lab.yaml": {
+    "before": {
+      "sha256": "210af3812c9b0929d3b8a583559c8f159c0517fd2e91bc6f71dfcf2881dadaa0",
+      "blob": "a3c80bde92cc276f7b473f0c096d4a68aa889d72"
+    },
+    "after": {
+      "sha256": "fedd315a909249933d55d87168fb946c1ae5314c220346af798785bdd2ed7400",
+      "blob": "9f1d272eb7e41c0e5f349e1a941436cd75f4864d"
+    },
+    "old": "summary: Pinterestは、ピンを開いたときに買い物向けの候補を追加で探すかを決める。無作為に呼び出しを切り替えた記録でしきい値の候補を比べ、本番では呼んだ場合の予測値を使う。",
+    "new": "summary: \"Pinterestの著者は、ピンの詳細画面で買い物向けの候補を追加で探すかをリクエストごとに判断する方法を提案した。候補を探すかどうかを無作為に変えた記録を使い、本番で使うしきい値を選んだ。本番実験で候補を探す処理が約40%減った群では、ピンの詳細画面での保存件数が1.10%増えた。購入に近い行動の指標には統計的に明確な差が出なかった。\""
+  }
+}

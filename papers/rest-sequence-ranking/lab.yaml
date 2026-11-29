@@ -35,7 +35,7 @@ related_threads:
 - when-complex-ranking-is-worth-it
 - user-history-context-design
 status: published
-summary: ReSTは、行動履歴を使う側の予測にも正解から直接勾配が届くようにして学習する。配信時は、同じ要求に含まれる候補が行動履歴の計算結果を共有する。
+summary: "ReSTは利用者の行動履歴を配信リクエストごとに一度だけ処理し、その結果を候補広告の順位付けに使い回す。著者はTikTok Shop Adsで1週間のA/Bテストを行い、既存の順位付けモデルのうち履歴を処理する部分だけをReSTに置き換えた。応答時間の99パーセンタイルを50ミリ秒以内に抑えた構成で、既存モデルに比べオンラインAUCが1.31%、収益関連指標のAdvertiser Valueが11.93%上がった。"
 figures: []
 core_idea:
   author_claim: |-

@@ -6,11 +6,12 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 import yaml
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_oneranker_full_prose
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/oneranker-ads/'
 def src(name):
-    c=(ROOT/(P+name)).read_bytes()
+    c=before_catalog_summary(ROOT,P+name,(ROOT/(P+name)).read_bytes())
     return c,before_oneranker_full_prose(ROOT,P+name,c)
 
 def test_oneranker_pins_versions_and_distinguishes_test_stages():
