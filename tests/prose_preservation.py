@@ -4580,13 +4580,46 @@ def lab_public_guide_hash(root,path,expected,algorithm='sha256'):
     if row is None:
         return expected
     assert expected==row['before'][algorithm],path
-    return shelf_prelaunch_hash(root,path,row['after'][algorithm],algorithm)
+    return store_layout_akella_hash(
+        root, path, shelf_prelaunch_hash(root,path,row['after'][algorithm],algorithm), algorithm
+    )
+
+
+STORE_LAYOUT_AKELLA = 'guides/store-layout-fixed-counts.md'
+
+
+def store_layout_akella_receipt(root):
+    return json.loads((root / 'tests/store_layout_akella_receipt.json').read_text())
+
+
+def store_layout_akella_hash(root, path, expected, algorithm):
+    if path != STORE_LAYOUT_AKELLA:
+        return expected
+    receipt = store_layout_akella_receipt(root)
+    assert receipt['path'] == path
+    assert expected == receipt['before'][algorithm], path
+    return receipt['after'][algorithm]
+
+
+def before_store_layout_akella(root, path, current):
+    if path != STORE_LAYOUT_AKELLA:
+        return current
+    receipt = store_layout_akella_receipt(root)
+    assert receipt['path'] == path
+    assert hashlib.sha256(current).hexdigest() == receipt['after']['sha256'], path
+    for marker, addition in reversed(receipt['insertions']):
+        marker, addition = marker.encode(), addition.encode()
+        assert current.count(addition + marker) == 1, path
+        current = current.replace(addition + marker, marker, 1)
+    assert hashlib.sha256(current).hexdigest() == receipt['before']['sha256'], path
+    return current
 
 
 def before_lab_public_guide(root,path,current):
     row=lab_public_guide_row(root,path)
     if row is None:
         return current
+    current = before_store_layout_akella(root, path, current)
     current = before_shelf_prelaunch_revision(root,path,current)
     assert hashlib.sha256(current).hexdigest()==row['after']['sha256'],path
     lines=current.decode().splitlines(keepends=True)
