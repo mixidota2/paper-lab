@@ -3,6 +3,8 @@ import hashlib
 import json
 import re
 
+from catalog_summary_revision import catalog_summary_hash
+
 from shelf_prelaunch_revision import before_shelf_prelaunch_revision, shelf_prelaunch_hash
 
 from overview_predicate_revisions import before_overview_predicate_revision, overview_predicate_hash
@@ -253,7 +255,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = contextual_all_full_prose_hash(root, path, expected, algorithm)
     expected = trace_all_full_prose_hash(root, path, expected, algorithm)
     expected = trial_trace_all_full_prose_hash(root, path, expected, algorithm)
-    return lab_public_guide_hash(root, path, expected, algorithm)
+    expected = lab_public_guide_hash(root, path, expected, algorithm)
+    return catalog_summary_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):

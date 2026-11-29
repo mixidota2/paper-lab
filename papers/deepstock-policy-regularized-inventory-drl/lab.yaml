@@ -22,7 +22,7 @@ urls:
 verdict: Must Read
 status: published
 question: モデルの出力を目標在庫や需要の係数にすると、発注量はどう決まるか
-summary: DeepStockでは、強化学習モデルの出力を目標在庫や需要の係数として使い、発注量を式で計算します。著者は、表せる発注ルールの範囲を狭めずに学習できると説明し、AlibabaがTmallで在庫を持つ商品のうち、同社が補充を管理する全対象に導入したと報告しました。Labは発注量を求める式だけを検証しました。
+summary: "DeepStockでは強化学習モデルが目標在庫などを出し、在庫の式が発注量を決めます。著者は2025年4月のAlibabaの実績を、同じ月の条件で従来方式を動かしたシミュレーションと比べました。在庫回転日数は海外商品で1日、国内商品で2日短く、欠品率に明確な差はありませんでした。"
 verification:
   mechanism: PARTIAL
   performance: NOT TESTED

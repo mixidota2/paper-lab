@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
+
 from prose_preservation import (
     before_assortment_observation_reader_assets,
     assortment_observation_reader_assets_rows,
@@ -25,7 +27,7 @@ def test_exact_assortment_reader_assets():
         'interactive.js','lab.yaml','mapping.md','method.md','results.json','run.py',
     )}
     for path,row in rows.items():
-        now=(ROOT/path).read_bytes()
+        now=before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())
         prior=before_assortment_observation_reader_assets(ROOT,path,now)
         assert hashlib.sha256(now).hexdigest()==row['after_sha256']
         assert hashlib.sha256(prior).hexdigest()==row['before_sha256']
@@ -43,7 +45,7 @@ def test_exact_assortment_reader_assets():
 def test_assortment_source_and_calculations_unchanged_except_prose():
     def contents(name):
         path=PREFIX+name
-        now=(ROOT/path).read_bytes()
+        now=before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())
         return before_assortment_observation_reader_assets(ROOT,path,now),now
 
     def python_logic(data):

@@ -11,6 +11,8 @@ import subprocess
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
+
 from prose_preservation import before_shelf_placement_overview, placement_options_full_rewrite_hash, restored_before_paper_overview
 from test_placement_model_reader_prose import before_placement_model_reader_prose
 
@@ -90,6 +92,7 @@ def test_exact_rewrite_identities(algorithm):
     for n in NAMES:
         path = f'{DIR}/{n}'
         a,b = inputs(n)
+        b = before_catalog_summary(ROOT, path, b)
         b = restored_before_paper_overview(ROOT, path, before_shelf_placement_overview(ROOT, path, b))
         assert placement_options_full_rewrite_hash(ROOT,path,digest(a),algorithm)==digest(b)
         with pytest.raises(AssertionError):
