@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from field_reading_revision import before_field_reading
 
 from prose_preservation import (
     STORE_LAYOUT_AKELLA,
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_distance_study_is_an_exact_addition_to_the_published_guide():
     path = STORE_LAYOUT_AKELLA
     receipt = store_layout_akella_receipt(ROOT)
-    current = (ROOT / path).read_bytes()
+    current = before_field_reading(ROOT, path, (ROOT / path).read_bytes())
     original = subprocess.check_output(
         ['git', 'show', f"{receipt['base']}:{path}"], cwd=ROOT
     )
