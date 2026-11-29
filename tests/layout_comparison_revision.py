@@ -9,17 +9,34 @@ def comparisons(root):
     assert rows.keys()==PATHS
     return rows
 
+def observation(root,path):
+    row=json.loads((root/'tests/layout_observation_receipt.json').read_text())
+    assert row['path']=='guides/store-layout-fixed-counts.md'
+    return row if path==row['path'] else None
+
 def layout_comparison_hash(root,path,expected,algorithm):
     if path not in PATHS:
         return expected
     row=comparisons(root)[path]
     assert expected==row['before'][algorithm],path
-    return row['after'][algorithm]
+    middle=row['after'][algorithm]
+    extension=observation(root,path)
+    if extension is None:
+        return middle
+    assert middle==extension['before'][algorithm],path
+    return extension['after'][algorithm]
 
 def before_layout_comparison(root,path,current):
     if path not in PATHS:
         return current
     row=comparisons(root)[path]
+    extension=observation(root,path)
+    if extension is not None:
+        assert sha256(current).hexdigest()==extension['after']['sha256'],path
+        insertion=extension['insertion'].encode()
+        assert current.count(insertion)==1,path
+        current=current.replace(insertion,b'',1)
+        assert sha256(current).hexdigest()==extension['before']['sha256'],path
     assert sha256(current).hexdigest()==row['after']['sha256'],path
     for a,b in reversed(row['changes']):
         a,b=a.encode(),b.encode()
