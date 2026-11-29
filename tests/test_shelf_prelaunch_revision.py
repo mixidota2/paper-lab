@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 import pytest
+from layout_comparison_revision import before_layout_comparison
 from field_reading_revision import before_field_reading
 
 from paper_lab.build import build
@@ -14,7 +15,8 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def test_exact_insertion_has_unchanged_evidence_and_known_identity():
     row=receipt(ROOT)
-    actual=before_field_reading(ROOT,PATH,(ROOT/PATH).read_bytes())
+    prior_copy=before_layout_comparison(ROOT,PATH,(ROOT/PATH).read_bytes())
+    actual=before_field_reading(ROOT,PATH,prior_copy)
     prior=before_shelf_prelaunch_revision(ROOT,PATH,actual)
     def identity(data):
         return {'sha256':sha256(data).hexdigest(),'blob':sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()}
