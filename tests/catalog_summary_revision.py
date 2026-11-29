@@ -3,13 +3,18 @@ from hashlib import sha256
 import json
 
 SLUGS = ('assortment-observation-budget', 'deepstock-policy-regularized-inventory-drl', 'shelf-placement-options')
-PATHS = {f'papers/{s}/lab.yaml' for s in SLUGS}
+RETAIL_SLUGS = ('inventory-common-threshold-history','evaluation-choices-forecasting-leaderboard','hasterad-retail-substitution')
+FIRST_PATHS = {f'papers/{s}/lab.yaml' for s in SLUGS}
+RETAIL_PATHS = {f'papers/{s}/lab.yaml' for s in RETAIL_SLUGS}
+PATHS = FIRST_PATHS | RETAIL_PATHS
 
 
 def catalog_summary_rows(root):
     rows = json.loads((root/'tests/catalog_summary_receipt.json').read_text())
-    assert rows.keys() == PATHS
-    return rows
+    retail = json.loads((root/'tests/catalog_summary_retail_receipt.json').read_text())
+    assert rows.keys() == FIRST_PATHS and retail.keys() == RETAIL_PATHS
+    assert rows.keys().isdisjoint(retail)
+    return {**rows, **retail}
 
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
