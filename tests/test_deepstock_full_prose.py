@@ -6,6 +6,8 @@ import subprocess
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
+
 from prose_preservation import before_deepstock_full_prose, deepstock_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +25,7 @@ def test_deepstock_keeps_a_strict_reversible_source_record():
     touched = {'README.md', 'lab.yaml', 'mapping.md', 'method.md', 'results.json', 'run.py'}
     assert records.keys() == {f'{FOLDER}/{item}' for item in touched} | {'paper_lab/deepstock01.py'}
     for p, h in records.items():
-        now = (ROOT / p).read_bytes()
+        now = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
         original = previous(p)
         assert now != original
         assert before_deepstock_full_prose(ROOT, p, now) == original
