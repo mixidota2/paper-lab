@@ -6,6 +6,8 @@ import subprocess
 
 import pytest
 
+from test_supply_catalog import before_oct29_reader_index
+
 BASE = "bc485bea160a4cc8c0c5f843e98b6ff63675ca75"
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = Path("research-data/evidence-notes")
@@ -46,7 +48,7 @@ def test_japanese_reading_preserves_original_and_its_sources(original, companion
 def test_index_links_both_editions_without_modifying_historical_clarification():
     name = "checks-2026-10-22-retail-clarifier.md"
     assert current(name) == initial(name)
-    before, after = initial("README.md"), current("README.md")
+    before, after = initial("README.md"), before_oct29_reader_index(current("README.md"))
     assert sha256(after).hexdigest() == "cb305d82c6197d1bdacd74b2c9d49947b3cd4601eb1171b91732c6627b30e70a"
     first, rest = after.split("## 日本語で開ける10月22日と27日の記録\n".encode(), 1)
     inserted, final = rest.split("## 間違えやすい数値の補足\n".encode(), 1)

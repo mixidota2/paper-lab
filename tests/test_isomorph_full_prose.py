@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_isomorph_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ def test_isomorph_exact_before_after_and_unchanged_paper_facts():
     }
     before = {}
     for p, row in manifest.items():
-        final = (ROOT / p).read_bytes()
+        final = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
         assert sha256(final).hexdigest() == row['after']['sha256']
         before[p] = before_isomorph_full_prose(ROOT, p, final)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']

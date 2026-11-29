@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_diff_projection_full_prose, diff_projection_full_prose_hash
 
 
@@ -19,7 +20,7 @@ def test_exact_reversible_prose_and_single_renderer_scope():
     assert set(rows) == {'paper_lab/projection01.py', *(f'{PAPER}/{n}' for n in
                          ('README.md', 'lab.yaml', 'method.md', 'mapping.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = (ROOT / path).read_bytes()
+        current = before_catalog_summary(ROOT, path, (ROOT / path).read_bytes())
         before = before_diff_projection_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         for key, digest in (

@@ -6,7 +6,9 @@ SLUGS = ('assortment-observation-budget', 'deepstock-policy-regularized-inventor
 RETAIL_SLUGS = ('inventory-common-threshold-history','evaluation-choices-forecasting-leaderboard','hasterad-retail-substitution')
 FIRST_PATHS = {f'papers/{s}/lab.yaml' for s in SLUGS}
 RETAIL_PATHS = {f'papers/{s}/lab.yaml' for s in RETAIL_SLUGS}
-PATHS = FIRST_PATHS | RETAIL_PATHS
+SUPPLY_SLUGS = ('diff-projection-feasible-multi-echelon-inventory','invevolve-whitebox-inventory-evolution','isomorph-supply-chain-digital-twin')
+SUPPLY_PATHS = {f'papers/{s}/lab.yaml' for s in SUPPLY_SLUGS}
+PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS
 
 
 def catalog_summary_rows(root):
@@ -14,7 +16,9 @@ def catalog_summary_rows(root):
     retail = json.loads((root/'tests/catalog_summary_retail_receipt.json').read_text())
     assert rows.keys() == FIRST_PATHS and retail.keys() == RETAIL_PATHS
     assert rows.keys().isdisjoint(retail)
-    return {**rows, **retail}
+    supply = json.loads((root/'tests/catalog_summary_supply_receipt.json').read_text())
+    assert supply.keys() == SUPPLY_PATHS and (rows.keys() | retail.keys()).isdisjoint(supply)
+    return {**rows, **retail, **supply}
 
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
