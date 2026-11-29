@@ -16,7 +16,7 @@ def test_inventory_threshold_includes_equality_and_explains_clock():
     lab = yaml.safe_load((source / 'lab.yaml').read_text())
     method = (source / 'method.md').read_text()
     ui = (source / 'interactive.html').read_text()
-    assert '閾値に達したら発注' in lab['summary']
+    assert '閾値に達した商品単位を発注' in lab['summary']
     assert 'zₜ(u)≥ρ' in method
     assert '閾値を超え' not in lab['summary'] + method
     assert '共通閾値ρに達した単位を発注' in ui

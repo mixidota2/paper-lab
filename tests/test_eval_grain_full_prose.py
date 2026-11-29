@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from paper_lab.batch28 import widget
 from prose_preservation import before_reasoncast_all_full_prose, before_eval_grain_full_prose, before_onetrans_full_prose
 
@@ -23,7 +24,8 @@ def test_eval_grain_exact_receipt_numbers_and_other_renderer_branches():
     }
     before = {}
     for p, row in files.items():
-        cur = before_onetrans_full_prose(ROOT, p, before_reasoncast_all_full_prose(ROOT,p,(ROOT / p).read_bytes()))
+        reviewed = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
+        cur = before_onetrans_full_prose(ROOT, p, before_reasoncast_all_full_prose(ROOT, p, reviewed))
         assert sha256(cur).hexdigest() == row['after']['sha256']
         before[p] = before_eval_grain_full_prose(ROOT, p, cur)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']

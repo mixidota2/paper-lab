@@ -5,6 +5,7 @@ import hashlib
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from source_overview_corrections import (
     HASTERAD,
     ORPR_ARCHIVE,
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_only_reviewed_overview_changed():
-    raw = (ROOT / HASTERAD).read_bytes()
+    raw = before_catalog_summary(ROOT, HASTERAD, (ROOT / HASTERAD).read_bytes())
     before = before_hasterad_overview_correction(ROOT, HASTERAD, raw)
     old, new = map(yaml.safe_load, (before, raw))
     overview = new['sections'].pop('overview')
@@ -34,7 +35,7 @@ def test_only_reviewed_overview_changed():
 @pytest.mark.parametrize('algorithm', ['sha256', 'blob'])
 def test_exact_receipt_rejects_other_bytes(path, algorithm):
     row = _receipt(ROOT)['files'][path]
-    body = (ROOT / path).read_bytes()
+    body = before_catalog_summary(ROOT, path, (ROOT / path).read_bytes())
     actual = (hashlib.sha256(body).hexdigest() if algorithm == 'sha256'
               else hashlib.sha1(f'blob {len(body)}\0'.encode() + body).hexdigest())
     assert source_overview_correction_hash(ROOT, path, row['before'][algorithm], algorithm) == actual
