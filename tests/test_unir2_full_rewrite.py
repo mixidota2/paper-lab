@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_unir2_full_rewrite, unir2_full_rewrite_hash
 from prose_preservation import before_unir2_reader_assets
 
@@ -14,7 +15,7 @@ P = 'papers/unir2-sequence-unify/'
 
 def test_rewrite_preserves_reviewed_overview_sources_and_results():
     lab = ROOT / (P + 'lab.yaml')
-    actual = before_unir2_reader_assets(ROOT,P+lab.name,lab.read_bytes())
+    actual = before_unir2_reader_assets(ROOT,P+lab.name,before_catalog_summary(ROOT,P+lab.name,lab.read_bytes()))
     new = yaml.safe_load(actual)
     prior = yaml.safe_load(before_unir2_full_rewrite(ROOT, P + lab.name, actual))
     for key in ('urls', 'verification'):
@@ -35,7 +36,7 @@ def test_exact_scope_guard_rejects_unreviewed_content():
     rows = json.loads((ROOT / 'tests/unir2_full_rewrite_hashes.json').read_text())['files']
     assert rows.keys() == {P+i for i in ('lab.yaml','README.md','method.md','mapping.md','figures/isolation.svg','figures/mask.svg','figures/sequence.svg','figures/serving.svg')}
     for path,row in rows.items():
-        raw = before_unir2_reader_assets(ROOT,path,(ROOT/path).read_bytes())
+        raw = before_unir2_reader_assets(ROOT,path,before_catalog_summary(ROOT,path,(ROOT/path).read_bytes()))
         for alg, current in [('sha256', hashlib.sha256(raw).hexdigest()),
                              ('blob', hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())]:
             assert current == row['after_'+alg] == unir2_full_rewrite_hash(ROOT,path,row['before_'+alg],alg)

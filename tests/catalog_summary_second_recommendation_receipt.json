@@ -1,0 +1,38 @@
+{
+  "papers/case-against-generation-retrieval/lab.yaml": {
+    "before": {
+      "sha256": "0c0804f456bfccd97af6859a2f5ea5384ae7324fffa75cb07ba1a5afc46ce159",
+      "blob": "2f53ae1b3d4f71bf01dd32b32bc226b23234ffc5"
+    },
+    "after": {
+      "sha256": "815b9a5ef3db00a2cd1b26cc0f8466554da063adb59d18a293e38abe0fcd92b0",
+      "blob": "6c641be9e1af12b348025fd8fea9e1241cd175c0"
+    },
+    "old": "summary: Metaの研究チームは言語モデルで利用者と商品をそれぞれベクトルに変え、ベクトル索引から推薦候補を探した。検索モデルは、利用者と商品を一緒に読む教師から、候補間の関連度を学ぶ。",
+    "new": "summary: \"Metaの著者は利用者の履歴と商品を別々にベクトルに変えて候補を探すモデルに、両方を一緒に読む教師モデルの判断を学ばせた。Amazonの公開データ3種類では、実際に次に選んだ商品が上位10件に入る割合が、生成型のOneRec-Thinkの論文掲載値より4.3〜35.3%高かった。一方、上位5件で正解がどれだけ上位にあるかを重視する指標（NDCG@5）では、3種類すべてで下回った。\""
+  },
+  "papers/unipinrec/lab.yaml": {
+    "before": {
+      "sha256": "01d1ce5b59b5a5f16bc438c56eaacafd244ed3e7a4d3a38f041cbc8dac6e35e1",
+      "blob": "2535ca019eb64734ee4fa9ba55487f9fb27466cc"
+    },
+    "after": {
+      "sha256": "5ac69fbad02439485d6e3ea0b9522028485ce585939213b064593406b9d3c906",
+      "blob": "e23f279944aefa264fd52ec2fc529721a12bd1d8"
+    },
+    "old": "summary: PinterestのUniPinRecは、候補生成が利用者の履歴を読んだ結果を、順位付けに渡す。候補生成は索引で商品を探し、順位付けは候補を履歴に照合して行動確率を出す。二つの仕事を残したまま、履歴だけを読み直さずに済むようにする。",
+    "new": "summary: \"PinterestのUniPinRecは利用者の履歴を候補検索で一度だけ処理し、その結果を使って候補に予備順位を付ける。本番のA/Bテストでは、候補検索だけを行うPinRecに比べ、ボードの内容に合うピンを勧める画面で保存が0.95%、プッシュ通知を開いた利用者が0.91%増えた。後段の精密な順位付けは両群で同じだった。\""
+  },
+  "papers/unir2-sequence-unify/lab.yaml": {
+    "before": {
+      "sha256": "0f07a6a5ebf49e297b42f90fd500abcaa80f084533f75744ca95f4466a527717",
+      "blob": "4ea1f02b4e740cd39c0224b95506b6cd934ba770"
+    },
+    "after": {
+      "sha256": "be5aea0624f78ab9324224c08b99454c198155c4b33abe7daf567e9ab8caefdf",
+      "blob": "df4c07de73569680937efbaf19206e1c00e250ad"
+    },
+    "old": "summary: UniR²はライブ配信の候補を作る途中の情報を使って、候補に点数を付ける。Kuaishouが本番で置き換えたのは、候補を探す処理と最終順位付けの前に候補を絞る処理である。",
+    "new": "summary: \"Kuaishouの著者はライブ配信の候補を生成する途中の情報を使って、その候補に予備順位を付けるUniR²を提案した。トラフィックの5%を対象にした2週間のA/Bテストでは、既存の候補検索と予備順位付けを同時に置き換えた。既存構成に比べ、Kuaishouでは再生回数が1.177%、Kuaishou Liteでは投げ銭総額が2.569%増えた。\""
+  }
+}
