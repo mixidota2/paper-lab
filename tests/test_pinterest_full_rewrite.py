@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_pinterest_reader_full_prose, before_pinterest_full_rewrite, pinterest_full_rewrite_hash
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/pinterest-causal-retrieval-shopping/'
@@ -12,8 +13,8 @@ P='papers/pinterest-causal-retrieval-shopping/'
 
 def test_full_article_keeps_the_reviewed_overview_and_working_example():
     y=ROOT/(P+'lab.yaml')
-    new=yaml.safe_load(before_pinterest_reader_full_prose(ROOT,P+y.name,y.read_bytes()))
-    prior=yaml.safe_load(before_pinterest_full_rewrite(ROOT,P+y.name,before_pinterest_reader_full_prose(ROOT,P+y.name,y.read_bytes())))
+    new=yaml.safe_load(before_pinterest_reader_full_prose(ROOT,P+y.name,before_catalog_summary(ROOT,P+y.name,y.read_bytes())))
+    prior=yaml.safe_load(before_pinterest_full_rewrite(ROOT,P+y.name,before_pinterest_reader_full_prose(ROOT,P+y.name,before_catalog_summary(ROOT,P+y.name,y.read_bytes()))))
     assert new['sections']['overview']==prior['sections']['overview']
     assert new['sections']['method']==prior['sections']['method']
     assert new['urls']==prior['urls'] and new['verification']==prior['verification']
@@ -35,7 +36,7 @@ def test_only_exact_new_files_advance_the_guard():
     rows=json.loads((ROOT/'tests/pinterest_full_rewrite_hashes.json').read_text())['files']
     assert rows.keys()=={P+i for i in ('lab.yaml','README.md','method.md','mapping.md')}
     for p,row in rows.items():
-        raw=before_pinterest_reader_full_prose(ROOT,p,(ROOT/p).read_bytes())
+        raw=before_pinterest_reader_full_prose(ROOT,p,before_catalog_summary(ROOT,p,(ROOT/p).read_bytes()))
         for alg,current in [('sha256',hashlib.sha256(raw).hexdigest()),
                 ('blob',hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())]:
             assert current==row['after_'+alg]==pinterest_full_rewrite_hash(ROOT,p,row['before_'+alg],alg)

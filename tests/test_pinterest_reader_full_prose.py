@@ -7,6 +7,7 @@ import sys
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_pinterest_reader_full_prose, pinterest_reader_full_prose_hash
 
 R=Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ def test_pinterest_exact_editorial_transition_leaves_numerical_output(tmp_path):
     assert rows.keys()=={P+n for n in ('README.md','lab.yaml','mapping.md','method.md','results.json','run.py')}
     old=None
     for p in rows:
-        post=(R/p).read_bytes()
+        post=before_catalog_summary(R,p,(R/p).read_bytes())
         prior=before_pinterest_reader_full_prose(R,p,post)
         assert (prior==post)==(p==P+'method.md')
         assert pinterest_reader_full_prose_hash(R,p,hashlib.sha256(prior).hexdigest())==hashlib.sha256(post).hexdigest()

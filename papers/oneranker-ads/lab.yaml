@@ -30,7 +30,7 @@ related_threads:
 - generative-rec-vs-retrieval
 status: published
 question: 広告の候補を探すモデルに、順位付けの情報をどう渡すか
-summary: TencentのOneRankerは、広告候補の生成と予備順位付けを一つのモデルにまとめる。候補を生成したときの情報を順位付けで使い、学習時には順位付けの情報を生成側へ戻す。既存の精密ランキングは残した。
+summary: "Tencentの著者は広告候補の生成と予備順位付けを一つのモデルにまとめ、最後の順位付けは従来どおり残した。Weixin Channelsの配信5%段階では、クリックや購入などを重視する広告の取扱高（GMV-Normal）が1.34%増え、費用は0.72%増えた。全面展開後に一部を旧方式に戻した別の比較では、新方式の取扱高が2%高かったと著者は報告した。"
 source_review:
   checked: '2026-09-11'
   scope: 提供PDFを主資料に、arXiv HTMLの対応箇所を照合。著者報告の独立再現ではない。

@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 import runpy
 import yaml
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_forecast_critic_all_full_prose, before_rest_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ def test_rest_reference_and_other_shared_runner_outputs(tmp_path):
 
 def test_rest_primary_overview_formula_and_gradient_boundary():
     filename='papers/'+SLUG+'/lab.yaml'
-    raw=(ROOT/filename).read_bytes()
+    raw=before_catalog_summary(ROOT,filename,(ROOT/filename).read_bytes())
     new,old=map(yaml.safe_load,(raw,before_rest_full_prose(ROOT,filename,raw)))
     assert new['sections']['overview']==old['sections']['overview']
     assert new['verification']==old['verification']

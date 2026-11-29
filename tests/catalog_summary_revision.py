@@ -12,7 +12,9 @@ DEMAND_SLUGS = ('exaone-demand-routed-tsfm','discounted-perishables-forecast')
 DEMAND_PATHS = {f'papers/{s}/lab.yaml' for s in DEMAND_SLUGS}
 THREE_RESULTS_SLUGS = ('deep-cross-division','harness-bench','forecast-critic')
 THREE_RESULTS_PATHS = {f'papers/{s}/lab.yaml' for s in THREE_RESULTS_SLUGS}
-PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS | DEMAND_PATHS | THREE_RESULTS_PATHS
+RECOMMENDATION_SLUGS = ('oneranker-ads','rest-sequence-ranking','pinterest-causal-retrieval-shopping')
+RECOMMENDATION_PATHS = {f'papers/{s}/lab.yaml' for s in RECOMMENDATION_SLUGS}
+PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS | DEMAND_PATHS | THREE_RESULTS_PATHS | RECOMMENDATION_PATHS
 
 
 def catalog_summary_rows(root):
@@ -27,7 +29,10 @@ def catalog_summary_rows(root):
     prior = {**rows, **retail, **supply, **demand}
     result = json.loads((root/'tests/catalog_summary_three_results_receipt.json').read_text())
     assert result.keys() == THREE_RESULTS_PATHS and prior.keys().isdisjoint(result)
-    return {**prior, **result}
+    earlier = {**prior, **result}
+    recs = json.loads((root/'tests/catalog_summary_recommendation_receipt.json').read_text())
+    assert recs.keys() == RECOMMENDATION_PATHS and earlier.keys().isdisjoint(recs)
+    return {**earlier, **recs}
 
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
