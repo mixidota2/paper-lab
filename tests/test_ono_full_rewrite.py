@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import pytest
+from field_reading_revision import before_field_reading
 import yaml
 
 from prose_preservation import before_ono_reader_all_full_prose, before_ono_full_rewrite, ono_full_rewrite_hash
@@ -27,7 +28,7 @@ def test_exact_ono_custody_rejects_unreviewed_source():
     ledger = json.loads((ROOT/'tests/ono_full_rewrite_hashes.json').read_text())['files']
     assert set(ledger) == {P+key for key in NAMES} | {W}
     for path, row in ledger.items():
-        final = before_ono_reader_all_full_prose(ROOT, path, (ROOT/path).read_bytes())
+        final = before_ono_reader_all_full_prose(ROOT, path, before_field_reading(ROOT, path, (ROOT/path).read_bytes()))
         old = before_ono_full_rewrite(ROOT, path, final)
         for alg in ('blob', 'sha256'):
             before, after = identities(old)[alg], identities(final)[alg]

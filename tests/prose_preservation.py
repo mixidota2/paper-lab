@@ -4,6 +4,7 @@ import json
 import re
 
 from catalog_summary_revision import catalog_summary_hash
+from field_reading_revision import before_field_reading, field_reading_hash
 
 from shelf_prelaunch_revision import before_shelf_prelaunch_revision, shelf_prelaunch_hash
 
@@ -256,7 +257,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = trace_all_full_prose_hash(root, path, expected, algorithm)
     expected = trial_trace_all_full_prose_hash(root, path, expected, algorithm)
     expected = lab_public_guide_hash(root, path, expected, algorithm)
-    return catalog_summary_hash(root, path, expected, algorithm)
+    expected = catalog_summary_hash(root, path, expected, algorithm)
+    return field_reading_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
@@ -4619,6 +4621,7 @@ def before_lab_public_guide(root,path,current):
     row=lab_public_guide_row(root,path)
     if row is None:
         return current
+    current = before_field_reading(root, path, current)
     current = before_store_layout_akella(root, path, current)
     current = before_shelf_prelaunch_revision(root,path,current)
     assert hashlib.sha256(current).hexdigest()==row['after']['sha256'],path
