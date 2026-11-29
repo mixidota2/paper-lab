@@ -40,7 +40,7 @@ verification:
 related_threads:
 - generative-rec-vs-retrieval
 status: published
-summary: Metaの研究チームは言語モデルで利用者と商品をそれぞれベクトルに変え、ベクトル索引から推薦候補を探した。検索モデルは、利用者と商品を一緒に読む教師から、候補間の関連度を学ぶ。
+summary: "Metaの著者は利用者の履歴と商品を別々にベクトルに変えて候補を探すモデルに、両方を一緒に読む教師モデルの判断を学ばせた。Amazonの公開データ3種類では、実際に次に選んだ商品が上位10件に入る割合が、生成型のOneRec-Thinkの論文掲載値より4.3〜35.3%高かった。一方、上位5件で正解がどれだけ上位にあるかを重視する指標（NDCG@5）では、3種類すべてで下回った。"
 figures: []
 core_idea:
   author_claim: |-

@@ -41,7 +41,7 @@ verification:
 related_threads:
 - generative-rec-vs-retrieval
 status: published
-summary: PinterestのUniPinRecは、候補生成が利用者の履歴を読んだ結果を、順位付けに渡す。候補生成は索引で商品を探し、順位付けは候補を履歴に照合して行動確率を出す。二つの仕事を残したまま、履歴だけを読み直さずに済むようにする。
+summary: "PinterestのUniPinRecは利用者の履歴を候補検索で一度だけ処理し、その結果を使って候補に予備順位を付ける。本番のA/Bテストでは、候補検索だけを行うPinRecに比べ、ボードの内容に合うピンを勧める画面で保存が0.95%、プッシュ通知を開いた利用者が0.91%増えた。後段の精密な順位付けは両群で同じだった。"
 figures: []
 core_idea:
   author_claim: |-

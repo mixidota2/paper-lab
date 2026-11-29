@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_unipinrec_reader_assets, unipinrec_reader_assets_rows, unipinrec_reader_assets_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ P='papers/unipinrec/'
 
 def contents(name):
     path=P+name
-    data=(ROOT/path).read_bytes()
+    data=before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())
     return before_unipinrec_reader_assets(ROOT,path,data),data
 
 

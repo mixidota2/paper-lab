@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_generation_reader_full_prose, generation_reader_full_prose_hash
 
 R=Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ def test_generation_review_preserves_runtime_and_vector_geometry(tmp_path):
     def geometry(raw):
         return [(e.tag,e.attrib) for e in ET.fromstring(raw).iter()]
     for p in rows:
-        b=(R/p).read_bytes()
+        b=before_catalog_summary(R,p,(R/p).read_bytes())
         a=before_generation_reader_full_prose(R,p,b)
         assert (a==b)==(p==P+'results.json')
         assert generation_reader_full_prose_hash(R,p,hashlib.sha256(a).hexdigest())==hashlib.sha256(b).hexdigest()

@@ -31,7 +31,7 @@ related_threads:
 - generative-rec-vs-retrieval
 status: published
 question: 候補を作った途中の情報を順位付けに使いながら、二つの学習が互いを妨げないようにできるか
-summary: UniR²はライブ配信の候補を作る途中の情報を使って、候補に点数を付ける。Kuaishouが本番で置き換えたのは、候補を探す処理と最終順位付けの前に候補を絞る処理である。
+summary: "Kuaishouの著者はライブ配信の候補を生成する途中の情報を使って、その候補に予備順位を付けるUniR²を提案した。トラフィックの5%を対象にした2週間のA/Bテストでは、既存の候補検索と予備順位付けを同時に置き換えた。既存構成に比べ、Kuaishouでは再生回数が1.177%、Kuaishou Liteでは投げ銭総額が2.569%増えた。"
 source_review:
   checked: '2026-09-14'
   scope: Labは提供されたPDFを通読し、arXivの書誌と照合した。論文の数値は著者による報告で、Labは実験を再実行していない。

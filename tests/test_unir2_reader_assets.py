@@ -9,6 +9,7 @@ import sys
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_unir2_reader_assets, unir2_reader_assets_rows, unir2_reader_assets_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,7 +18,7 @@ P='papers/unir2-sequence-unify/'
 
 def contents(name):
     path=P+name
-    data=(ROOT/path).read_bytes()
+    data=before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())
     return before_unir2_reader_assets(ROOT,path,data),data
 
 
