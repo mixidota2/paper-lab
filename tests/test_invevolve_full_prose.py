@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_invevolve_full_prose, invevolve_full_prose_hash
 
 
@@ -20,7 +21,7 @@ def test_rewrite_preserves_exact_prior_source():
     assert set(rows) == {'paper_lab/invevolve30.py', *(f'papers/{SLUG}/{n}' for n in
                  ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = (ROOT / path).read_bytes()
+        current = before_catalog_summary(ROOT, path, (ROOT / path).read_bytes())
         before = before_invevolve_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         assert invevolve_full_prose_hash(ROOT, path, row['before']['sha256']) == hashlib.sha256(current).hexdigest()

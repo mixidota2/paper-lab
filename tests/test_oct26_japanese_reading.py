@@ -46,6 +46,7 @@ def test_reader_index_links_to_originals_known_translation_and_separate_correcti
         "checks-2026-10-22.md", clarifier, "../README.md",
         "checks-2026-10-22-ja.md", "2026-10-27-harness-findings.md", "2026-10-27-harness-findings-readable.md",
         "daily-2026-10-08.md", "daily-2026-10-08-ja.md", "checks-2026-10-28.md", "checks-2026-10-28-ja.md",
+        "checks-2026-10-29.md", "checks-2026-10-29-readable.md",
     }
     assert all((doc.parent / p).is_file() for p in links)
     previous = subprocess.check_output(["git", "show", f"{BASE}:{FOLDER}/checks-2026-10-22.md"], cwd=ROOT)
