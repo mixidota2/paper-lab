@@ -7,7 +7,9 @@ import re
 
 import pytest
 import yaml
-from prose_preservation import before_ahe_full_prose, ahe_full_prose_hash
+from prose_preservation import (
+    ahe_full_prose_hash, ahe_paper_summary_hash, before_ahe_full_prose, before_ahe_paper_summary,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 P = 'papers/ahe-beta-receipt/'
@@ -26,7 +28,10 @@ def test_exact_ahe_prose_mapping_and_mutation_guard():
         before=before_ahe_full_prose(ROOT,path,after)
         for alg in ('blob','sha256'):
             a,b=identities(before)[alg],identities(after)[alg]
-            assert (a,b)==(row['before_'+alg],row['after_'+alg])
+            assert a == row['before_'+alg]
+            baseline = before_ahe_paper_summary(ROOT, path, after)
+            assert identities(baseline)[alg] == row['after_'+alg]
+            assert ahe_paper_summary_hash(ROOT, path, row['after_'+alg], alg) == b
             assert ahe_full_prose_hash(ROOT,path,a,alg)==b
             with pytest.raises(AssertionError):
                 ahe_full_prose_hash(ROOT,path,b,alg)
@@ -40,7 +45,9 @@ def test_overview_and_binary_conditions_unchanged():
         path=P+name
         after=(ROOT/path).read_bytes()
         return before_ahe_full_prose(ROOT,path,after),after
-    old,new=map(yaml.safe_load,pair('lab.yaml'))
+    initial, latest = pair('lab.yaml')
+    old = yaml.safe_load(initial)
+    new = yaml.safe_load(before_ahe_paper_summary(ROOT, P+'lab.yaml', latest))
     assert old.keys()==new.keys()
     assert all(old[k]==new[k] for k in old if k not in ('core_idea','sections','teaching_figures','interactives'))
     assert old['sections'].keys()==new['sections'].keys()
@@ -61,3 +68,17 @@ def test_overview_and_binary_conditions_unchanged():
         return ast.dump(next(n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name=='evaluate'))
     a,b=pair('run.py')
     assert evaluate(a)==evaluate(b)
+
+
+
+def test_new_ahe_summary_keeps_the_experiment_and_counts_separate():
+    path = P + 'lab.yaml'
+    latest = (ROOT/path).read_bytes()
+    old = yaml.safe_load(before_ahe_paper_summary(ROOT, path, latest))
+    new = yaml.safe_load(latest)
+    prior, current = old['sections'].pop('overview'), new['sections'].pop('overview')
+    assert prior != current and old == new
+    assert len(current.split('\n\n')) == 3
+    assert all(s in current for s in ('38課題', '1回ずつ', '3回繰り返した',
+                                       '21.9%から33.3%', '40.8%', '137件', '34件', '模擬利用者'))
+    assert '主比較とは別に' in current and '改良に使ったトークンは含まれません' in current

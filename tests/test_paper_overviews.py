@@ -209,7 +209,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
     build(root=ROOT, site_dir=site)
     anchors = {
         'accuracy-not-service-intermittent-demand': ('20,330件', '−0.555', '63%'),
-        'ahe-beta-receipt': ('38課題', '21.9%', '33.3%'),
+        'ahe-beta-receipt': ('38課題', '21.9%', '33.3%', '3回', '137件', '34件'),
         'assortment-observation-budget': ('顧客1人', '同じ品揃え', 'より収益が低い商品を含まない品揃え', 'ゼロに近づく'),
         'contextual-deconvolution': ('約2割', 'XGBoost', '在庫シミュレーション'),
         'deep-cross-division': ('40.1%', '3.25%', '16.26%'),
@@ -388,6 +388,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'agenttether-repair',
                                      'static-constrained-gr',
                                      'deep-cross-division',
+                                     'ahe-beta-receipt',
                                      'netflix-counterfactual-observability',
                                      'accuracy-not-service-intermittent-demand',
                                      'sidinspector-mapping-diagnostics',
