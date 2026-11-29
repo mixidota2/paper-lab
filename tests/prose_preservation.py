@@ -1303,6 +1303,34 @@ def ahe_prose_rows(root):
     return json.loads((root / 'tests/ahe_full_prose_hashes.json').read_text())['files']
 
 
+def _ahe_paper_summary_row(root, path):
+    if path != 'papers/ahe-beta-receipt/lab.yaml':
+        return None
+    row = json.loads((root / 'tests/ahe_paper_summary_receipt.json').read_text())
+    assert row['path'] == path
+    return row
+
+
+def ahe_paper_summary_hash(root, path, expected, algorithm='sha256'):
+    row = _ahe_paper_summary_row(root, path)
+    if row is None:
+        return expected
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_ahe_paper_summary(root, path, current):
+    row = _ahe_paper_summary_row(root, path)
+    if row is None:
+        return current
+    assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
+    old, new = row['old'].encode(), row['new'].encode()
+    assert current.count(new) == 1, path
+    restored = current.replace(new, old, 1)
+    assert hashlib.sha256(restored).hexdigest() == row['before']['sha256'], path
+    return restored
+
+
 def ahe_full_prose_hash(root, path, expected, algorithm='sha256'):
     if not path.startswith('papers/ahe-beta-receipt/'):
         return expected
@@ -1310,7 +1338,7 @@ def ahe_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before_' + algorithm], path
-    return row['after_' + algorithm]
+    return ahe_paper_summary_hash(root, path, row['after_' + algorithm], algorithm)
 
 
 def before_ahe_full_prose(root, path, current):
@@ -1319,6 +1347,7 @@ def before_ahe_full_prose(root, path, current):
     row = ahe_prose_rows(root).get(path)
     if row is None:
         return current
+    current = before_ahe_paper_summary(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after_sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, old in reversed(row['prior_spans']):
