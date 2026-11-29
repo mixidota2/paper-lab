@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 from prose_preservation import (
-    LAB_PUBLIC_GUIDES, before_lab_public_guide, lab_public_guide_hash, reading_prose_hash,
+    LAB_PUBLIC_GUIDES, before_lab_public_guide, before_store_layout_akella,
+    lab_public_guide_hash, reading_prose_hash,
 )
 from shelf_prelaunch_revision import before_shelf_prelaunch_revision
 from shelf_guide_preservation import BEFORE,GUIDE,verify_preserved_source
@@ -24,7 +25,8 @@ def test_exact_after_and_reverse_preserve_historical_bytes(path):
     assert rows.keys()==LAB_PUBLIC_GUIDES
     current=(ROOT/path).read_bytes()
     previous=before_lab_public_guide(ROOT,path,current)
-    assert identities(before_shelf_prelaunch_revision(ROOT,path,current))==rows[path]['after']
+    before_akella = before_store_layout_akella(ROOT, path, current)
+    assert identities(before_shelf_prelaunch_revision(ROOT,path,before_akella))==rows[path]['after']
     assert identities(previous)==rows[path]['before']
     for algorithm in ('sha256','blob'):
         assert lab_public_guide_hash(ROOT,path,rows[path]['before'][algorithm],algorithm)==identities(current)[algorithm]
