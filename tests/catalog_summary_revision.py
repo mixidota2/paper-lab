@@ -8,7 +8,9 @@ FIRST_PATHS = {f'papers/{s}/lab.yaml' for s in SLUGS}
 RETAIL_PATHS = {f'papers/{s}/lab.yaml' for s in RETAIL_SLUGS}
 SUPPLY_SLUGS = ('diff-projection-feasible-multi-echelon-inventory','invevolve-whitebox-inventory-evolution','isomorph-supply-chain-digital-twin')
 SUPPLY_PATHS = {f'papers/{s}/lab.yaml' for s in SUPPLY_SLUGS}
-PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS
+DEMAND_SLUGS = ('exaone-demand-routed-tsfm','discounted-perishables-forecast')
+DEMAND_PATHS = {f'papers/{s}/lab.yaml' for s in DEMAND_SLUGS}
+PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS | DEMAND_PATHS
 
 
 def catalog_summary_rows(root):
@@ -18,7 +20,9 @@ def catalog_summary_rows(root):
     assert rows.keys().isdisjoint(retail)
     supply = json.loads((root/'tests/catalog_summary_supply_receipt.json').read_text())
     assert supply.keys() == SUPPLY_PATHS and (rows.keys() | retail.keys()).isdisjoint(supply)
-    return {**rows, **retail, **supply}
+    demand = json.loads((root/'tests/catalog_summary_demand_receipt.json').read_text())
+    assert demand.keys() == DEMAND_PATHS and (rows.keys() | retail.keys() | supply.keys()).isdisjoint(demand)
+    return {**rows, **retail, **supply, **demand}
 
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):

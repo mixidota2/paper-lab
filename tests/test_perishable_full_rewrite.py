@@ -8,6 +8,7 @@ import re
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_perishable_full_rewrite, perishable_full_rewrite_hash, before_perishables_reader_assets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ P = 'papers/discounted-perishables-forecast/'
 
 
 def at_previous_prose(path):
-    return before_perishables_reader_assets(ROOT, path, (ROOT/path).read_bytes())
+    return before_perishables_reader_assets(ROOT, path, before_catalog_summary(ROOT, path, (ROOT/path).read_bytes()))
 
 
 def identity(b):
