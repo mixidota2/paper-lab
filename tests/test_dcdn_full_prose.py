@@ -6,6 +6,7 @@ import re
 
 import pytest
 import yaml
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_dcdn_full_prose, dcdn_full_prose_hash
 from prose_preservation import before_dcdn_reader_assets
 
@@ -25,7 +26,7 @@ def test_exact_dcdn_prose_mapping_and_mutation_guard():
     snapshots=json.loads((ROOT/'tests/dcdn_full_prose_hashes.json').read_text())['files']
     assert set(snapshots)=={P+name for name in NAMES}
     for path,row in snapshots.items():
-        after=before_dcdn_reader_assets(ROOT,path,(ROOT/path).read_bytes())
+        after=before_dcdn_reader_assets(ROOT,path,before_catalog_summary(ROOT,path,(ROOT/path).read_bytes()))
         before=before_dcdn_full_prose(ROOT,path,after)
         for alg in ('blob','sha256'):
             a,b=identities(before)[alg],identities(after)[alg]
@@ -40,7 +41,7 @@ def test_exact_dcdn_prose_mapping_and_mutation_guard():
 
 def test_overview_mechanism_source_and_controls_unchanged():
     def pair(n):
-        after=before_dcdn_reader_assets(ROOT,P+n,(ROOT/(P+n)).read_bytes())
+        after=before_dcdn_reader_assets(ROOT,P+n,before_catalog_summary(ROOT,P+n,(ROOT/(P+n)).read_bytes()))
         return before_dcdn_full_prose(ROOT,P+n,after),after
     a,b=map(yaml.safe_load,pair('lab.yaml'))
     assert a.keys()==b.keys()

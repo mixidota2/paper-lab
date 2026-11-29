@@ -10,7 +10,9 @@ SUPPLY_SLUGS = ('diff-projection-feasible-multi-echelon-inventory','invevolve-wh
 SUPPLY_PATHS = {f'papers/{s}/lab.yaml' for s in SUPPLY_SLUGS}
 DEMAND_SLUGS = ('exaone-demand-routed-tsfm','discounted-perishables-forecast')
 DEMAND_PATHS = {f'papers/{s}/lab.yaml' for s in DEMAND_SLUGS}
-PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS | DEMAND_PATHS
+THREE_RESULTS_SLUGS = ('deep-cross-division','harness-bench','forecast-critic')
+THREE_RESULTS_PATHS = {f'papers/{s}/lab.yaml' for s in THREE_RESULTS_SLUGS}
+PATHS = FIRST_PATHS | RETAIL_PATHS | SUPPLY_PATHS | DEMAND_PATHS | THREE_RESULTS_PATHS
 
 
 def catalog_summary_rows(root):
@@ -22,7 +24,10 @@ def catalog_summary_rows(root):
     assert supply.keys() == SUPPLY_PATHS and (rows.keys() | retail.keys()).isdisjoint(supply)
     demand = json.loads((root/'tests/catalog_summary_demand_receipt.json').read_text())
     assert demand.keys() == DEMAND_PATHS and (rows.keys() | retail.keys() | supply.keys()).isdisjoint(demand)
-    return {**rows, **retail, **supply, **demand}
+    prior = {**rows, **retail, **supply, **demand}
+    result = json.loads((root/'tests/catalog_summary_three_results_receipt.json').read_text())
+    assert result.keys() == THREE_RESULTS_PATHS and prior.keys().isdisjoint(result)
+    return {**prior, **result}
 
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):

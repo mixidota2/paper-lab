@@ -32,7 +32,7 @@ verification:
 related_threads:
 - agent-architecture-and-harness
 status: published
-summary: モデルの回答を外部の操作へつなぐ仕組みも評価対象にする。最終成果物、途中の行動、費用を分けて見るためのベンチマーク。
+summary: "Yaoらは言語モデルに指示を渡し、ツールを動かす6種類の仕組みを比べました。106課題と8モデルをそろえた比較では、最高のNanoBotが76.2点、最低のOpenClawが52.4点でした。この点数は、完了の度合い、制約を守ったか、途中の操作を合わせた総合点です。"
 figures: []
 core_idea:
   author_claim: |-

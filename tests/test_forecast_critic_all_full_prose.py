@@ -5,6 +5,7 @@ import runpy
 from xml.etree import ElementTree as E
 import pytest
 import yaml
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_tgr_reader_all_full_prose, before_forecast_critic_all_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ H='papers/_toy_common.py'
 FILES={P+n for n in ('lab.yaml','mapping.md','method.md','results.json','run.py','figures/failures.svg','figures/loop.svg','figures/visibility.svg')}|{H}
 
 def pair(p):
-    raw=(ROOT/p).read_bytes()
+    raw=before_catalog_summary(ROOT,p,(ROOT/p).read_bytes())
     prior_for_this_test = before_tgr_reader_all_full_prose(ROOT,p,raw) if p == H else raw
     return before_forecast_critic_all_full_prose(ROOT,p,raw),prior_for_this_test
 
