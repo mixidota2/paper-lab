@@ -8,6 +8,7 @@ from statistics import mean
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_exaone_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ def test_exaone_exact_before_after_and_unchanged_source_numbers():
     }
     before = {}
     for p, row in files.items():
-        new = (ROOT / p).read_bytes()
+        new = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
         assert sha256(new).hexdigest() == row['after']['sha256']
         before[p] = before_exaone_full_prose(ROOT, p, new)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']
