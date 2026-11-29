@@ -8,6 +8,7 @@ import sys
 import pytest
 import yaml
 
+from catalog_summary_revision import before_catalog_summary, catalog_summary_hash
 from prose_preservation import before_dcdn_reader_assets, dcdn_reader_assets_rows, dcdn_reader_assets_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ P='papers/deep-cross-division/'
 
 def contents(name):
     path=P+name
-    data=(ROOT/path).read_bytes()
+    data=before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())
     return before_dcdn_reader_assets(ROOT,path,data),data
 
 
@@ -83,11 +84,12 @@ def test_exact_overview_and_earlier_full_rewrite_compose_with_new_stage():
             if p in reading:
                 assert reading[p][after]==start
                 start=reading[p][before]
-            assert reading_prose_hash(ROOT,p,start,alg)==end[after]
+            final=catalog_summary_hash(ROOT,p,end[after],alg)
+            assert reading_prose_hash(ROOT,p,start,alg)==final
             if p in yom:
-                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==end[after]
+                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==final
             if p in orig:
-                assert revised_hash(ROOT,p,orig[p][before],alg)==end[after]
+                assert revised_hash(ROOT,p,orig[p][before],alg)==final
             if end['prior_spans']:
                 with pytest.raises(AssertionError):
                     reading_prose_hash(ROOT,p,'0'*len(start),alg)

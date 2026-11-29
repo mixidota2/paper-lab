@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_icegr_reader_assets
 from prose_preservation import before_harness_bench_reader_assets
 
@@ -25,7 +26,7 @@ def test_full_rewrite_replays_earlier_source_bytes_only():
     assert rows.keys() == {H + 'lab.yaml', H + 'method.md'} | {
         I + name for name in ('lab.yaml','README.md','mapping.md','method.md','plot.py','margin-curve.svg')}
     for p, row in rows.items():
-        raw = before_harness_bench_reader_assets(ROOT,p,before_icegr_reader_assets(ROOT,p,(ROOT / p).read_bytes()))
+        raw = before_harness_bench_reader_assets(ROOT,p,before_icegr_reader_assets(ROOT,p,before_catalog_summary(ROOT,p,(ROOT/p).read_bytes())))
         prior = before_harness_icegr_full_rewrite(ROOT, p, raw)
         old, new = identity(prior), identity(raw)
         for key in old:
@@ -41,7 +42,7 @@ def test_full_rewrite_replays_earlier_source_bytes_only():
 def test_article_evidence_keeps_version_figures_and_toys_separate():
     for slug in (H, I):
         lab = slug + 'lab.yaml'
-        raw = (ROOT / lab).read_bytes()
+        raw = before_catalog_summary(ROOT,lab,(ROOT/lab).read_bytes())
         current = yaml.safe_load(raw)
         historical = before_harness_bench_reader_assets(ROOT,lab,before_icegr_reader_assets(ROOT,lab,raw))
         prior = yaml.safe_load(before_harness_icegr_full_rewrite(ROOT,lab,historical))
