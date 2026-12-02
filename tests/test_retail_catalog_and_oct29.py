@@ -2,6 +2,8 @@ from collections import Counter
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+
+from hasterad_author_overview_revision import before_hasterad_author_overview
 import re
 import subprocess
 
@@ -33,10 +35,11 @@ def test_retail_summaries_change_exactly_the_top_level_summary(tmp_path):
         new = (ROOT/path).read_bytes()
         old = before_catalog_summary(ROOT, path, new)
         assert old == previous(path)
-        assert catalog_summary_hash(ROOT,path,sha256(old).hexdigest()) == sha256(new).hexdigest()
+        reviewed = before_hasterad_author_overview(ROOT, path, new)
+        assert catalog_summary_hash(ROOT,path,sha256(old).hexdigest()) == sha256(reviewed).hexdigest()
         with pytest.raises(AssertionError):
             before_catalog_summary(ROOT,path,new+b'\n')
-        a,b = map(yaml.safe_load,(old,new))
+        a,b = map(yaml.safe_load,(old,reviewed))
         before,after = a.pop('summary'),b.pop('summary')
         assert before != after and a == b and all(x in after for x in phrases)
         assert 'Lab' not in after
