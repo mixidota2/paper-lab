@@ -8,6 +8,7 @@ from hasterad_evidence_revision import before_hasterad_evidence, hasterad_eviden
 from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
 from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
 from hasterad_readme_revision import before_hasterad_readme, hasterad_readme_hash
+from common_threshold_author_scope import common_threshold_author_hash
 from catalog_summary_revision import catalog_summary_hash
 from field_reading_revision import before_field_reading, field_reading_hash
 from layout_comparison_revision import before_layout_comparison, layout_comparison_hash
@@ -270,7 +271,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = hasterad_evidence_hash(root, path, expected, algorithm)
     expected = hasterad_method_hash(root, path, expected, algorithm)
     expected = hasterad_mapping_hash(root, path, expected, algorithm)
-    return hasterad_readme_hash(root, path, expected, algorithm)
+    expected = hasterad_readme_hash(root, path, expected, algorithm)
+    return common_threshold_author_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
