@@ -145,6 +145,8 @@ def before_full_article_rewrites(root, path, current):
     old = before_invevolve_full_prose(root, path, old)
     old = before_hasterad_overview_correction(root, path, old)
     old = before_deepstock_full_prose(root, path, old)
+    from orpr_reader_download_revision import before_orpr_download
+    old = before_orpr_download(root, path, old)
     old = before_orpr_full_prose(root, path, old)
     old = before_hasterad_full_prose(root, path, old)
     old = before_assortment_full_prose(root, path, old)

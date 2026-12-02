@@ -6,6 +6,7 @@ import subprocess
 
 import pytest
 import yaml
+from orpr_reader_download_revision import before_orpr_download
 from prose_preservation import before_orpr_full_prose, before_proximal_full_prose, before_radfl_full_prose, orpr_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ def test_exact_archive_and_orpr_only_shared_copy():
     for path,row in rows.items():
         current = before_radfl_full_prose(ROOT, path, (ROOT/path).read_bytes())
         new = before_proximal_full_prose(ROOT, path, current)
+        new = before_orpr_download(ROOT,path,new)
         assert new != historical(path)
         assert before_orpr_full_prose(ROOT,path,new)==historical(path)
         with pytest.raises(AssertionError):

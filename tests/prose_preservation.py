@@ -4,6 +4,7 @@ import json
 import re
 
 from hasterad_author_overview_revision import hasterad_author_overview_hash
+from orpr_reader_download_revision import orpr_download_hash
 from hasterad_evidence_revision import before_hasterad_evidence, hasterad_evidence_hash
 from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
 from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
@@ -163,6 +164,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = assortment_full_prose_hash(root, path, expected, algorithm)
     expected = hasterad_full_prose_hash(root, path, expected, algorithm)
     expected = orpr_full_prose_hash(root, path, expected, algorithm)
+    expected = orpr_download_hash(root, path, expected, algorithm)
     expected = deepstock_full_prose_hash(root, path, expected, algorithm)
     expected = source_overview_correction_hash(root, path, expected, algorithm)
     expected = invevolve_full_prose_hash(root, path, expected, algorithm)
