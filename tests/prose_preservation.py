@@ -7,6 +7,7 @@ from hasterad_author_overview_revision import hasterad_author_overview_hash
 from orpr_reader_download_revision import orpr_download_hash
 from switch_reader_download_revision import before_switch_reader_download, switch_reader_download_hash
 from apollo_method_reader_revision import before_apollo_method, apollo_method_hash
+from sabreagent_author_method_revision import before_method as before_sabreagent_method, method_hash as sabreagent_method_hash
 from hasterad_evidence_revision import before_hasterad_evidence, hasterad_evidence_hash
 from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
 from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
@@ -171,6 +172,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = source_overview_correction_hash(root, path, expected, algorithm)
     expected = invevolve_full_prose_hash(root, path, expected, algorithm)
     expected = sabreagent_full_prose_hash(root, path, expected, algorithm)
+    expected = sabreagent_method_hash(root, path, expected, algorithm)
     expected = igpo_full_prose_hash(root, path, expected, algorithm)
     expected = proximal_full_prose_hash(root, path, expected, algorithm)
     expected = radfl_full_prose_hash(root, path, expected, algorithm)
@@ -1651,6 +1653,7 @@ def sabreagent_full_prose_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_sabreagent_full_prose(root, path, current):
+    current = before_sabreagent_method(root, path, current)
     if path != 'paper_lab/batch29.py' and not path.startswith('papers/sabreagent-design-time-inventory/'):
         return current
     row = json.loads((root / 'tests/sabreagent_full_prose_hashes.json').read_text())['files'].get(path)
