@@ -1,6 +1,7 @@
 """Verify two exact guide changes, keeping every earlier receipt in force."""
 from hashlib import sha256
 import json
+from shelf_reader_followup import before_shelf_reader_followup, shelf_reader_followup_hash
 
 PATHS={'guides/shelf-decisions.md','guides/store-layout-fixed-counts.md'}
 
@@ -24,7 +25,7 @@ def layout_comparison_hash(root,path,expected,algorithm):
     if extension is None:
         return middle
     assert middle==extension['before'][algorithm],path
-    return extension['after'][algorithm]
+    return shelf_reader_followup_hash(root,path,extension['after'][algorithm],algorithm)
 
 def before_layout_comparison(root,path,current):
     if path not in PATHS:
@@ -32,6 +33,7 @@ def before_layout_comparison(root,path,current):
     row=comparisons(root)[path]
     extension=observation(root,path)
     if extension is not None:
+        current=before_shelf_reader_followup(root,path,current)
         assert sha256(current).hexdigest()==extension['after']['sha256'],path
         insertion=extension['insertion'].encode()
         assert current.count(insertion)==1,path
