@@ -6,6 +6,7 @@ import re
 from hasterad_author_overview_revision import hasterad_author_overview_hash
 from orpr_reader_download_revision import orpr_download_hash
 from switch_reader_download_revision import before_switch_reader_download, switch_reader_download_hash
+from apollo_method_reader_revision import before_apollo_method, apollo_method_hash
 from hasterad_evidence_revision import before_hasterad_evidence, hasterad_evidence_hash
 from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
 from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
@@ -189,6 +190,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = autolr_full_prose_hash(root, path, expected, algorithm)
     expected = multi_harness_full_prose_hash(root, path, expected, algorithm)
     expected = apollopfn_full_prose_hash(root, path, expected, algorithm)
+    expected = apollo_method_hash(root, path, expected, algorithm)
     expected = otto_full_prose_hash(root, path, expected, algorithm)
     expected = angle_full_prose_hash(root, path, expected, algorithm)
     expected = hear_full_prose_hash(root, path, expected, algorithm)
@@ -2155,6 +2157,7 @@ def apollopfn_full_prose_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_apollopfn_full_prose(root, path, current):
+    current = before_apollo_method(root, path, current)
     if path == 'papers/_toy_common.py':
         current = before_rest_full_prose(root, path, current)
     row = apollopfn_full_prose_row(root, path)
