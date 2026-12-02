@@ -3,6 +3,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 
+from common_threshold_author_scope import before_common_threshold_author
 from hasterad_author_overview_revision import before_hasterad_author_overview
 import re
 import subprocess
@@ -35,7 +36,8 @@ def test_retail_summaries_change_exactly_the_top_level_summary(tmp_path):
         new = (ROOT/path).read_bytes()
         old = before_catalog_summary(ROOT, path, new)
         assert old == previous(path)
-        reviewed = before_hasterad_author_overview(ROOT, path, new)
+        reviewed = before_common_threshold_author(ROOT, path, new)
+        reviewed = before_hasterad_author_overview(ROOT, path, reviewed)
         assert catalog_summary_hash(ROOT,path,sha256(old).hexdigest()) == sha256(reviewed).hexdigest()
         with pytest.raises(AssertionError):
             before_catalog_summary(ROOT,path,new+b'\n')
