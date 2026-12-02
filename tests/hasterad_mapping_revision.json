@@ -1,0 +1,12 @@
+{
+  "path": "papers/hasterad-retail-substitution/mapping.md",
+  "before": {
+    "sha256": "133dcc5a409918ae05c8fd780fcd51edfee829fa41f50fd358f7a09feab10aa8",
+    "blob": "323562643491872ffa9f76e152d282e53df1d505"
+  },
+  "after": {
+    "sha256": "88f196b4f6f007c1b85eb01b3c0bda06fc1f8b6911b46149bb347db81ac9dd0c",
+    "blob": "8d85320ab5e1892f4447b70df7810955dad2b20f"
+  },
+  "original": "# 論文の手順のうち、Labで試したのはどこか\n\n出典：[Estimating Hierarchical Demand in Retail Operations](https://onlinelibrary.wiley.com/doi/full/10.1002/joom.70058)（Flicker、Perdikaki、Ferguson、Wu、2026年）。著者の公式コードは確認していません。\n\n| 論文で著者が行ったこと | Labの例で試したこと | Labで再現していないこと |\n| --- | --- | --- |\n| §3、式(1)・式(2)：属性を一つずつ試し、販売数量への当てはまりで分け方を選んだ | `GROUPS` でブランドを先に指定し、ブランド別と階層なしの予測を比べる | 類似度と価格・販促の効果の計算、属性と階層の推定 |\n| §4、図2a：実店舗のビール販売記録に適用した | 架空のA1、A2、B1、B2をブランド別に分けた例を作る | 実店舗の販売記録を使った推定、実際に買えた商品の確認 |\n| §5.1.4、§5.3：各手法が選んだ品ぞろえを、人工需要で評価した | `rank_pairs()` で2品を残す全6案を比べ、モデル別に期待粗利を求める | 既知の需要で選べる最適案との比較、商品を扱う費用、店舗別の反復、著者の最適化問題 |\n"
+}

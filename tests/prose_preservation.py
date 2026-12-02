@@ -3,6 +3,11 @@ import hashlib
 import json
 import re
 
+from hasterad_author_overview_revision import hasterad_author_overview_hash
+from hasterad_evidence_revision import before_hasterad_evidence, hasterad_evidence_hash
+from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
+from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
+from hasterad_readme_revision import before_hasterad_readme, hasterad_readme_hash
 from catalog_summary_revision import catalog_summary_hash
 from field_reading_revision import before_field_reading, field_reading_hash
 from layout_comparison_revision import before_layout_comparison, layout_comparison_hash
@@ -260,7 +265,12 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = lab_public_guide_hash(root, path, expected, algorithm)
     expected = catalog_summary_hash(root, path, expected, algorithm)
     expected = field_reading_hash(root, path, expected, algorithm)
-    return layout_comparison_hash(root, path, expected, algorithm)
+    expected = layout_comparison_hash(root, path, expected, algorithm)
+    expected = hasterad_author_overview_hash(root, path, expected, algorithm)
+    expected = hasterad_evidence_hash(root, path, expected, algorithm)
+    expected = hasterad_method_hash(root, path, expected, algorithm)
+    expected = hasterad_mapping_hash(root, path, expected, algorithm)
+    return hasterad_readme_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
@@ -1527,6 +1537,10 @@ def hasterad_full_prose_hash(root, path, expected, algorithm='sha256'):
 def before_hasterad_full_prose(root, path, current):
     if not path.startswith('papers/hasterad-retail-substitution/'):
         return current
+    current = before_hasterad_readme(root, path, current)
+    current = before_hasterad_mapping(root, path, current)
+    current = before_hasterad_method(root, path, current)
+    current = before_hasterad_evidence(root, path, current)
     row = json.loads((root / 'tests/hasterad_full_prose_hashes.json').read_text())['files'].get(path)
     if row is None:
         return current
