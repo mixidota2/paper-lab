@@ -412,6 +412,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'trace-verifier-brittleness',
                                      'trial-by-trace-evidence-boundaries',
                                      'invevolve-whitebox-inventory-evolution',
+                                     'inventory-common-threshold-history',
                                      'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr'} else overview)
         assert live_overview.split('\n')[0] in text
         assert all(value in text for value in anchors[slug])

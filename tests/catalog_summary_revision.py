@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 
 from hasterad_author_overview_revision import before_hasterad_author_overview
+from common_threshold_author_scope import before_common_threshold_author
 
 SLUGS = ('assortment-observation-budget', 'deepstock-policy-regularized-inventory-drl', 'shelf-placement-options')
 RETAIL_SLUGS = ('inventory-common-threshold-history','evaluation-choices-forecasting-leaderboard','hasterad-retail-substitution')
@@ -46,6 +47,7 @@ def catalog_summary_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_catalog_summary(root, path, current):
+    current = before_common_threshold_author(root, path, current)
     current = before_hasterad_author_overview(root, path, current)
     if path not in PATHS:
         return current
