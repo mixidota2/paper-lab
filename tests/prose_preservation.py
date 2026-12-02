@@ -3,6 +3,8 @@ import hashlib
 import json
 import re
 
+from autolr_author_scope import before_article as before_autolr_article, article_hash as autolr_article_hash
+
 from featurearc_article_scope import before_article as before_featurearc_article, article_hash as featurearc_article_hash
 from featurearc_remaining_prose import before_remaining as before_featurearc_remaining, remaining_hash as featurearc_remaining_hash
 
@@ -193,6 +195,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = evopilot_full_prose_hash(root, path, expected, algorithm)
     expected = aura_full_prose_hash(root, path, expected, algorithm)
     expected = autolr_full_prose_hash(root, path, expected, algorithm)
+    expected = autolr_article_hash(root, path, expected, algorithm)
     expected = multi_harness_full_prose_hash(root, path, expected, algorithm)
     expected = apollopfn_full_prose_hash(root, path, expected, algorithm)
     expected = apollo_method_hash(root, path, expected, algorithm)
@@ -2109,6 +2112,7 @@ def autolr_full_prose_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_autolr_full_prose(root, path, current):
+    current = before_autolr_article(root, path, current)
     row = autolr_full_prose_row(root, path)
     if row is None:
         return current
