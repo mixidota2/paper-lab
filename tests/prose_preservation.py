@@ -5,6 +5,7 @@ import re
 
 from hasterad_author_overview_revision import hasterad_author_overview_hash
 from orpr_reader_download_revision import orpr_download_hash
+from switch_reader_download_revision import before_switch_reader_download, switch_reader_download_hash
 from hasterad_evidence_revision import before_hasterad_evidence, hasterad_evidence_hash
 from hasterad_method_revision import before_hasterad_method, hasterad_method_hash
 from hasterad_mapping_revision import before_hasterad_mapping, hasterad_mapping_hash
@@ -238,6 +239,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = retail_grain_all_full_prose_hash(root, path, expected, algorithm)
     expected = retail_grain_reader_assets_hash(root, path, expected, algorithm)
     expected = switch_hurdle_all_full_prose_hash(root, path, expected, algorithm)
+    expected = switch_reader_download_hash(root, path, expected, algorithm)
     expected = sim2real_all_full_prose_hash(root, path, expected, algorithm)
     expected = assortment_all_full_prose_hash(root, path, expected, algorithm)
     expected = or_transformer_all_full_prose_hash(root, path, expected, algorithm)
@@ -3518,6 +3520,7 @@ def switch_hurdle_all_full_prose_hash(root, path, expected, algorithm='sha256'):
 def before_switch_hurdle_all_full_prose(root, path, current):
     import base64
     import zlib
+    current = before_switch_reader_download(root, path, current)
     row = switch_hurdle_all_full_prose_for_path(root, path)
     if row is None:
         return current
