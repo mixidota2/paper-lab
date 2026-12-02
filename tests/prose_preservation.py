@@ -4,6 +4,7 @@ import json
 import re
 
 from featurearc_article_scope import before_article as before_featurearc_article, article_hash as featurearc_article_hash
+from featurearc_remaining_prose import before_remaining as before_featurearc_remaining, remaining_hash as featurearc_remaining_hash
 
 from hasterad_author_overview_revision import hasterad_author_overview_hash
 from orpr_reader_download_revision import orpr_download_hash
@@ -271,6 +272,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = execution_state_unlearning_full_prose_hash(root, path, expected, algorithm)
     expected = featurearc_full_prose_hash(root, path, expected, algorithm)
     expected = featurearc_article_hash(root, path, expected, algorithm)
+    expected = featurearc_remaining_hash(root, path, expected, algorithm)
     expected = contextual_all_full_prose_hash(root, path, expected, algorithm)
     expected = trace_all_full_prose_hash(root, path, expected, algorithm)
     expected = trial_trace_all_full_prose_hash(root, path, expected, algorithm)
@@ -4003,6 +4005,7 @@ def featurearc_full_prose_hash(root,path,expected,algorithm='sha256'):
     return row['after'][algorithm]
 
 def before_featurearc_full_prose(root,path,current):
+    current = before_featurearc_remaining(root, path, current)
     current = before_featurearc_article(root, path, current)
     import base64,zlib
     row=featurearc_full_prose_for_path(root,path)
