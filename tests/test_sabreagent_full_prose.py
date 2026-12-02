@@ -22,9 +22,11 @@ def test_exact_prior_kept_for_all_readable_sources():
     for path, record in records.items():
         current = before_or_transformer_all_full_prose(ROOT,path,(ROOT / path).read_bytes())
         prior = before_sabreagent_full_prose(ROOT, path, current)
+        from sabreagent_author_method_revision import before_method
+        reviewed = before_method(ROOT, path, current)
         for format, value in (
-            ('sha256', hashlib.sha256(current).hexdigest()),
-            ('blob', hashlib.sha1(f'blob {len(current)}\0'.encode() + current).hexdigest()),
+            ('sha256', hashlib.sha256(reviewed).hexdigest()),
+            ('blob', hashlib.sha1(f'blob {len(reviewed)}\0'.encode() + reviewed).hexdigest()),
         ):
             assert sabreagent_full_prose_hash(ROOT, path, record['before'][format], format) == value
             with pytest.raises(AssertionError):
