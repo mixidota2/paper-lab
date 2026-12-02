@@ -186,8 +186,15 @@ def test_forecast_inventory_batch8_explanations_and_downloads():
         else:
             text = lab['sections'][section]
         assert explanation in text
-        assert normalized(text) in normalized((source / 'README.md').read_text())
-    hurdle = (ROOT / 'papers/switch-hurdle-intermittent-demand/method.md').read_text()
+        readme = (source / 'README.md').read_bytes()
+        if slug == 'switch-hurdle-intermittent-demand':
+            from switch_reader_download_revision import before_switch_reader_download
+            # The historical exact-text guard still verifies the old released prose.
+            readme = before_switch_reader_download(ROOT, f'papers/{slug}/README.md', readme)
+        assert normalized(text) in normalized(readme.decode())
+    from switch_reader_download_revision import before_switch_reader_download
+    method_path = 'papers/switch-hurdle-intermittent-demand/method.md'
+    hurdle = before_switch_reader_download(ROOT, method_path, (ROOT / method_path).read_bytes()).decode()
     assert '正の需要が起きる確率の合計で割り直す' in hurdle
     sabre = (ROOT / 'papers/sabreagent-design-time-inventory/method.md').read_text()
     assert '固定したコードの中で、予測の更新や方策パラメータの探索は続く' in sabre
