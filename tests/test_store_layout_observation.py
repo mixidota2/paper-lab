@@ -3,13 +3,15 @@ from pathlib import Path
 import json
 
 from paper_lab.build import markdown_to_html
+from shelf_reader_followup import before_shelf_reader_followup
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_new_observation_section_preserves_prior_text_and_evidence_limits():
     receipt = json.loads((ROOT/"tests/layout_observation_receipt.json").read_text())
-    text = (ROOT/receipt["path"]).read_text()
+    path = receipt["path"]
+    text = before_shelf_reader_followup(ROOT, path, (ROOT/path).read_bytes()).decode()
     source = receipt["insertion"]
     assert text.count(source) == 1
     prior = text.replace(source, "", 1)
