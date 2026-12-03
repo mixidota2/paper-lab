@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'hasterad-retail-substitution': (
+        '195商品', '100回', '商品1品を取り扱う固定費',
+        '9.8%', '17.8%', '10.9%', '16.5%', '99.6%',
+        '実店舗で品ぞろえを変更した効果ではありません',
+    ),
     'apollopfn': (
         'モデルの重みは更新しません', '12条件中11条件', '約5.7%', 'TabPFN-TS',
         '2.088', '2.599', '1.275と1.251', '発注に使うと在庫が改善するかは調べていません',
@@ -71,3 +76,16 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+
+
+def test_hasterad_distinguishes_the_two_synthetic_comparisons():
+    report = yaml.safe_load((ROOT / 'papers/hasterad-retail-substitution/lab.yaml').read_text())
+    _, observed, pooled, individual = report['sections']['overview'].split('\n\n')
+    assert '代わりに買ったかは確認できません' in observed
+    assert '54店舗の週次データをまとめて' in pooled
+    assert 'Best Simpleで17.8%' in pooled and '平均9.8%' in pooled
+    assert '店舗ごとに推定' in individual
+    assert '欠品が分かる日次データ' in individual and '10.9%' in individual
+    assert '両方に週次データを使った場合は16.5%' in individual
+    assert 'Flat MNLでは99.6%' in individual
+    assert '9.8%' not in individual and '10.9%' not in pooled
