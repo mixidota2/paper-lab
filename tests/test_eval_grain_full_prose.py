@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from paper_lab.batch28 import widget
 from prose_preservation import before_reasoncast_all_full_prose, before_eval_grain_full_prose, before_onetrans_full_prose
 
@@ -24,7 +25,8 @@ def test_eval_grain_exact_receipt_numbers_and_other_renderer_branches():
     }
     before = {}
     for p, row in files.items():
-        reviewed = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
+        newest = before_paper_result_overview(ROOT, p, (ROOT / p).read_bytes())
+        reviewed = before_catalog_summary(ROOT, p, newest)
         cur = before_onetrans_full_prose(ROOT, p, before_reasoncast_all_full_prose(ROOT, p, reviewed))
         assert sha256(cur).hexdigest() == row['after']['sha256']
         before[p] = before_eval_grain_full_prose(ROOT, p, cur)
@@ -32,7 +34,11 @@ def test_eval_grain_exact_receipt_numbers_and_other_renderer_branches():
         with pytest.raises(AssertionError):
             before_eval_grain_full_prose(ROOT, p, cur + b'\n')
     prior, current = (yaml.safe_load(blob) for blob in (before[f'papers/{SLUG}/lab.yaml'], (PAPER / 'lab.yaml').read_bytes()))
-    assert current['sections']['overview'] == prior['sections']['overview']
+    path = f'papers/{SLUG}/lab.yaml'
+    latest_prior = yaml.safe_load(before_paper_result_overview(ROOT, path, (PAPER / 'lab.yaml').read_bytes()))
+    assert latest_prior['sections']['overview'] == prior['sections']['overview']
+    assert current['sections']['overview'] != latest_prior['sections']['overview']
+    assert current['sections']['overview'] in (PAPER / 'README.md').read_text()
     assert current['source_review'] == prior['source_review']
     assert prior['teaching_figures'][0]['rows'] == current['teaching_figures'][0]['rows']
     assert [x['formula'] for x in prior['teaching_figures'][1]['steps']] == [x['formula'] for x in current['teaching_figures'][1]['steps']]
