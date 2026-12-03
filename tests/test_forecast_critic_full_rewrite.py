@@ -7,6 +7,7 @@ import re
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from catalog_summary_revision import before_catalog_summary
 from prose_preservation import before_forecast_critic_all_full_prose, before_forecast_critic_full_rewrite, forecast_critic_full_rewrite_hash
 
@@ -15,7 +16,7 @@ P = 'papers/forecast-critic/'
 
 
 def archived(path):
-    return before_forecast_critic_all_full_prose(ROOT,path,before_catalog_summary(ROOT,path,(ROOT/path).read_bytes()))
+    return before_forecast_critic_all_full_prose(ROOT,path,before_catalog_summary(ROOT,path,before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())))
 
 def identity(raw):
     return {'sha256':sha256(raw).hexdigest(),
@@ -26,7 +27,7 @@ def test_explicit_forecast_critic_prose_transitions():
     rows = json.loads((ROOT/'tests/forecast_critic_full_rewrite_hashes.json').read_text())['files']
     assert set(rows) == {P+n for n in ('lab.yaml','method.md','mapping.md')}
     for path,row in rows.items():
-        updated=before_forecast_critic_all_full_prose(ROOT,path,before_catalog_summary(ROOT,path,(ROOT/path).read_bytes()))
+        updated=before_forecast_critic_all_full_prose(ROOT,path,before_catalog_summary(ROOT,path,before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())))
         previous=before_forecast_critic_full_rewrite(ROOT,path,updated)
         for alg in ('sha256','blob'):
             a,b=identity(previous)[alg],identity(updated)[alg]

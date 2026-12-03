@@ -3,6 +3,9 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    'papers/forecast-critic/lab.yaml',
+    'papers/beyond-scalar-dsi-watchtime/lab.yaml',
+    'papers/beyond-scalar-dsi-watchtime/README.md',
     'papers/rest-sequence-ranking/lab.yaml',
     'papers/evaluation-choices-forecasting-leaderboard/lab.yaml',
     'papers/evaluation-choices-forecasting-leaderboard/README.md',
