@@ -11,6 +11,8 @@ import yaml
 
 from prose_preservation import before_reasoncast_all_full_prose, before_onetrans_full_prose, before_eval_grain_full_prose, before_scope_full_prose, scope_full_prose_hash
 
+from paper_result_overviews import before_paper_result_overview
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = 'papers/scope-coupled-supply-chain-policies'
@@ -22,7 +24,8 @@ def test_exact_archives_and_untouched_renderer_branches():
     assert set(rows) == {RENDERER, *(f'{PAPER}/{n}' for n in
                          ('README.md', 'lab.yaml', 'method.md', 'mapping.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = before_eval_grain_full_prose(ROOT, path, before_onetrans_full_prose(ROOT, path, before_reasoncast_all_full_prose(ROOT,path,(ROOT / path).read_bytes())))
+        newest = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+        current = before_eval_grain_full_prose(ROOT, path, before_onetrans_full_prose(ROOT, path, before_reasoncast_all_full_prose(ROOT,path,newest)))
         before = before_scope_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         for key, digest in (
@@ -65,8 +68,11 @@ def test_old_numbers_and_original_paper_overview_remain_exact():
     assert numerical_function(before) == numerical_function(current)
     path = f'{PAPER}/lab.yaml'
     current = (ROOT / path).read_bytes()
-    old, new = (yaml.safe_load(t) for t in (before_scope_full_prose(ROOT, path, current),current))
-    assert new['sections']['overview'] == old['sections']['overview']
+    prior = before_paper_result_overview(ROOT, path, current)
+    old, historical = map(yaml.safe_load, (before_scope_full_prose(ROOT, path, prior), prior))
+    assert historical['sections']['overview'] == old['sections']['overview']
+    new = yaml.safe_load(current)
+    assert new['sections']['overview'] != historical['sections']['overview']
     assert new['sections']['overview'] in (ROOT / PAPER / 'README.md').read_text()
 
 
