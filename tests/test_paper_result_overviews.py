@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'contextual-deconvolution': (
+        '在庫シミュレーション', '同じ販促予定', '補充にかかる時間は7日', '1個10ドル',
+        '4.82ドル', '4.01ドル', '8.93ドル', '9.56ドル', '約2割', '17〜25%', 'Favorita',
+    ),
     'forecast-critic': (
         '半分ずつ', '0.88', '専門家1人が0.97', '次の販促日の予測では増えていない',
         '過去120日間', '今後28日間', '1,000件のうち89件', '0.3417', '0.2624',
