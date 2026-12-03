@@ -41,6 +41,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def before_full_article_rewrites(root, path, current):
+    from paper_result_overviews import before_paper_result_overview
+    current = before_paper_result_overview(root, path, current)
     current = before_catalog_summary(root, path, current)
     current = before_accuracy_rank_reading(root, path, current)
     current = before_shelf_placement_overview(root, path, current)
@@ -258,14 +260,14 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'flashtrie-gpu-beam': ('8億件', '46.3 ms', '1.9 ms', '3.3 ms', '0.71%'),
         'invevolve-whitebox-inventory-evolution': ('25件', '13件', '30件中20件', 'シミュレーション'),
         'netflix-counterfactual-observability': ('11件', '0.8212', '別の枠や個々の作品', '候補に入る確率', '正例ラベル'),
-        'rest-sequence-ranking': ('1.31%', '11.93%', '50 ms', '実収益の増加率ではありません'),
+        'rest-sequence-ranking': ('履歴を処理する部分だけ', '1.31%', '11.93%', '50ミリ秒', '売上の増加率ではありません'),
         'angle-tencent-one-step-retrieval': ('2.16%', '5.01%', '精密ランキング'),
         'gr4ad-ads-generative': ('4.28%', '117%', 'DLRM', 'OneRec-V2', '4億人'),
         'gryphon-v2-cascade': ('7分以上', '1.41%', '1.62%', '応答時間は同程度'),
         'proximal-residual-value-inventory-placement': ('5.0%', '0.950', '配送・移送費用'),
         'intervention-paradox': ('0.94', '64%から38%', '5.8%から8.6%'),
         'igpo-huawei-inventory-grounded-search': ('14日間', '3.17%', '1,000件', '38.9%',
-                                               '検索で確認できた商品情報', '検索時に商品カタログを調べる'),
+                                               '調べた範囲では確認できない', '各群500件ずつ'),
         'isomorph-supply-chain-digital-twin': ('13拠点', '16本', '0.828', '0.721'),
         'agent-reasoning-forgetting-externalized-state': ('67.31%', '36.15%', '0.7376', '0.7178'),
         'autolr-dashen': ('1,586件', '公開判断', '9件', '何割が本番で改善したかは分かりません'),
@@ -360,7 +362,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                          if slug in {'bridging-forecast-accuracy-inventory-kpis',
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
                                      'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
-                                     'autolr-dashen',
+                                     'autolr-dashen', 'rest-sequence-ranking',
                                      'sabreagent-design-time-inventory',
                                      'grace-meta-ads-gtm-serving', 'unirec-chain-of-attribute',
                                      'cq-sid-eg-grpo-tmall',

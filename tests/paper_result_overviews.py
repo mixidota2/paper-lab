@@ -1,0 +1,40 @@
+"""Restore exact prior text for historical checks without permitting unrelated edits."""
+from hashlib import sha1, sha256
+import json
+
+PATHS = {
+    'papers/rest-sequence-ranking/lab.yaml',
+    'papers/igpo-huawei-inventory-grounded-search/lab.yaml',
+    'papers/igpo-huawei-inventory-grounded-search/README.md',
+}
+
+
+def records(root):
+    result = json.loads((root / 'tests/paper_result_overviews.json').read_text())
+    assert result.keys() == PATHS
+    return result
+
+
+def ids(raw):
+    return {'sha256': sha256(raw).hexdigest(),
+            'blob': sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
+
+
+def before_paper_result_overview(root, path, raw):
+    if path not in PATHS:
+        return raw
+    record = records(root)[path]
+    assert ids(raw) == record['after'], path
+    new = record['new'].encode()
+    assert raw.count(new) == 1, path
+    old = raw.replace(new, record['old'].encode(), 1)
+    assert ids(old) == record['before'], path
+    return old
+
+
+def paper_result_overview_hash(root, path, expected, algorithm):
+    if path not in PATHS:
+        return expected
+    record = records(root)[path]
+    assert expected == record['before'][algorithm], path
+    return record['after'][algorithm]

@@ -288,6 +288,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = hasterad_method_hash(root, path, expected, algorithm)
     expected = hasterad_mapping_hash(root, path, expected, algorithm)
     expected = hasterad_readme_hash(root, path, expected, algorithm)
+    from paper_result_overviews import paper_result_overview_hash
+    expected = paper_result_overview_hash(root, path, expected, algorithm)
     return common_threshold_author_hash(root, path, expected, algorithm)
 
 
