@@ -1,0 +1,39 @@
+"""The article summaries report author evidence, not the Lab toy results."""
+from html import escape
+from pathlib import Path
+
+import yaml
+
+from paper_lab.build import build
+from paper_result_overviews import PATHS, before_paper_result_overview, records
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECT = {
+    'rest-sequence-ranking': (
+        'TikTok Shop Ads', '1週間', '履歴を処理する部分だけ', '50ミリ秒以内',
+        '1.31%', '11.93%', '売上の増加率ではありません',
+    ),
+    'igpo-huawei-inventory-grounded-search': (
+        '14日間', '対照群', '各群500件ずつ', '計1,000件',
+        '3.17%', '38.9%', '同時に加えた',
+    ),
+}
+
+
+def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_path):
+    build(ROOT, site_dir=tmp_path)
+    assert records(ROOT).keys() == PATHS
+    for slug, tokens in EXPECT.items():
+        path = f'papers/{slug}/lab.yaml'
+        raw = (ROOT / path).read_bytes()
+        prior = before_paper_result_overview(ROOT, path, raw)
+        after, before = map(yaml.safe_load, (raw, prior))
+        overview = after['sections'].pop('overview')
+        assert overview != before['sections'].pop('overview')
+        assert after == before
+        html = (tmp_path / 'papers' / f'{slug}.html').read_text()
+        section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
+        assert all(escape(p, quote=False) in section for p in overview.split('\n\n'))
+        assert all(token in overview for token in tokens)
+        assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
+        assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw

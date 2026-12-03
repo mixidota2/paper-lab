@@ -23,6 +23,8 @@ def test_exact_both_directions_and_shared_scope():
                          ('README.md', 'lab.yaml', 'method.md', 'mapping.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
         current = before_traffic_value_full_prose(ROOT, path, before_autolr_full_prose(ROOT, path, before_uvr_full_prose(ROOT, path, before_grace_full_prose(ROOT, path, (ROOT / path).read_bytes()))))
+        from paper_result_overviews import before_paper_result_overview
+        current = before_paper_result_overview(ROOT, path, current)
         prior = before_igpo_full_prose(ROOT, path, current)
         assert hashlib.sha256(prior).hexdigest() == row['before']['sha256']
         for key, digest in (
@@ -48,9 +50,12 @@ def test_exact_both_directions_and_shared_scope():
 def test_overview_only_changes_the_two_catalog_references(tmp_path):
     path = f'papers/{SLUG}/lab.yaml'
     raw = (ROOT / path).read_bytes()
-    old = yaml.safe_load(before_igpo_full_prose(ROOT, path, raw))['sections']['overview']
+    from paper_result_overviews import before_paper_result_overview
+    historical = before_paper_result_overview(ROOT, path, raw)
+    old = yaml.safe_load(before_igpo_full_prose(ROOT, path, historical))['sections']['overview']
+    prior = yaml.safe_load(historical)['sections']['overview']
     new = yaml.safe_load(raw)['sections']['overview']
-    assert new == old.replace('確認した在庫に該当候補が見つからない',
+    assert prior == old.replace('確認した在庫に該当候補が見つからない',
                              '検索で確認できた商品情報からは該当候補が見つからない').replace(
                              '検索時に在庫を調べる', '検索時に商品カタログを調べる')
     assert new in (SOURCE / 'README.md').read_text()
