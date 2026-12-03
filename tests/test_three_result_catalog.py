@@ -6,6 +6,7 @@ import subprocess
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from catalog_summary_revision import THREE_RESULTS_SLUGS, before_catalog_summary, catalog_summary_hash
 from paper_lab.build import build
 
@@ -24,7 +25,8 @@ def test_catalog_summaries_match_author_report_and_keep_the_article(tmp_path):
     )
     for slug,phrases in zip(THREE_RESULTS_SLUGS,expectations,strict=True):
         path=f'papers/{slug}/lab.yaml'
-        new=(ROOT/path).read_bytes()
+        published=(ROOT/path).read_bytes()
+        new=before_paper_result_overview(ROOT,path,published)
         old=before_catalog_summary(ROOT,path,new)
         assert old==subprocess.check_output(['git','show',f'{BASE}:{path}'],cwd=ROOT)
         for alg,h in (('sha256',lambda x: sha256(x).hexdigest()),('blob',lambda x: sha1(f'blob {len(x)}\0'.encode()+x).hexdigest())):
@@ -41,4 +43,4 @@ def test_catalog_summaries_match_author_report_and_keep_the_article(tmp_path):
         f=escape(s)
         assert f'<p class="summary">{f}</p>' in index
         assert f'<p class="lede">{f}</p>' in pdf and f'<meta name="description" content="{f}">' in pdf
-        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==new
+        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==published

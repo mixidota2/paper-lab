@@ -4,6 +4,7 @@ from pathlib import Path
 
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_dsi_full_prose
 
 
@@ -13,7 +14,7 @@ PREFIX = 'papers/beyond-scalar-dsi-watchtime/'
 
 def read_pair(name):
     path = PREFIX + name
-    current = (ROOT / path).read_bytes()
+    current = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
     return before_dsi_full_prose(ROOT, path, current), current
 
 
@@ -39,3 +40,9 @@ def test_dsi_paper_summary_is_unchanged_and_separate_from_toy():
     assert overview in read_pair('README.md')[1].decode()
     assert '合成例' not in overview
     assert '0.1875' in current['sections']['results']
+
+    published = yaml.safe_load((ROOT / PREFIX / 'lab.yaml').read_bytes())
+    updated_overview = published['sections']['overview']
+    assert updated_overview != overview
+    assert updated_overview in (ROOT / PREFIX / 'README.md').read_text()
+    assert published['sections']['results'] == current['sections']['results']
