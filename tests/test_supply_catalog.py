@@ -19,7 +19,7 @@ def previous(path):
 
 def test_supply_summaries_change_exactly_the_top_level_summary(tmp_path):
     site = tmp_path/'site'
-    assert len(build(root=ROOT, site_dir=site)) == 122
+    assert len(build(root=ROOT, site_dir=site)) == 123
     index = (site/'index.html').read_text()
     numbers = (
         ('改訂版の14品目', '基本設定で0.9%', '容量を減らした設定で1.8%', '実際の工場'),

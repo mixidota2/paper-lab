@@ -1224,7 +1224,9 @@ def readme_catalog_122_hash(root,path,expected,algorithm):
         return expected
     latest=json.loads((root/'tests/root_readme_catalog_122_hashes.json').read_text())
     assert expected==latest['before'][algorithm]
-    return latest['after'][algorithm]
+    next_count=json.loads((root/'tests/root_readme_catalog_123_hashes.json').read_text())
+    assert latest['after'][algorithm]==next_count['before'][algorithm]
+    return next_count['after'][algorithm]
 
 
 def shelf_asda_hash(root, path, expected, algorithm='sha256'):
@@ -4700,6 +4702,11 @@ def before_lab_public_guide(root,path,current):
 
 def before_readme_catalog_122(root,path,raw):
     if path == 'README.md':
+        next_count=json.loads((root/'tests/root_readme_catalog_123_hashes.json').read_text())
+        assert hashlib.sha256(raw).hexdigest()==next_count['after']['sha256']
+        assert raw.count('123件のLab'.encode())==3
+        raw=raw.replace('123件のLab'.encode(),'122件のLab'.encode())
+        assert hashlib.sha256(raw).hexdigest()==next_count['before']['sha256']
         receipt=json.loads((root/'tests/root_readme_catalog_122_hashes.json').read_text())
         assert hashlib.sha256(raw).hexdigest()==receipt['after']['sha256']
         assert raw.count('122件のLab'.encode())==3

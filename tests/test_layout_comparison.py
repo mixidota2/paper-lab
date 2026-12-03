@@ -24,7 +24,7 @@ def test_reading_additions_reconstruct_the_reviewed_old_files():
 
 
 def test_site_retains_the_bases_and_study_limits(tmp_path):
-    assert len(build(root=ROOT,site_dir=tmp_path))==122
+    assert len(build(root=ROOT,site_dir=tmp_path))==123
     for slug,anchor,phrases in (
         ('store-layout-fixed-counts','edirisinghe-munson-foodmart',('架空の取引データ','18部門と107サブカテゴリ','19期','BARON','CPLEX','3指標すべて','実店舗で買い物客の行動や利益の変化を測った結果ではない')),
         ('shelf-decisions','uludag-temporary-display',('16日間','117,041.70','115,120.89','140,708.59','22.2%','導入後に測った売上','どの案をいつ実施したか')),
