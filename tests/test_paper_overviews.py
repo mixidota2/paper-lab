@@ -361,7 +361,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
                          if slug in {'bridging-forecast-accuracy-inventory-kpis',
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
-                                     'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search', 'rest-sequence-ranking',
+                                     'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
+                                     'autolr-dashen', 'rest-sequence-ranking',
                                      'sabreagent-design-time-inventory',
                                      'grace-meta-ads-gtm-serving', 'unirec-chain-of-attribute',
                                      'cq-sid-eg-grpo-tmall',
