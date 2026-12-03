@@ -27,7 +27,9 @@ def test_sim2real_prose_guard_identity(path, algorithm):
     row = proof['files'][path]
     before = row['before_' + algorithm]
     after = sim2real_full_rewrite_hash(ROOT, path, before, algorithm)
-    current = before_sim2real_all_full_prose(ROOT, path, (ROOT / path).read_bytes())
+    from paper_result_overviews import before_paper_result_overview
+    historical = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    current = before_sim2real_all_full_prose(ROOT, path, historical)
     raw = before_traffic_value_full_prose(ROOT, path, before_hear_full_prose(ROOT, path, current))
     assert paper_overview_rewrite_hash(ROOT, path, after, algorithm) == hash_content(raw, algorithm)
     assert after != hash_content(raw + b'\n', algorithm)

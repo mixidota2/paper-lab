@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'sim2real-policy-conditioned-inbound-forecast': (
+        '新ルール導入後の入荷実績', '15.2%から13.2%', '28.1%から9.4%',
+        '9.4%から6.9%', '差に対する信頼区間', '受け入れ枠の超過や欠品',
+    ),
     'rest-sequence-ranking': (
         'TikTok Shop Ads', '1週間', '履歴を処理する部分だけ', '50ミリ秒以内',
         '1.31%', '11.93%', '売上の増加率ではありません',
