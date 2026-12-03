@@ -1,0 +1,42 @@
+"""The toy evaluates recorded sales, not unobserved demand or paper performance."""
+from fractions import Fraction as F
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+import json
+
+from paper_lab.models import load_lab
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / 'papers' / 'stockout-label-policy-sales'
+spec = spec_from_file_location('stockout_label_toy', PAPER / 'run.py')
+toy = module_from_spec(spec)
+spec.loader.exec_module(toy)
+
+
+def test_training_policy_and_scoring_scope_are_independent():
+    without = toy.score(True, False, 'unflagged')
+    filtered = toy.score(True, True, 'unflagged')
+    assert (F(without['wis']), F(filtered['wis'])) == (F(183, 70), F(8, 35))
+    without = toy.score(True, False, 'all')
+    filtered = toy.score(True, True, 'all')
+    assert (F(without['wis']), F(filtered['wis'])) == (F(54, 35), F(248, 35))
+    assert (without['count'], without['covered'], filtered['covered']) == (8, 8, 2)
+    assert (without['width'], filtered['width']) == ('11', '2')
+
+
+def test_forecast_time_and_interval_score():
+    assert toy.forecast('平常', True, True) == (8, [(7, 9), (7, 9), (7, 9)])
+    assert toy.forecast('欠品が続いた', True, True) == (12, [(11, 13), (11, 13), (11, 13)])
+    assert toy.wis(8, 8, [(7, 9)] * 3) == F(8, 35)
+    assert toy.wis(0, 8, [(7, 9)] * 3) == F(258, 35)
+
+
+def test_schema_results_and_pdf_reference_agree():
+    lab = load_lab(PAPER)
+    assert lab.doi == '10.1038/s41598-026-81756-8'
+    assert lab.urls.pdf.endswith('_reference.pdf')
+    assert toy.results() == json.loads((PAPER / 'results.json').read_text())
+    article = (PAPER / 'lab.yaml').read_text()
+    for value in ('2,385系列', '0.6838', '0.6676', '0.6778', '0.6792', '0.7010',
+                  '0.7107', '0.6499', '0.6705', '66.9%', '68.63%', '36件'):
+        assert value in article

@@ -15,7 +15,7 @@ BASE='5caa3ad9a758ba94f2504b7e27b50a0f5391e8cc'
 
 def test_summary_reports_each_authors_result_and_preserves_all_other_fields(tmp_path):
     site=tmp_path/'site'
-    assert len(build(root=ROOT,site_dir=site))==122
+    assert len(build(root=ROOT,site_dir=site))==123
     index=(site/'index.html').read_text()
     details=(
         ('1.34%','0.72%','別の比較','2%','最後の順位付けは従来どおり'),
