@@ -48,6 +48,9 @@ def test_article_separates_author_findings_and_lab_cost_threshold():
     assert len(overview.split('\n\n'))==2
     assert all(x in overview for x in ('48条件','0.43','0.52','確かめていません'))
     assert '6.43' not in overview and 'Lab' not in overview
+    assert '全条件をまとめると0.95' in overview
+    assert '48条件の相関を平均すると−0.16' in overview
+    assert '供給量に上限を置いていません' in overview
     assert all(x in view['evidence'] for x in ('0.95','−0.16','−0.06','まとめると','平均すると'))
     assert 'この人工需要と補充ルールに限った値' in view['results']
     readme=(ROOT/(P+'README.md')).read_text()

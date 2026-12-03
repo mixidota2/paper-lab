@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import sys
 import yaml
+import pytest
+from stockout_author_scope import before_summary, summary_hash, ids
 
 from prose_preservation import before_stockout_full_prose
 
@@ -17,7 +19,19 @@ def pair(name):
 
 def test_the_overview_and_figure_numbers_stay_unchanged():
     a,b=map(yaml.safe_load,pair('lab.yaml'))
-    assert a['sections']['overview']==b['sections']['overview']
+    path = PREFIX + 'lab.yaml'
+    raw = (ROOT / path).read_bytes()
+    restored = before_summary(ROOT, path, raw)
+    assert a['sections']['overview'] == yaml.safe_load(restored)['sections']['overview']
+    overview = b['sections']['overview']
+    assert all(x in overview for x in ('同じ30組','27通り','9設定','6設定','18設定','3設定','実店舗で発注を変えた効果は測っていません'))
+    assert 'Lab' not in overview
+    b['sections']['overview'] = yaml.safe_load(restored)['sections']['overview']
+    assert b == yaml.safe_load(restored)
+    for algo, digest in ids(restored).items():
+        assert summary_hash(ROOT, path, digest, algo) == ids(raw)[algo]
+    with pytest.raises(AssertionError):
+        before_summary(ROOT, path, raw + b'\n')
     assert a['verification']==b['verification']
     for key in ('id','arxiv_id','urls','topics','figures'):
         assert a[key]==b[key]

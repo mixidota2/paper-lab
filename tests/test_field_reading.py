@@ -33,7 +33,7 @@ def test_field_reading_reconstructs_exact_previous_files():
 
 
 def test_published_scopes_denominators_and_methods(tmp_path):
-    assert len(build(root=ROOT,site_dir=tmp_path))==121
+    assert len(build(root=ROOT,site_dir=tmp_path))==122
     guide = (tmp_path/'guides/store-layout-fixed-counts.html').read_text()
     for phrase in ('64カテゴリと34本の棚','レシート4万枚','1.38ドル','1.14ドル','1.82ドル',
                    '31.9%','3.6%','37.0%','カテゴリごとの棚本数を固定する本ガイドとは条件が異なります',

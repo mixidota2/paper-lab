@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from paper_lab.fbsde30 import widget
+from fbsde_summary_scope import before_summary
 from prose_preservation import before_fbsde_full_prose, fbsde_full_prose_hash
 
 
@@ -58,7 +59,13 @@ def test_data_and_formula_are_identical():
     path = f'{PAPER}/lab.yaml'
     current = (ROOT / path).read_bytes()
     old, new = (yaml.safe_load(t) for t in (before_fbsde_full_prose(ROOT, path, current),current))
-    assert old['sections']['overview'] == new['sections']['overview']
+    restored = yaml.safe_load(before_summary(ROOT, path, current))
+    assert old['sections']['overview'] == restored['sections']['overview']
+    new_overview = new['sections']['overview']
+    assert all(x in new_overview for x in ('50商品','同じ8組', '8.69','0.0500','81.5%','0.001%未満','その週の上限で割り','実際の倉庫や店舗では検証していません'))
+    assert 'Lab' not in new_overview
+    assert {key: value for key, value in restored.items() if key != 'sections'} == {key: value for key, value in new.items() if key != 'sections'}
+    assert {key: value for key, value in restored['sections'].items() if key != 'overview'} == {key: value for key, value in new['sections'].items() if key != 'overview'}
     assert new['sections']['overview'] in (ROOT / PAPER / 'README.md').read_text()
     assert [x['formula'] for x in old['teaching_figures'][0]['steps']] == [
         x['formula'] for x in new['teaching_figures'][0]['steps']]

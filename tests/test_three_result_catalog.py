@@ -15,7 +15,7 @@ BASE = '03b5fed69bdab03d63bcce1903331720af65b3b3'
 
 def test_catalog_summaries_match_author_report_and_keep_the_article(tmp_path):
     site=tmp_path/'site'
-    assert len(build(root=ROOT,site_dir=site))==121
+    assert len(build(root=ROOT,site_dir=site))==122
     index=(site/'index.html').read_text()
     expectations=(
         ('モデルの変更と計算済みの比率の削除を同時','40.1%','0.33%'),
