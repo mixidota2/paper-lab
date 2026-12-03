@@ -33,7 +33,9 @@ def test_retail_summaries_change_exactly_the_top_level_summary(tmp_path):
     )
     for slug, phrases in zip(RETAIL_SLUGS, numbers, strict=True):
         path = f'papers/{slug}/lab.yaml'
-        new = (ROOT/path).read_bytes()
+        from paper_result_overviews import before_paper_result_overview
+        live = (ROOT/path).read_bytes()
+        new = before_paper_result_overview(ROOT, path, live)
         old = before_catalog_summary(ROOT, path, new)
         assert old == previous(path)
         reviewed = before_common_threshold_author(ROOT, path, new)
@@ -48,7 +50,7 @@ def test_retail_summaries_change_exactly_the_top_level_summary(tmp_path):
         article = (site/'papers'/f'{slug}.html').read_text()
         assert f'<p class="summary">{escape(after)}</p>' in index
         assert f'<p class="lede">{escape(after)}</p>' in article
-        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==new
+        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==live
     for slug, phrases in zip(RETAIL_SLUGS, (
         ('第2期の予測が変わっても、第1期の比率は残す','需要木'),
         ('4社の実績とA・Bの予測を固定','誤差の小さい予測が入れ替わり'),

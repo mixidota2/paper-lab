@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'evaluation-choices-forecasting-leaderboard': (
+        '技術サービスの取引額', '19手法中2位', '25手法中23位', '1,887の事業者',
+        '同じ8時点', '買い手別で17位', '全店合計で1位', '組み合わせごとでは7位',
+    ),
     'scope-coupled-supply-chain-policies': (
         '工程ごとに別々の基準で学習', '90日間', '91日間', '18のシナリオ',
         '288,973.15', '293,547.12', '1.58%', '42.7%', '実現利益',
