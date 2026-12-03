@@ -58,7 +58,7 @@ def test_batch08_definitions_and_comparison_denominators():
     from paper_lab.display_labels import LABELS
     assert SIM.index('Gは容量目標') < SIM.index('class="flow"')
     sim = yaml.safe_load((ROOT/'papers/sim2real-policy-conditioned-inbound-forecast/lab.yaml').read_text())
-    assert '予測誤差を実績で割った割合の絶対値を平均した指標（MAPE）' in sim['sections']['overview']
+    assert '週ごとの絶対誤差をその週の実績で割って平均した誤差率（MAPE）' in sim['sections']['overview']
     assert HARNESS.index('仮定した成功率差Δ') < HARNESS.index('data-power')
     assert TRAFFIC.index('同じ候補で基準予測を使ったときの費用で割ります') < TRAFFIC.index('data-toy')
     assert '一定値の基準予測' in LABELS['traffic-forecast-to-decision-value']['value_percent']

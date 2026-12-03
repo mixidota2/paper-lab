@@ -9,6 +9,7 @@ import sys
 import pytest
 import yaml
 from prose_preservation import before_sim2real_all_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT = Path(__file__).resolve().parents[1]
 P = 'papers/sim2real-policy-conditioned-inbound-forecast/'
@@ -18,7 +19,8 @@ FILES = {P + x for x in ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 're
 
 def pair(p):
     now = (ROOT / p).read_bytes()
-    return before_sim2real_all_full_prose(ROOT, p, now), now
+    historical = before_paper_result_overview(ROOT, p, now)
+    return before_sim2real_all_full_prose(ROOT, p, historical), now
 
 
 def test_every_reader_source_and_original_is_authenticated():
@@ -37,7 +39,7 @@ def test_abstract_is_about_paper_and_holds_evidence_boundaries():
         assert new[k] == old[k]
     ov = new['sections']['overview']
     assert all(x in ov for x in ('Wangら','同じ構造','新ルール導入後の入荷実績',
-                                 '1.2〜3.1ポイント','12.5〜18.7ポイント','9.4%から6.9%',
+                                 '15.2%から13.2%', '28.1%から9.4%', '9.4%から6.9%',
                                  '一つのシミュレーター','欠品'))
     assert all(x not in ov for x in ('Lab','人工実験','操作図','28.054'))
     assert ov in (ROOT / (P + 'README.md')).read_text()
