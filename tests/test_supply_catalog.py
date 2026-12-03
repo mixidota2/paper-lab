@@ -8,7 +8,7 @@ import yaml
 
 from catalog_summary_revision import SUPPLY_SLUGS, before_catalog_summary, catalog_summary_hash
 from paper_lab.build import build
-from reader_index_revision import before_oct26_recommendation_entry
+from reader_index_revision import before_oct23_prophet_section, before_oct26_recommendation_entry
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '9c57de8d4db356bf385f3b25daa1e16f5bd50d75'
@@ -57,7 +57,7 @@ EVIDENCE_INDEX = 'research-data/evidence-notes/README.md'
 
 
 def before_oct29_reader_index(current):
-    current = before_oct26_recommendation_entry(current)
+    current = before_oct26_recommendation_entry(before_oct23_prophet_section(current))
     assert sha256(current).hexdigest() == '36561f5adf44b34ff95c3972b392496a43178f78160be025b1ac44f88a2eb289'
     after = current.decode()
     a = '日本語版は当時の文章を読みやすくしたもので、後から一次資料を調べ直した結果ではありません。'
