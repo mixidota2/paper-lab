@@ -4,6 +4,8 @@ import json
 
 PATHS = {
     'papers/rest-sequence-ranking/lab.yaml',
+    'papers/proximal-residual-value-inventory-placement/lab.yaml',
+    'papers/proximal-residual-value-inventory-placement/README.md',
     'papers/sim2real-policy-conditioned-inbound-forecast/lab.yaml',
     'papers/sim2real-policy-conditioned-inbound-forecast/README.md',
     'papers/igpo-huawei-inventory-grounded-search/lab.yaml',
