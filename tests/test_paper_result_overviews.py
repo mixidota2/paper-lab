@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'ono-inventory-forecast-selection': (
+        '120系列', '85,056', '85,093', '約0.04%', '発注費用を424',
+        '欠品費用は401増えました', '差は明確ではありませんでした',
+        '720ケース', '1.74%', '0.54%', '実店舗の発注を変えたとき',
+    ),
     'hasterad-retail-substitution': (
         '195商品', '100回', '商品1品を取り扱う固定費',
         '9.8%', '17.8%', '10.9%', '16.5%', '99.6%',
@@ -76,6 +81,13 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+    ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
+    raw = (ROOT / ono_readme).read_bytes()
+    assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
+    assert (tmp_path / 'downloads/ono-inventory-forecast-selection/README.md').read_bytes() == raw
+    reader = raw.decode()
+    assert all(token in reader for token in ('表2と表7では集計する条件が異なります',
+                                             '10回のうち9回', '6回に減ります', '数量充足率は96%'))
 
 
 def test_hasterad_distinguishes_the_two_synthetic_comparisons():

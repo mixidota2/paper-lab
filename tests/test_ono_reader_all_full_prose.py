@@ -7,6 +7,7 @@ import sys
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_ono_reader_all_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,7 +15,8 @@ P='papers/ono-inventory-forecast-selection/'
 
 
 def pair(name):
-    final=(ROOT/(P+name)).read_bytes()
+    path=P+name
+    final=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_ono_reader_all_full_prose(ROOT,P+name,final),final
 
 

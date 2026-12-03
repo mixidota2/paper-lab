@@ -9,6 +9,7 @@ import pytest
 from field_reading_revision import before_field_reading
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_ono_reader_all_full_prose, before_ono_full_rewrite, ono_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ def test_exact_ono_custody_rejects_unreviewed_source():
     ledger = json.loads((ROOT/'tests/ono_full_rewrite_hashes.json').read_text())['files']
     assert set(ledger) == {P+key for key in NAMES} | {W}
     for path, row in ledger.items():
-        final = before_ono_reader_all_full_prose(ROOT, path, before_field_reading(ROOT, path, (ROOT/path).read_bytes()))
+        final = before_ono_reader_all_full_prose(ROOT, path, before_field_reading(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())))
         old = before_ono_full_rewrite(ROOT, path, final)
         for alg in ('blob', 'sha256'):
             before, after = identities(old)[alg], identities(final)[alg]
@@ -43,7 +44,9 @@ def test_exact_ono_custody_rejects_unreviewed_source():
 
 
 def test_ono_keeps_metadata_geometry_and_toy_numbers():
-    final = before_ono_reader_all_full_prose(ROOT, P+'lab.yaml', (ROOT/(P+'lab.yaml')).read_bytes())
+    path = P+'lab.yaml'
+    current = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())
+    final = before_ono_reader_all_full_prose(ROOT, path, current)
     before = before_ono_full_rewrite(ROOT, P+'lab.yaml', final)
     old, new = map(yaml.safe_load, (before, final))
     assert old.keys() == new.keys()
