@@ -363,6 +363,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
                                      'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
                                      'autolr-dashen', 'rest-sequence-ranking',
+                                     'proximal-residual-value-inventory-placement',
                                      'sabreagent-design-time-inventory',
                                      'constrained-deep-inventory-fbsde',
                                      'walmart-demand-transfer',

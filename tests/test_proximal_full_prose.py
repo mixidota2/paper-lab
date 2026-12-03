@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from prose_preservation import before_proximal_full_prose, before_radfl_full_prose, proximal_full_prose_hash
+from paper_result_overviews import before_paper_result_overview
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,8 @@ def test_exact_reversible_prose_and_no_other_renderer_changes():
     assert set(rows) == {shared, *(f'{PAPERS}/{n}' for n in
                          ('README.md', 'lab.yaml', 'method.md', 'mapping.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = before_radfl_full_prose(ROOT, path, (ROOT / path).read_bytes())
+        last = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+        current = before_radfl_full_prose(ROOT, path, last)
         before = before_proximal_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         for key, digest in (
@@ -45,9 +47,12 @@ def test_exact_reversible_prose_and_no_other_renderer_changes():
 def test_numerical_and_source_boundaries():
     path = f'{PAPERS}/lab.yaml'
     current = (ROOT / path).read_bytes()
-    old, new = (yaml.safe_load(t) for t in (before_proximal_full_prose(ROOT, path, current),current))
+    historical = before_paper_result_overview(ROOT, path, current)
+    old = yaml.safe_load(before_proximal_full_prose(ROOT, path, historical))
+    assert old['sections']['overview'] == yaml.safe_load(historical)['sections']['overview']
+    new = yaml.safe_load(current)
     overview = new['sections']['overview']
-    assert old['sections']['overview'] == overview
+    assert overview != old['sections']['overview']
     assert overview in (ROOT / PAPERS / 'README.md').read_text()
     assert [x['formula'] for x in old['teaching_figures'][0]['steps']] == [
         x['formula'] for x in new['teaching_figures'][0]['steps']]

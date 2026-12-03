@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'proximal-residual-value-inventory-placement': (
+        'どの拠点の取り分も減らない', '500回', '0.201%', '12.716%',
+        '5.0%', '0.950', '実際の物流網で運用を切り替えた結果ではありません',
+    ),
     'sim2real-policy-conditioned-inbound-forecast': (
         '新ルール導入後の入荷実績', '15.2%から13.2%', '28.1%から9.4%',
         '9.4%から6.9%', '差に対する信頼区間', '受け入れ枠の超過や欠品',
