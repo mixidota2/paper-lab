@@ -364,6 +364,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
                                      'autolr-dashen', 'rest-sequence-ranking',
                                      'sabreagent-design-time-inventory',
+                                     'constrained-deep-inventory-fbsde',
+                                     'walmart-demand-transfer',
                                      'grace-meta-ads-gtm-serving', 'unirec-chain-of-attribute',
                                      'cq-sid-eg-grpo-tmall',
                                      'recevolve-autonomous-rec',

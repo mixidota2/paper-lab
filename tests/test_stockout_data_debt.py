@@ -1,3 +1,4 @@
+import yaml
 from fractions import Fraction as F
 from itertools import product
 import importlib.util
@@ -47,7 +48,10 @@ class TestStockoutDataDebt(unittest.TestCase):
         with self.assertRaises(ValueError):m.demand_interval(.5)
         with self.assertRaises(ValueError):m.two_cost(F(1,2),F(1,2),(1,1,1))
     def test_evidence_is_not_a_store_trial(self):
-        y=(P/'lab.yaml').read_text()
-        for text in ('実店舗の発注変更による効果は報告していません','27通り','30組','3設定で大きく','Γの妥当性'):
-            self.assertIn(text,y)
+        sections = yaml.safe_load((P/'lab.yaml').read_text())['sections']
+        self.assertIn('実店舗で発注を変えた効果は測っていません', sections['overview'])
+        self.assertIn('実店舗で発注を変えた効果は測っていません', sections['evidence'])
+        for text in ('27通り', '30組', '3設定で大きく'):
+            self.assertIn(text, sections['evidence'])
+        self.assertIn('Γの妥当性', sections['what_we_did_not_verify'])
 if __name__=='__main__':unittest.main()

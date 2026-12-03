@@ -1,7 +1,14 @@
 """Translate only exact old identities of the listed prose revisions."""
+from bridging_summary_scope import before_summary as before_bridging_summary, summary_hash as bridging_summary_hash
+
 import hashlib
 import json
 import re
+
+from walmart_author_scope import before_walmart_author, walmart_author_hash
+from stockout_author_scope import before_summary as before_stockout_author, summary_hash as stockout_author_hash
+
+from fbsde_summary_scope import before_summary as before_fbsde_summary, summary_hash as fbsde_summary_hash
 
 from autolr_author_scope import before_article as before_autolr_article, article_hash as autolr_article_hash
 
@@ -120,6 +127,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = diff_projection_source_version_hash(root, path, expected, algorithm)
     expected = arxiv_versioned_overview_hash(root, path, expected, algorithm)
     expected = paper_overview_rewrite_hash(root, path, expected, algorithm)
+    expected = walmart_author_hash(root, path, expected, algorithm)
     expected = accuracy_rank_reading_hash(root, path, expected, algorithm)
     expected = shelf_placement_overview_hash(root, path, expected, algorithm)
     expected = coral_reader_assets_hash(root, path, expected, algorithm)
@@ -288,9 +296,10 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = hasterad_method_hash(root, path, expected, algorithm)
     expected = hasterad_mapping_hash(root, path, expected, algorithm)
     expected = hasterad_readme_hash(root, path, expected, algorithm)
+    expected = common_threshold_author_hash(root, path, expected, algorithm)
     from paper_result_overviews import paper_result_overview_hash
     expected = paper_result_overview_hash(root, path, expected, algorithm)
-    return common_threshold_author_hash(root, path, expected, algorithm)
+    return readme_catalog_122_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
@@ -829,6 +838,7 @@ def before_shelf_placement_overview(root, path, raw):
 
 def restored_before_paper_overview(root, path, raw):
     """Recover and verify the historical file for phase-specific byte checks."""
+    raw = before_walmart_author(root, path, raw)
     row = json.loads((root / 'tests/paper_overview_hashes.json').read_text())['files'].get(path)
     if row is None:
         return raw
@@ -1207,6 +1217,14 @@ def root_readme_catalog_119_hash(root, path, expected, algorithm='sha256', *, hi
     next_count = json.loads((root / 'tests/root_readme_catalog_121_hashes.json').read_text())
     assert previous == next_count['before'][algorithm], path
     return next_count['after'][algorithm]
+
+
+def readme_catalog_122_hash(root,path,expected,algorithm):
+    if path != 'README.md':
+        return expected
+    latest=json.loads((root/'tests/root_readme_catalog_122_hashes.json').read_text())
+    assert expected==latest['before'][algorithm]
+    return latest['after'][algorithm]
 
 
 def shelf_asda_hash(root, path, expected, algorithm='sha256'):
@@ -1785,10 +1803,11 @@ def fbsde_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return fbsde_summary_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_fbsde_full_prose(root, path, current):
+    current = before_fbsde_summary(root, path, current)
     if path != 'paper_lab/fbsde30.py' and not path.startswith('papers/constrained-deep-inventory-fbsde/'):
         return current
     row = json.loads((root / 'tests/fbsde_full_prose_hashes.json').read_text())['files'].get(path)
@@ -2620,10 +2639,11 @@ def stockout_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return stockout_author_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_stockout_full_prose(root, path, current):
+    current = before_stockout_author(root, path, current)
     row = stockout_full_prose_row(root, path)
     if row is None:
         return current
@@ -4132,13 +4152,14 @@ def bridging_reader_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return bridging_summary_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_bridging_reader_full_prose(root, path, content):
     import base64
     import zlib
 
+    content = before_bridging_summary(root, path, content)
     row = bridging_reader_full_prose_row(root, path)
     if row is None:
         return content
@@ -4660,6 +4681,7 @@ def before_store_layout_akella(root, path, current):
 
 
 def before_lab_public_guide(root,path,current):
+    current = before_readme_catalog_122(root,path,current)
     row=lab_public_guide_row(root,path)
     if row is None:
         return current
@@ -4674,6 +4696,16 @@ def before_lab_public_guide(root,path,current):
     previous=''.join(lines).encode()
     assert hashlib.sha256(previous).hexdigest()==row['before']['sha256'],path
     return previous
+
+
+def before_readme_catalog_122(root,path,raw):
+    if path == 'README.md':
+        receipt=json.loads((root/'tests/root_readme_catalog_122_hashes.json').read_text())
+        assert hashlib.sha256(raw).hexdigest()==receipt['after']['sha256']
+        assert raw.count('122件のLab'.encode())==3
+        raw=raw.replace('122件のLab'.encode(),'121件のLab'.encode())
+        assert hashlib.sha256(raw).hexdigest()==receipt['before']['sha256']
+    return raw
 
 
 def historical_lab_public_guide(root,path):

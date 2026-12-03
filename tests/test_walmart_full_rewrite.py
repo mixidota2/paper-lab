@@ -94,3 +94,28 @@ def test_accepts_only_recorded_identical_inputs(algorithm):
         assert walmart_full_rewrite_hash(ROOT, p, digest(a), algorithm) == digest(b)
         with pytest.raises(AssertionError):
             walmart_full_rewrite_hash(ROOT, p, digest(b+b'\n'), algorithm)
+
+
+
+def test_current_author_overview_and_denominators_are_separate():
+    from walmart_author_scope import before_walmart_author, ids, walmart_author_hash
+
+    yaml_path = f'{SLUG}/lab.yaml'
+    text_path = f'{SLUG}/method.md'
+    for path in (yaml_path, text_path):
+        new = (ROOT / path).read_bytes()
+        old_bytes = before_walmart_author(ROOT, path, new)
+        assert old_bytes != new
+        for key, digest in ids(old_bytes).items():
+            assert walmart_author_hash(ROOT, path, digest, key) == ids(new)[key]
+        with pytest.raises(AssertionError):
+            before_walmart_author(ROOT, path, new + b'\n')
+    current = yaml.safe_load((ROOT / yaml_path).read_bytes())
+    old = yaml.safe_load(before_walmart_author(ROOT, yaml_path, (ROOT / yaml_path).read_bytes()))
+    overview = current['sections']['overview']
+    assert all(v in overview for v in ('50カテゴリ', '代表5拠点', '0.18から0.07', '0.02から0.03', '測っていません'))
+    current['sections']['overview'] = old['sections']['overview']
+    assert current == old
+    method = (ROOT / text_path).read_text()
+    assert '式3で商品iの需要に掛けるのは、iを買うつもりだった客全体' in method
+    assert '式11では購入を続ける客に絞り' in method
