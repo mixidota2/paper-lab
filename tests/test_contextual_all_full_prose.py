@@ -1,12 +1,13 @@
 """Check the exact prose scope, numerical contracts and reproducible outputs."""
 import ast,json,sys,subprocess,yaml,xml.etree.ElementTree as E
 from pathlib import Path
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_contextual_all_full_prose
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/contextual-deconvolution/'
 def versions(name):
     path=name if name.startswith('papers/') else P+name
-    raw=(ROOT/path).read_bytes()
+    raw=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_contextual_all_full_prose(ROOT,path,raw),raw
 
 def test_contextual_numbers_and_other_shared_paper_outputs(tmp_path):
