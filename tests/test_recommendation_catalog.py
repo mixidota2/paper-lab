@@ -23,7 +23,9 @@ def test_summary_reports_each_authors_result_and_preserves_all_other_fields(tmp_
         ('約40%','1.10%','統計的に明確な差が出なかった'),
     )
     for slug,tokens in zip(RECOMMENDATION_SLUGS,details,strict=True):
-        p=f'papers/{slug}/lab.yaml'; now=(ROOT/p).read_bytes()
+        from paper_result_overviews import before_paper_result_overview
+        p=f'papers/{slug}/lab.yaml'; actual=(ROOT/p).read_bytes()
+        now=before_paper_result_overview(ROOT,p,actual)
         old=before_catalog_summary(ROOT,p,now)
         assert old==subprocess.check_output(['git','show',f'{BASE}:{p}'],cwd=ROOT)
         for alg,h in (('sha256',lambda x:sha256(x).hexdigest()),('blob',lambda x:sha1(f'blob {len(x)}\0'.encode()+x).hexdigest())):
@@ -40,4 +42,4 @@ def test_summary_reports_each_authors_result_and_preserves_all_other_fields(tmp_
         s=escape(summary)
         assert f'<p class="summary">{s}</p>' in index
         assert f'<p class="lede">{s}</p>' in article and f'<meta name="description" content="{s}">' in article
-        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==now
+        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==actual

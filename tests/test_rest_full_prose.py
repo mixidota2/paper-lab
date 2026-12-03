@@ -29,7 +29,9 @@ def test_rest_reference_and_other_shared_runner_outputs(tmp_path):
 
 def test_rest_primary_overview_formula_and_gradient_boundary():
     filename='papers/'+SLUG+'/lab.yaml'
-    raw=before_catalog_summary(ROOT,filename,(ROOT/filename).read_bytes())
+    from paper_result_overviews import before_paper_result_overview
+    prior=before_paper_result_overview(ROOT,filename,(ROOT/filename).read_bytes())
+    raw=before_catalog_summary(ROOT,filename,prior)
     new,old=map(yaml.safe_load,(raw,before_rest_full_prose(ROOT,filename,raw)))
     assert new['sections']['overview']==old['sections']['overview']
     assert new['verification']==old['verification']
