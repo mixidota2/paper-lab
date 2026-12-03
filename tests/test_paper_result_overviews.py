@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'apollopfn': (
+        'モデルの重みは更新しません', '12条件中11条件', '約5.7%', 'TabPFN-TS',
+        '2.088', '2.599', '1.275と1.251', '発注に使うと在庫が改善するかは調べていません',
+    ),
     'contextual-deconvolution': (
         '在庫シミュレーション', '同じ販促予定', '補充にかかる時間は7日', '1個10ドル',
         '4.82ドル', '4.01ドル', '8.93ドル', '9.56ドル', '約2割', '17〜25%', 'Favorita',
