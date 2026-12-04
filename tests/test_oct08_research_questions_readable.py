@@ -10,6 +10,7 @@ from research_notes_reader_revision import (
     README,
     RESEARCH_QUESTIONS_NEW,
     RESEARCH_QUESTIONS_OLD,
+    before_batch_index,
     before_research_questions_link,
 )
 
@@ -20,7 +21,7 @@ READABLE = DATA / "research-questions-2026-10-08-readable.md"
 
 
 def test_index_exposes_both_versions_and_reverses_only_reviewed_edit():
-    current = (ROOT / README).read_bytes()
+    current = before_batch_index(ROOT, (ROOT / README).read_bytes())
     prior = before_research_questions_link(ROOT, current)
     assert prior.replace(RESEARCH_QUESTIONS_OLD, RESEARCH_QUESTIONS_NEW, 1) == current
     for path in (ORIGINAL, READABLE):

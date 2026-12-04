@@ -28,7 +28,7 @@ def research_notes_reader_hash(root, path, expected, algorithm='sha256'):
     assert expected == row['before'][algorithm], path
     if path == README:
         current = (root / path).read_bytes()
-        before_research_questions_link(root, current)
+        before_research_questions_link(root, before_batch_index(root, current))
         return identity(current, algorithm)
     return row['after'][algorithm]
 
@@ -47,4 +47,17 @@ def before_research_notes_reader(root, path, current):
     assert current.count(new) == 1, path
     prior = current.replace(new, row['old'].encode())
     assert identity(prior, 'sha256') == row['before']['sha256'], path
+    return prior
+
+
+
+def before_batch_index(root, current):
+    row = json.loads((root / 'tests/research_data_batch_index.json').read_text())
+    assert row['path'] == README
+    assert identity(current, 'sha256') == row['after']['sha256'], README
+    marker = row['marker'].encode()
+    inserted = row['addition'].encode() + marker
+    assert current.count(inserted) == 1, README
+    prior = current.replace(inserted, marker, 1)
+    assert identity(prior, 'sha256') == row['before']['sha256'], README
     return prior
