@@ -292,7 +292,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'icegr-baidu-intent-generative-retrieval': ('5億パラメータ', '最終結果に直接', '3.52%', '15.96%', '7.53%', '20%を対象', '商品表示1回あたり', '支払いの有無'),
         'ogr-once-generated-ranked': ('3%', '1週間', '1.120%', '本番の応答時間が約2.2倍速くなったという測定結果ではありません'),
         'sid-ope-hierarchy': ('KuaiRand', 'SNIPS', '0.155', '0.087', '同じ数のグループ'),
-        'muser-baidu-long-sequence-multi-interest': ('最大10万件', '6通り', '0.26%', '0.89%', '0.2351', '0.2232'),
+        'muser-baidu-long-sequence-multi-interest': ('最大10万件', '6通り', '0.26%', '0.89%', '23.51%', '22.32%'),
         'unique-baidu-unified-retrieval-ranking': ('1週間', '0.96%', '1.08%', '99パーセンタイルで89ミリ秒', '推薦画面全体の応答時間ではありません'),
         'unirec-chain-of-attribute': ('ランディングページ', '20%', '5.37%', '4.76%', '5.60%'),
         'snaplgr-snapchat': ('7日間', '0.37%', '4.624%', '11.11%', '視聴時間が2.40倍になったわけではありません'),
@@ -363,6 +363,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
                          if slug in {'bridging-forecast-accuracy-inventory-kpis',
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
+                                     'muser-baidu-long-sequence-multi-interest',
                                      'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
                                      'autolr-dashen', 'rest-sequence-ranking',
                                      'evaluation-choices-forecasting-leaderboard',
