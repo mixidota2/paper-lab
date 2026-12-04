@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from reader_index_revision import OCT26_RECOMMENDATION_ENTRY, before_oct20_stockout_section, before_oct23_prophet_section, before_oct26_recommendation_entry, before_oct19_forecast_section, before_oct26_inventory_entry
+from reader_index_revision import OCT26_RECOMMENDATION_ENTRY, before_oct20_stockout_section, before_oct23_prophet_section, before_oct26_recommendation_entry, before_oct19_forecast_section, before_oct26_inventory_entry, before_wrapped_s2_entry
 
 NOTES = Path(__file__).resolve().parents[1] / 'research-data' / 'evidence-notes'
 ORIGINAL = NOTES / '2026-10-26-fresh-rec-detail.md'
@@ -34,7 +34,7 @@ def test_live_comparison_estimate_and_observational_claims_are_separate():
 
 
 def test_index_addition_preserves_every_previously_reviewed_byte():
-    current = before_oct23_prophet_section(before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry((NOTES / "README.md").read_bytes()))))
+    current = before_oct23_prophet_section(before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry(before_wrapped_s2_entry((NOTES / "README.md").read_bytes())))))
     baseline = before_oct26_recommendation_entry(current)
     assert sha256(baseline).hexdigest() == (
         "36561f5adf44b34ff95c3972b392496a43178f78160be025b1ac44f88a2eb289"
