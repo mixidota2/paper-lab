@@ -51,6 +51,12 @@ Keep each paper flat-first. Do not create single-file directories; split into sr
 ## Verification and completion
 Use `uv` and the checkout's current README and test configuration for validation. Run the relevant checks against the final changes and distinguish passed, failed, and unrun checks. From the repository root, the Japanese lint entry point is `uv run skills/natural-japanese/scripts/lint.py --genre tech <file>`.
 
+新しいLabを追加するときは、記事ごとのテストに加え、下の検査をコミット前に実行します。論文の内容を説明する図や表が2点以上あるか、「根拠」の節で一次資料を示しているかを確かめる検査です。著者が報告した数字とLabの例は区別してください。
+
+```sh
+uv run --locked --extra dev pytest -q tests/test_experiments.py::test_all_labs_have_paper_specific_figures_and_methods
+```
+
 Review the resulting diff and report the verified outcome, source or artifact links, and remaining limits. Check deployed Pages only when deployment was part of the authorized task. Update an existing research registry's Lab links only when registry maintenance is in scope; do not assume a registry path.
 
 ## Pages topics
