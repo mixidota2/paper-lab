@@ -12,6 +12,7 @@ from catalog_summary_revision import before_catalog_summary
 from paper_lab.build import build
 from source_overview_corrections import before_hasterad_overview_correction
 from prose_preservation import before_shelf_comparison_overview, before_shelf_placement_overview, before_accuracy_rank_reading
+from prose_preservation import before_accuracy_metric_definition
 from prose_preservation import before_harness_bench_reader_assets
 from prose_preservation import before_agenttether_reader_assets
 from prose_preservation import before_dcdn_reader_assets
@@ -44,6 +45,7 @@ def before_full_article_rewrites(root, path, current):
     from paper_result_overviews import before_paper_result_overview
     current = before_paper_result_overview(root, path, current)
     current = before_catalog_summary(root, path, current)
+    current = before_accuracy_metric_definition(root, path, current)
     current = before_accuracy_rank_reading(root, path, current)
     current = before_shelf_placement_overview(root, path, current)
     current = before_coral_reader_assets(root, path, current)
