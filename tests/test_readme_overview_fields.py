@@ -1,0 +1,34 @@
+"""Only the reviewed README change can map to the prior catalog edition."""
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+from prose_preservation import before_readme_overview_fields, readme_overview_fields_hash
+
+ROOT = Path(__file__).resolve().parents[1]
+PATH = 'README.md'
+
+
+def identity(raw, alg):
+    if alg == 'sha256':
+        return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
+
+
+@pytest.mark.parametrize('alg', ('sha256', 'blob'))
+def test_exact_reviewed_section_keeps_previous_catalog_identity(alg):
+    row = json.loads((ROOT/'tests/root_readme_overview_fields_hashes.json').read_text())
+    previous_catalog = json.loads((ROOT/'tests/root_readme_catalog_123_hashes.json').read_text())
+    raw = (ROOT/PATH).read_bytes()
+    prior = before_readme_overview_fields(ROOT, PATH, raw)
+    assert row['before'][alg] == identity(prior, alg) == previous_catalog['after'][alg]
+    assert readme_overview_fields_hash(ROOT, PATH, identity(prior, alg), alg) == identity(raw, alg)
+    for wrong in ('0'*len(row['after'][alg]), row['after'][alg]):
+        with pytest.raises(AssertionError):
+            readme_overview_fields_hash(ROOT, PATH, wrong, alg)
+    with pytest.raises(AssertionError):
+        before_readme_overview_fields(ROOT, PATH, raw + b'\n')
+    with pytest.raises(AssertionError):
+        before_readme_overview_fields(ROOT, PATH, prior)
+    assert before_readme_overview_fields(ROOT, 'other.md', b'untouched') == b'untouched'

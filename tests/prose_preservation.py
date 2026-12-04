@@ -1226,7 +1226,16 @@ def readme_catalog_122_hash(root,path,expected,algorithm):
     assert expected==latest['before'][algorithm]
     next_count=json.loads((root/'tests/root_readme_catalog_123_hashes.json').read_text())
     assert latest['after'][algorithm]==next_count['before'][algorithm]
-    return next_count['after'][algorithm]
+    return readme_overview_fields_hash(root,path,next_count['after'][algorithm],algorithm)
+
+
+def readme_overview_fields_hash(root,path,expected,algorithm):
+    if path != 'README.md':
+        return expected
+    row=json.loads((root/'tests/root_readme_overview_fields_hashes.json').read_text())
+    assert row['path']==path
+    assert expected==row['before'][algorithm],path
+    return row['after'][algorithm]
 
 
 def shelf_asda_hash(root, path, expected, algorithm='sha256'):
@@ -4700,8 +4709,22 @@ def before_lab_public_guide(root,path,current):
     return previous
 
 
+def before_readme_overview_fields(root,path,raw):
+    if path != 'README.md':
+        return raw
+    row=json.loads((root/'tests/root_readme_overview_fields_hashes.json').read_text())
+    assert row['path']==path
+    assert hashlib.sha256(raw).hexdigest()==row['after']['sha256'],path
+    reviewed=row['new_section'].encode()
+    assert raw.count(reviewed)==1,path
+    previous=raw.replace(reviewed,row['old_section'].encode(),1)
+    assert hashlib.sha256(previous).hexdigest()==row['before']['sha256'],path
+    return previous
+
+
 def before_readme_catalog_122(root,path,raw):
     if path == 'README.md':
+        raw=before_readme_overview_fields(root,path,raw)
         next_count=json.loads((root/'tests/root_readme_catalog_123_hashes.json').read_text())
         assert hashlib.sha256(raw).hexdigest()==next_count['after']['sha256']
         assert raw.count('123件のLab'.encode())==3
