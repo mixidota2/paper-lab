@@ -2,13 +2,15 @@
 from hashlib import sha256
 from pathlib import Path
 import re
+from subprocess import check_output
+from decimal import Decimal
 
 ROOT = Path(__file__).resolve().parents[1] / 'research-data'
 SHELF = ROOT / 'shelf'
 RECORDS = {
     'chu-2009': (
         '731977357ebff2f8843e89e751180b627514b55bc995d07932349bf092c7d16a',
-        'a55ccb9a5b899d6b79e8ccbe5f2bf633393052b08ad38ff7366c070ea6bbbf66',
+        'accc102d93c82b9ba76b4d7cab3ed04a8bf1c9063d4f9fe2437e0b674d1ac585',
         ('HK$4,550','HK$5,202','HK$5,681.53','24.8688%','9.2182%','1,579.5 cm','3,159 cm'),
     ),
     'display-variety-2023': (
@@ -21,7 +23,7 @@ RECORDS = {
 
 def test_shelf_index_links_to_summary_and_both_versions():
     index = (SHELF/'README.md').read_bytes()
-    assert sha256(index).hexdigest()=='df9632cb56fd6b63d1fd675d12f2a941252f6c392da2cf4f32caab148737e9ec'
+    assert sha256(index).hexdigest()=='77df57ecba45f78e397b6faf60b6da6ad247663045a81ac7e4834d2c7b3d7e2a'
     links = re.findall(r'\]\(([^)]+)\)', index.decode())
     assert set(links) == {'shelf-allocation-evidence-2026-10-29.md',
                          *(f'{name}{suffix}.md' for name in RECORDS for suffix in ('','-ja'))}
@@ -40,3 +42,26 @@ def test_japanese_reading_copy_keeps_links_and_distinguishes_measured_and_modele
         assert urls(original) == urls(japanese)
         assert all(anchor.encode() in original and anchor.encode() in japanese for anchor in anchors)
         assert '実測'.encode() in japanese and '数値の照合'.encode() in japanese
+
+
+
+def test_chu_figure_review_keeps_model_estimates_separate_from_a_store_trial():
+    # Check the historical reading copy and the new, source-checked copy independently.
+    prior = '6144ac8c1468d8a1cd30c328879bd3d8e757dd61'
+    for name, digest in {
+        'chu-2009-ja.md': 'a55ccb9a5b899d6b79e8ccbe5f2bf633393052b08ad38ff7366c070ea6bbbf66',
+        'README.md': 'df9632cb56fd6b63d1fd675d12f2a941252f6c392da2cf4f32caab148737e9ec',
+    }.items():
+        historical = check_output(['git', 'show', f'{prior}:research-data/shelf/{name}'], cwd=ROOT.parent)
+        assert sha256(historical).hexdigest() == digest
+
+    reviewed = (SHELF / 'chu-2009-ja.md').read_text()
+    assert ('図4では、R2の区画に置く商品の幅は合計128.7 cmです。'
+            '区画の長さは121.5 cmなので、7.2 cm分が収まりません。') in reviewed
+    assert Decimal('128.7') - Decimal('121.5') == Decimal('7.2')
+    assert '同じページに平均粗利が20%増えるとも書いています。約25%の計算と条件がどう違うかは明記されていません。' in reviewed
+    assert '提案どおりに並べて測った数字ではありません' in reviewed
+    assert '調整後にすべての棚に収まったか、そのとき見積もりがいくらになったかは報告していません' in reviewed
+    index = (SHELF / 'README.md').read_text()
+    assert 'Chuの日本語版は、2026年12月5日に原著の図表と照合しました' in index
+    assert 'Sachseほかの日本語版' in index
