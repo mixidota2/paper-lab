@@ -35,3 +35,11 @@ OCT19_FORECAST_SECTION = '## 日本語で開ける10月19日の記録\n\n- [需�
 def before_oct19_forecast_section(current: bytes) -> bytes:
     assert current.count(OCT19_FORECAST_SECTION) == 1
     return current.replace(OCT19_FORECAST_SECTION, b"", 1)
+
+
+OCT26_INVENTORY_ENTRY = '- [在庫配分と値引きの評価を読み分ける](2026-10-26-inventory-findings-readable.md)：倉庫の費用、販促の推定利益、惣菜売場の前後比較を区別しました。[当時の原文](2026-10-26-inventory-findings.md)も残しています。\n\n'.encode()
+
+
+def before_oct26_inventory_entry(current: bytes) -> bytes:
+    assert current.count(OCT26_INVENTORY_ENTRY) == 1
+    return current.replace(OCT26_INVENTORY_ENTRY, b"", 1)
