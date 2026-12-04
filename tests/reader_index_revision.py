@@ -43,3 +43,11 @@ OCT26_INVENTORY_ENTRY = '- [在庫配分と値引きの評価を読み分ける]
 def before_oct26_inventory_entry(current: bytes) -> bytes:
     assert current.count(OCT26_INVENTORY_ENTRY) == 1
     return current.replace(OCT26_INVENTORY_ENTRY, b"", 1)
+
+
+WRAPPED_S2_ENTRY = '- [青果売場の変更と、店舗・家庭の評価方法](wrapped-s2-review-2026-10-23-readable.md)：Vogelらが店舗の販売と家庭の購入をどう比べたかを、補足と本文から説明します。[当時の原文](wrapped-s2-review-2026-10-23.md)も残しています。\n\n'.encode()
+
+
+def before_wrapped_s2_entry(current: bytes) -> bytes:
+    assert current.count(WRAPPED_S2_ENTRY) == 1
+    return current.replace(WRAPPED_S2_ENTRY, b"", 1)

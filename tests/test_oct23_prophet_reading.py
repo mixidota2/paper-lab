@@ -2,7 +2,7 @@ from pathlib import Path
 import hashlib
 import re
 
-from reader_index_revision import before_oct20_stockout_section, before_oct23_prophet_section, before_oct19_forecast_section, before_oct26_inventory_entry
+from reader_index_revision import before_oct20_stockout_section, before_oct23_prophet_section, before_oct19_forecast_section, before_oct26_inventory_entry, before_wrapped_s2_entry
 
 
 NOTES = Path(__file__).resolve().parents[1] / "research-data" / "evidence-notes"
@@ -28,7 +28,7 @@ def test_readable_version_separates_the_historical_audit_from_the_revision():
 
 
 def test_historical_index_is_unchanged_except_for_the_reviewed_section():
-    before = before_oct23_prophet_section(before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry((NOTES / "README.md").read_bytes()))))
+    before = before_oct23_prophet_section(before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry(before_wrapped_s2_entry((NOTES / "README.md").read_bytes())))))
     assert hashlib.sha256(before).hexdigest() == (
         "a24f3f947751e0b5231cb421756d18136a83ed587f41634ea85f8590e9df9f35"
     )

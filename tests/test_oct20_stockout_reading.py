@@ -1,7 +1,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from reader_index_revision import before_oct20_stockout_section, before_oct19_forecast_section, before_oct26_inventory_entry
+from reader_index_revision import before_oct20_stockout_section, before_oct19_forecast_section, before_oct26_inventory_entry, before_wrapped_s2_entry
 
 
 NOTES = Path(__file__).resolve().parents[1] / "research-data" / "evidence-notes"
@@ -9,7 +9,7 @@ NOTES = Path(__file__).resolve().parents[1] / "research-data" / "evidence-notes"
 
 def test_original_and_prior_reading_index_are_preserved():
     assert sha256((NOTES / "checks-2026-10-20.md").read_bytes()).hexdigest() == "8dc567e1b56ce3830ae44d7cfab464fc568b588d1be7404ff689c34706a50bdb"
-    prior = before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry((NOTES / "README.md").read_bytes())))
+    prior = before_oct20_stockout_section(before_oct19_forecast_section(before_oct26_inventory_entry(before_wrapped_s2_entry((NOTES / "README.md").read_bytes()))))
     assert sha256(prior).hexdigest() == "2d0c5d4915418fd1c26ddea9b862b39ee36c7f9d17d2ab7cf280f62e7194dbea"
 
 
