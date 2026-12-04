@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from catalog_expectations import assert_catalog
-from paper_lab.build import build
+from paper_lab.build import build, markdown_to_html
 from paper_lab.models import LabError, load_all_labs, load_lab
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,6 +173,24 @@ def test_build_is_deterministic_and_has_no_demo_content(tmp_path: Path):
         assert (first / "downloads" / paper_id / "method.md").is_file()
     shelf_html = (first / "papers" / "whole-foods-shelf.html").read_text(encoding="utf-8")
     assert "10.1145/3764919.3770880" in shelf_html
+
+
+
+def test_reader_can_open_the_authored_overview_on_every_paper(tmp_path: Path):
+    build(root=ROOT, site_dir=tmp_path)
+    for lab in load_all_labs(ROOT / "papers"):
+        overview = lab.sections.get("overview", "").strip()
+        assert overview, lab.id
+        page = (tmp_path / "papers" / f"{lab.id}.html").read_text()
+        hero = page.split('<div class="paper-actions">', 1)[1].split("</div>", 1)[0]
+        contents = page.split('<nav class="toc"', 1)[1].split("</nav>", 1)[0]
+        assert '<a href="#overview">論文の概要を読む ↓</a>' in hero, lab.id
+        assert '<a href="#overview">概要</a>' in contents, lab.id
+        assert page.count('<section id="overview"') == 1, lab.id
+        section = page.split('<section id="overview"', 1)[1].split("</section>", 1)[0]
+        assert "<h2>概要</h2>" in section, lab.id
+        assert markdown_to_html(overview) in section, lab.id
+        assert page.index('<section id="overview"') < page.index('<section id="executable_understanding"'), lab.id
 
 
 def test_rejects_an_arxiv_url_that_does_not_match_the_identifier(tmp_path: Path):
