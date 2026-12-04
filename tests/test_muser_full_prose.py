@@ -16,7 +16,19 @@ def files(name):
 
 def test_muser_preserves_author_summary_figures_and_comparisons():
     new,old=map(yaml.safe_load,files('lab.yaml'))
-    assert new['sections']['overview']==old['sections']['overview']
+    overview = new['sections']['overview']
+    assert overview != old['sections']['overview']
+    for key in (
+        '約1億人', '約1,000万種類', '最初の29日分で学習し、最終日で評価',
+        'NANNが19.82%、MuSeRが22.32%',
+        '古い履歴を捨てると17.49%、まとめて残すと22.32%、圧縮しないと23.51%',
+        '候補を探す処理だけを入れ替え',
+        '0.26%、セッション時間の合計は0.89%',
+        '履歴の圧縮だけの効果は分かりません',
+    ):
+        assert key in overview
+    assert 'Lab' not in overview
+
     assert new['sections']['overview'] in (ROOT/P/'README.md').read_text()
     assert new['verification']==old['verification']
     assert new['source_review']==old['source_review']
