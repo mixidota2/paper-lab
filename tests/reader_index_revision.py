@@ -19,3 +19,19 @@ def before_oct23_prophet_section(current: bytes) -> bytes:
     assert current.count(OCT23_PROPHET_SECTION) == 1
     prior = current.replace(OCT23_PROPHET_SECTION, b"", 1)
     return prior
+
+
+OCT20_STOCKOUT_SECTION = '## 日本語で開ける10月20日の記録\n\n- [欠品で需要が見えない場合の発注](checks-2026-10-20-readable.md)：過去に用意した在庫量が分かるときの前提と、M5で在庫・潜在需要を作った評価を分けました。[当時の原文](checks-2026-10-20.md)も残しています。\n\n'.encode()
+
+
+def before_oct20_stockout_section(current: bytes) -> bytes:
+    assert current.count(OCT20_STOCKOUT_SECTION) == 1
+    return current.replace(OCT20_STOCKOUT_SECTION, b"", 1)
+
+
+OCT19_FORECAST_SECTION = '## 日本語で開ける10月19日の記録\n\n- [需要予測の論文が評価したこと](checks-2026-10-19-readable.md)：論文6本が予測・在庫・実運用のどれを評価したかと、EXAONEで公開された重みの範囲をまとめました。[当時の原文](checks-2026-10-19.md)も残しています。\n\n'.encode()
+
+
+def before_oct19_forecast_section(current: bytes) -> bytes:
+    assert current.count(OCT19_FORECAST_SECTION) == 1
+    return current.replace(OCT19_FORECAST_SECTION, b"", 1)
