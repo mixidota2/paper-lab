@@ -62,9 +62,13 @@ uv run --with playwright tests/browser.py
 
 ## Labの解説・図・実験の編集
 
-### 著者の主張とLabの解釈
+### 論文の概要とLabの解釈
 
-`lab.yaml` の `question` に日本語で問いを書き、`source_review` に確認日、一次資料のURL、確認した範囲を記録します。`core_idea.author_claim` には著者の主張、`core_idea.research_bot_interpretation` にはLabでの解釈を書きます。「モデル / 手法」の節に本文を表示するには、`sections.method` で各Labの `method.md` を指定します。
+`lab.yaml` の `question` には、読者がこの記事で確かめる問いを日本語で書きます。`summary` には、論文一覧と記事の先頭に載せる短い紹介を書きます。両方とも、初めて読む人がその論文で何を調べたか判断できるようにします。
+
+記事の「概要」は `sections.overview` に書きます。著者が何を調べ、どのデータと方法で確かめ、何を見つけたかを説明します。主な数値には比較相手を添え、結果の読み方が変わる条件や限界も書きます。Labが別に作った小実験や記事の使い方は、それぞれの節で説明します。
+
+`source_review` には、一次資料のURL、確認日、確認した範囲を記録します。`core_idea.author_claim` には著者の主張を、`core_idea.research_bot_interpretation` にはLabでの解釈を書きます。「モデル / 手法」の節に本文を表示するには、`sections.method` で各Labの `method.md` を指定します。
 
 ### 図の種類と設定
 
