@@ -8,7 +8,7 @@ import pytest
 
 from prose_preservation import reading_prose_hash
 from research_notes_reader_revision import (
-    README, SHELF, before_research_notes_reader, identity, research_notes_reader_hash, revisions,
+    README, SHELF, before_research_questions_link, before_research_notes_reader, identity, research_notes_reader_hash, revisions,
 )
 from source_overview_corrections import source_overview_correction_hash
 
@@ -21,6 +21,8 @@ def test_exact_revision_preserves_one_sentence_and_all_references(path):
     assert rows.keys() == {README, SHELF}
     row = rows[path]
     current = (ROOT / path).read_bytes()
+    if path == README:
+        current = before_research_questions_link(ROOT, current)
     before = before_research_notes_reader(ROOT, path, current)
     assert before.count(row['old'].encode()) == 1
     assert before.replace(row['old'].encode(), row['new'].encode()) == current
