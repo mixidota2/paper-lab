@@ -9,7 +9,7 @@ import yaml
 
 from prose_preservation import (
     accuracy_full_rewrite_hash, accuracy_rank_reading_hash, before_accuracy_rank_reading,
-    restored_before_paper_overview,
+    restored_before_paper_overview, before_accuracy_metric_definition, accuracy_metric_definition_hash,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,8 @@ FILES = json.loads((ROOT / 'tests/accuracy_full_rewrite_hashes.json').read_text(
 def test_accuracy_source_guards_match_exact_reviewed_bytes(path, algorithm):
     row = FILES[path]
     expected = accuracy_full_rewrite_hash(ROOT, path, row['before_' + algorithm], algorithm)
-    prior = before_accuracy_rank_reading(ROOT, path, (ROOT / path).read_bytes())
+    previous = before_accuracy_metric_definition(ROOT, path, (ROOT / path).read_bytes())
+    prior = before_accuracy_rank_reading(ROOT, path, previous)
     b = restored_before_paper_overview(ROOT, path, prior)
     actual = (hashlib.sha1(f'blob {len(b)}\0'.encode() + b).hexdigest()
               if algorithm == 'blob' else hashlib.sha256(b).hexdigest())
@@ -45,12 +46,13 @@ def test_accuracy_distinguishes_benchmark_counts_and_actual_service():
 def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes():
     slug_path = 'papers/' + NAME + '/'
     path = slug_path + 'lab.yaml'
-    after_raw = (ROOT / path).read_bytes()
+    after_raw = before_accuracy_metric_definition(ROOT, path, (ROOT / path).read_bytes())
     before_raw = before_accuracy_rank_reading(ROOT, path, after_raw)
     after, before = map(yaml.safe_load, (after_raw, before_raw))
     revised_summary = after.pop('summary')
     before.pop('summary')
-    assert revised_summary in (ROOT / (slug_path + 'README.md')).read_text()
+    readme_path = slug_path + 'README.md'
+    assert revised_summary in before_accuracy_metric_definition(ROOT, readme_path, (ROOT / readme_path).read_bytes()).decode()
     overview = after['sections'].pop('overview')
     before['sections'].pop('overview')
     assert all(s in overview for s in ('予測誤差（MASE）が小さい順', '注文完納率が高い順',
@@ -67,9 +69,45 @@ def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes(
     assert after == before
     for name in ('lab.yaml', 'README.md'):
         name = slug_path + name
-        raw = (ROOT / name).read_bytes()
+        raw = before_accuracy_metric_definition(ROOT, name, (ROOT / name).read_bytes())
         previous = before_accuracy_rank_reading(ROOT, name, raw)
         expected = hashlib.sha256(previous).hexdigest()
         assert accuracy_rank_reading_hash(ROOT, name, expected) == hashlib.sha256(raw).hexdigest()
         with pytest.raises(AssertionError):
             before_accuracy_rank_reading(ROOT, name, raw+b'\n')
+
+
+
+def test_accuracy_metric_definitions_distinguish_order_and_material_outcomes():
+    src = ROOT / 'papers' / NAME
+    data = yaml.safe_load((src / 'lab.yaml').read_text())
+    sections = data['sections']
+    assert data['summary'] in (src / 'README.md').read_text()
+    assert '実際の補充方法は変えていません' in sections['overview']
+    assert all(k in sections['evidence'] for k in (
+        '例示の目標', '補正後のChronos-2はこの目標に届きません',
+        '注文完納率の54%から63%', '品目別の代理指標の77.5%から92.0%',
+    ))
+    assert '契約基準' not in sections['evidence']
+    for prose in (sections['problem'], (src / 'method.md').read_text()):
+        assert '需要が一度もなかった組み合わせは1' in prose
+        assert '各組み合わせを同じ重みで平均' in prose
+
+
+@pytest.mark.parametrize('filename', ('lab.yaml', 'README.md', 'method.md'))
+@pytest.mark.parametrize('algorithm', ('sha256', 'blob'))
+def test_accuracy_metric_definition_receipt_rejects_unreviewed_bytes(filename, algorithm):
+    path = 'papers/' + NAME + '/' + filename
+    raw = (ROOT / path).read_bytes()
+    before = before_accuracy_metric_definition(ROOT, path, raw)
+
+    def digest(content):
+        if algorithm == 'blob':
+            return hashlib.sha1(f'blob {len(content)}\0'.encode() + content).hexdigest()
+        return hashlib.sha256(content).hexdigest()
+
+    assert accuracy_metric_definition_hash(ROOT, path, digest(before), algorithm) == digest(raw)
+    with pytest.raises(AssertionError):
+        before_accuracy_metric_definition(ROOT, path, raw + b'\n')
+    with pytest.raises(AssertionError):
+        accuracy_metric_definition_hash(ROOT, path, digest(raw), algorithm)

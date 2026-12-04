@@ -129,6 +129,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = paper_overview_rewrite_hash(root, path, expected, algorithm)
     expected = walmart_author_hash(root, path, expected, algorithm)
     expected = accuracy_rank_reading_hash(root, path, expected, algorithm)
+    expected = accuracy_metric_definition_hash(root, path, expected, algorithm)
     expected = shelf_placement_overview_hash(root, path, expected, algorithm)
     expected = coral_reader_assets_hash(root, path, expected, algorithm)
     expected = unipinrec_reader_assets_hash(root, path, expected, algorithm)
@@ -1141,6 +1142,39 @@ def accuracy_rank_reading_hash(root, path, expected, algorithm='sha256'):
 
 def before_accuracy_rank_reading(root, path, raw):
     row = _accuracy_rank_reading_row(root, path)
+    if row is None:
+        return raw
+    assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
+    for old, new in reversed(row['edits']):
+        assert raw.count(new.encode()) == 1, path
+        raw = raw.replace(new.encode(), old.encode(), 1)
+    assert hashlib.sha256(raw).hexdigest() == row['before']['sha256'], path
+    return raw
+
+
+_ACCURACY_METRIC_DEFINITION_FILES = _ACCURACY_RANK_READING_FILES | {
+    'papers/accuracy-not-service-intermittent-demand/method.md',
+}
+
+
+def _accuracy_metric_definition_row(root, path):
+    if path not in _ACCURACY_METRIC_DEFINITION_FILES:
+        return None
+    rows = json.loads((root / 'tests/accuracy_metric_definition_receipt.json').read_text())
+    assert rows.keys() == _ACCURACY_METRIC_DEFINITION_FILES
+    return rows[path]
+
+
+def accuracy_metric_definition_hash(root, path, expected, algorithm='sha256'):
+    row = _accuracy_metric_definition_row(root, path)
+    if row is None:
+        return expected
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_accuracy_metric_definition(root, path, raw):
+    row = _accuracy_metric_definition_row(root, path)
     if row is None:
         return raw
     assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
