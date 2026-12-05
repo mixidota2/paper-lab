@@ -30,7 +30,9 @@ def research_notes_reader_hash(root, path, expected, algorithm='sha256'):
         current = (root / path).read_bytes()
         before_research_questions_link(root, before_batch_index(root, current))
         return identity(current, algorithm)
-    return row['after'][algorithm]
+    rewrite = row['full_rewrite']
+    assert rewrite['prior'] == row['after'], path
+    return rewrite['after'][algorithm]
 
 
 def before_research_questions_link(root, current):
