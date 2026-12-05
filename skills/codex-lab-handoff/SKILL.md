@@ -32,6 +32,8 @@ Choose the best medium inside sections: text, diagram, animation, interactive vi
 
 新しい記事を書くときや概要を書き直したときは、yomiyasuとexplain-before-shortenを使って見直します。公開前に、生成したページの概要だけを読み、論文の内容が伝わり、Lab独自の作業と混ざっていないことを確かめます。
 
+`tests/test_overview_scope.py` は、生成元の概要が空でないことと、概要にLab独自の教材の案内や図が戻っていないことを確かめます。公開記事と下書きの両方が対象です。この検査は、概要の数値や比較条件が原論文どおりか、読者に伝わるかまでは判断しません。編集者が原論文と生成後の概要を読み比べて確かめます。
+
 ### Executable understanding
 Convert the paper into the most understandable executable form. Code is optional.
 If the core is an implementable mechanism, create a minimal implementation:
