@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 
 from prose_preservation import before_or_transformer_all_full_prose, before_sabreagent_full_prose, sabreagent_full_prose_hash
 
@@ -20,7 +21,8 @@ def test_exact_prior_kept_for_all_readable_sources():
     assert set(records) == {'paper_lab/batch29.py', *(f'papers/{SLUG}/{n}' for n in
                             ('lab.yaml', 'README.md', 'method.md', 'mapping.md', 'run.py', 'results.json'))}
     for path, record in records.items():
-        current = before_or_transformer_all_full_prose(ROOT,path,(ROOT / path).read_bytes())
+        current = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+        current = before_or_transformer_all_full_prose(ROOT, path, current)
         prior = before_sabreagent_full_prose(ROOT, path, current)
         from sabreagent_author_method_revision import before_method
         reviewed = before_method(ROOT, path, current)
@@ -77,3 +79,18 @@ def test_shared_renderer_changes_are_confined_to_sabreagent():
     before_end = b'        frames.append(content)'
     assert data.split(before_start,1)[1].split(before_end,1)[0] == prior.split(before_start,1)[1].split(before_end,1)[0]
     assert data.split(b'def widget',1)[0] == prior.split(b'def widget',1)[0]
+
+
+def test_sabre_mapping_distinguishes_orders_from_shortfalls_and_benchmark():
+    mapping = (SOURCE / 'mapping.md').read_text()
+    assert 'https://arxiv.org/pdf/2609.19760v2' in mapping
+    for loc, phrases in {
+        'Fig. 1・2、§3': ['言語モデルを呼ばず', '季節性を統計予測に組み合わせる処理を実行していません'],
+        '式(1)、式(8)、命題8': ['不足量の差が売り逃した数量に一致', '発注量どうしの差は売り逃した数量と一致するとは限りません'],
+        '定理1、付録B': ['需要分布が変わらない3期の人工例', '定理の一般的な証明'],
+        '式(4)': ['係数を固定して計算', '係数 `θ` と `c` を選ぶ処理は実行していません'],
+        'Table 1、Fig. 4、Table 2、§4.1': ['テスト事例の集計', 'LabはInventoryBenchを再実行していません'],
+    }.items():
+        row, = (line for line in mapping.splitlines() if line.startswith(f'| {loc} |'))
+        assert all(phrase in row for phrase in phrases)
+    assert '著者のコードの掲載先を確認できませんでした。公開コードがないという意味ではありません' in mapping
