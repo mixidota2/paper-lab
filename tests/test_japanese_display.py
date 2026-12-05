@@ -39,11 +39,14 @@ def test_metrics_named_headers_translate_escape_and_keep_column_order():
 
 def test_orpr_model_size_is_parameter_count():
     lab = Path(__file__).resolve().parents[1] / "papers/orpr-or-guided-pretrain-reinforce-inventory"
-    summary = yaml.safe_load((lab / "lab.yaml").read_text())["summary"]
+    doc = yaml.safe_load((lab / "lab.yaml").read_text())
     readme = (lab / "README.md").read_text()
-    for text in (summary, readme):
-        assert "約93万パラメータのモデルを事前学習する" in text
+    assert "約93万パラメータのモデルを事前学習する" in doc["summary"]
+    for text in (doc["summary"], doc["sections"]["overview"], readme):
+        assert "約93万パラメータのモデル" in text
         assert "約0.93Mの補充方策を事前学習する" not in text
+    for text in (doc["sections"]["overview"], readme):
+        assert text.index("約93万パラメータのモデルを学習") < text.index("強化学習で調整")
 
 
 def test_display_names_preserve_raw_keys_and_numeric_values():
