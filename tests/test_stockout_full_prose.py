@@ -5,6 +5,7 @@ import subprocess
 import sys
 import yaml
 import pytest
+from paper_result_overviews import before_paper_result_overview
 from stockout_author_scope import before_summary, summary_hash, ids
 
 from prose_preservation import before_stockout_full_prose
@@ -14,13 +15,13 @@ PREFIX='papers/stockout-data-debt/'
 
 def pair(name):
     path=PREFIX+name
-    new=(ROOT/path).read_bytes()
+    new=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_stockout_full_prose(ROOT,path,new),new
 
 def test_the_overview_and_figure_numbers_stay_unchanged():
     a,b=map(yaml.safe_load,pair('lab.yaml'))
     path = PREFIX + 'lab.yaml'
-    raw = (ROOT / path).read_bytes()
+    raw = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
     restored = before_summary(ROOT, path, raw)
     assert a['sections']['overview'] == yaml.safe_load(restored)['sections']['overview']
     overview = b['sections']['overview']

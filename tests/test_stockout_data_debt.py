@@ -34,6 +34,21 @@ class TestStockoutDataDebt(unittest.TestCase):
         self.assertEqual(r['data_debt'],.1225)
         self.assertEqual(r['chosen_policy'],(1,0,0))
         self.assertEqual(r['worst_regret'][0],.1775)
+    def test_author_figure2_policy_mixture_at_the_endpoints(self):
+        # Separate check of the author's reported mixture, not a Lab widget result.
+        a,b=F(7,20),F(13,20)
+        wait,stock=(0,0,0),(1,0,0)
+        low=m.two_cost(a,a,stock)-m.two_cost(a,a,wait)
+        high=m.two_cost(b,b,wait)-m.two_cost(b,b,stock)
+        self.assertEqual(min(low,high),F(49,400))
+        share=high/(low+high)
+        self.assertEqual(share,F(71,120))
+        self.assertEqual(share*low,(1-share)*high)
+        self.assertEqual(share*low,F(3479,48000))
+        for t,u in product((a,b),repeat=2):
+            w,z=m.two_cost(t,u,wait),m.two_cost(t,u,stock)
+            self.assertLessEqual(share*z+(1-share)*w-min(w,z),F(3479,48000))
+
     def test_grid_matches_proposition_and_dominance(self):
         c=F(7,10);a,b=F(7,20),F(13,20)
         for i,j in product(range(21),repeat=2):
