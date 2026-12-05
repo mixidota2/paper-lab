@@ -35,7 +35,14 @@ def test_rendered_page_and_downloads_separate_the_paper_and_lab(tmp_path):
     start = html.index('<section id="overview"')
     end = html.index('</section>', start)
     overview = html[start:end]
-    assert all(v in overview for v in ('100商品', '500期間', '1,000人', '50%', '0.0288', '0.0362', '0.2596'))
+    assert all(v in overview for v in ('100商品', '500期間', '1,000人', '50%', '0.0860', '0.5686', '0.0279'))
+    assert overview.index('来客数を伏せた') < overview.index('0.0860') < overview.index('同じデータ') < overview.index('0.0279')
+    evidence = html.split('<section id="evidence"', 1)[1].split('</section>', 1)[0]
+    assert all(v in evidence for v in ('0.0288', '0.0362', '0.2596', '0.2557', '平均来客数の真値', '#S6.SS2', '#S6.SS3'))
+    readme = (ROOT / 'papers' / SLUG / 'README.md').read_text()
+    author_summary = readme.split('## 著者は何を調べたか\n\n', 1)[1].split('\n\n## Labでは', 1)[0]
+    from html import escape
+    assert all(escape(p, quote=False) in overview for p in author_summary.split('\n\n'))
     assert '実店舗の発注や売上を改善した結果ではありません' in overview
     assert '1/3' not in overview and 'Labでは' not in overview
     data = json.loads(re.search(r'data-results>(.*?)</script>', html).group(1))
