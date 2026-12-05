@@ -247,7 +247,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'wrapped-produce-placement-controlled-trial': ('36店舗', '0.32標準偏差', '3.3ポイント'),
         'bridging-forecast-accuracy-inventory-kpis': ('48条件', '0.43', '0.52', '供給量に上限を置いていません'),
         'case-against-generation-retrieval': ('Recall@10', '4.3〜35.3%', '同じモデル規模'),
-        'orpr-or-guided-pretrain-reinforce-inventory': ('331商品', '5.27日', '29.95%', '無作為割り付けではなく'),
+        'orpr-or-guided-pretrain-reinforce-inventory': ('331商品', '5.27日', '29.95%', '無作為には振り分けず'),
         'spotify-incremental-recommendation-causal': ('2日以内', '7.1%', '0.37%', '統計的に有意な差はありません'),
         'constrained-deep-inventory-fbsde': ('50商品', '0.001%未満', '81.5%'),
         'deepstock-policy-regularized-inventory-drl': ('2025年4月', '海外商品で1日', '国内商品で2日', 'シミュレーション'),
@@ -362,7 +362,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if slug in {'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                         if slug in {'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
                                          'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',

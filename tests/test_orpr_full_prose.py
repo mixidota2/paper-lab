@@ -7,6 +7,7 @@ import subprocess
 import pytest
 import yaml
 from orpr_reader_download_revision import before_orpr_download
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_orpr_full_prose, before_proximal_full_prose, before_radfl_full_prose, orpr_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ def test_exact_archive_and_orpr_only_shared_copy():
     rows = json.loads((ROOT/'tests/orpr_full_prose_hashes.json').read_text())['files']
     assert rows.keys() == paths | {shared}
     for path,row in rows.items():
-        current = before_radfl_full_prose(ROOT, path, (ROOT/path).read_bytes())
+        current = before_radfl_full_prose(ROOT, path, before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes()))
         new = before_proximal_full_prose(ROOT, path, current)
         new = before_orpr_download(ROOT,path,new)
         assert new != historical(path)
@@ -45,7 +46,17 @@ def test_exact_archive_and_orpr_only_shared_copy():
 def test_orpr_math_data_and_canonical_overview_did_not_change():
     p=f'{PREFIX}/lab.yaml'
     a,b=map(yaml.safe_load,(historical(p),(ROOT/p).read_bytes()))
-    assert a['sections']['overview']==b['sections']['overview']
+    prior = yaml.safe_load(before_paper_result_overview(ROOT, p, (ROOT/p).read_bytes()))
+    overview = b['sections']['overview']
+    assert a['sections']['overview'] == prior['sections'].pop('overview')
+    b['sections'].pop('overview')
+    assert b == prior
+    readme = (ROOT/PREFIX/'README.md').read_text()
+    assert readme.split('\n\n## 補充量',1)[0].split('\n\n',1)[1] == overview
+    for term in ('カテゴリごと', '手本からのずれ', '5,319商品', '9.68%', '3,000',
+                 '331商品', '無作為には振り分けず', '売り逃した分の損失は測っていません'):
+        assert term in overview
+    b['sections']['overview'] = overview
     assert a['sections'].keys()==b['sections'].keys()
     for fig,new in zip(a['teaching_figures'],b['teaching_figures'],strict=True):
         assert all(fig[k]==new[k] for k in ('id','kind','after','source'))
