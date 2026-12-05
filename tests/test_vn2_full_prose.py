@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_forecast_critic_all_full_prose, before_apollopfn_full_prose, before_vn2_full_prose, vn2_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +25,9 @@ def test_vn2_restores_exact_archived_bytes_and_isolates_the_overview():
         rel = f'{PREFIX}/{path}'
         new = (ROOT / rel).read_bytes()
         assert new != historical(rel)
-        assert before_vn2_full_prose(ROOT, rel, new) == historical(rel)
+        assert before_vn2_full_prose(ROOT, rel, before_paper_result_overview(ROOT, rel, new)) == historical(rel)
         with pytest.raises(AssertionError):
-            before_vn2_full_prose(ROOT, rel, new + b'\n')
+            before_vn2_full_prose(ROOT, rel, before_paper_result_overview(ROOT, rel, new + b'\n'))
         row = json.loads((ROOT / 'tests/vn2_full_prose_hashes.json').read_text())['files'][rel]
         for algo in ('sha256', 'blob'):
             assert vn2_full_prose_hash(ROOT, rel, row['before'][algo], algo) == row['after'][algo]
@@ -44,7 +45,15 @@ def test_vn2_restores_exact_archived_bytes_and_isolates_the_overview():
     for a, b in zip(old['teaching_figures'], new['teaching_figures'], strict=True):
         assert all(a[k] == b[k] for k in ('id', 'kind', 'after', 'source', 'locator'))
         assert [s['formula'] for s in a.get('steps', ())] == [s['formula'] for s in b.get('steps', ())]
+    rel = f'{PREFIX}/lab.yaml'
+    prior = yaml.safe_load(before_paper_result_overview(ROOT, rel, (ROOT / rel).read_bytes()))
     overview = new['sections']['overview']
+    assert prior['sections'].pop('overview') != overview
+    assert new['sections'].pop('overview') == overview
+    assert prior == new
+    assert '1週先と2週先の需要予測' in overview and 'すでに発注した商品の入荷予定' in overview
+    assert '3週先の需要予測には欠品と保管の費用に応じた予備の数量' in overview
+    assert '599組' in overview and '予測から発注までをまとめて比べた' in overview
     assert '計3つ学習' in overview and '1週先、2週先、3週先' in overview
     assert '4.334ユーロから3.763ユーロへ13.2%' in overview and '実店舗で測った結果ではありません' in overview
 
