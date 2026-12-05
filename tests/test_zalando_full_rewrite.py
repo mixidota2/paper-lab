@@ -8,6 +8,7 @@ import subprocess
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_zalando_reader_full_prose, paper_overview_rewrite_hash, zalando_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,8 @@ def historical(path):
     return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT)
 
 def local(path):
-    return before_zalando_reader_full_prose(ROOT, path, (ROOT / path).read_bytes())
+    raw = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    return before_zalando_reader_full_prose(ROOT, path, raw)
 
 def urls(raw):
     return Counter(re.findall(rb'https?://[^\s)\x27"\x60<]+', raw))

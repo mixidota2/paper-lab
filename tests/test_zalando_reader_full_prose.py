@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_zalando_reader_full_prose, zalando_reader_full_prose_hash
 
 R=Path(__file__).resolve().parents[1]
@@ -26,7 +27,7 @@ def test_zalando_whole_asset_lineage_keeps_results_and_renderer_contracts():
     book=json.loads((R/'tests/zalando_reader_full_prose_hashes.json').read_text())
     assert book['files'].keys()=={C,*(P+n for n in ('README.md','lab.yaml','mapping.md','method.md','results.json','run.py'))}
     def paths(path):
-        new=(R/path).read_bytes()
+        new=before_paper_result_overview(R,path,(R/path).read_bytes())
         prior=before_zalando_reader_full_prose(R,path,new)
         return prior,new
     for path in book['files']:
@@ -52,7 +53,8 @@ def test_zalando_whole_asset_lineage_keeps_results_and_renderer_contracts():
 
 def test_overview_and_evidence_distinguish_field_test_and_simulation():
     text=yaml.safe_load((R/(P+'lab.yaml')).read_bytes())['sections']
-    assert all(s in text['overview'] for s in ('23件','12市場','0.79〜11.03%','売上が対照と同等だったとまでは言えない'))
+    assert all(s in text['overview'] for s in ('23件','12市場','0.79〜11.03%','従来の運用と同等だったとは言えません','2.23%','0.56%',
+        '在庫1点あたりの将来利益','割引案ごとには計算し直しません','需要予測モデルだけを変えたときの効果ではありません'))
     assert 'Lab' not in text['overview'] and '人工データ' not in text['overview']
     assert all(s in text['evidence'] for s in ('商品をグループ単位','市場や時期の違い','115.02%','93.07%','94.21%','91.57%'))
     assert '人工データの真の需要で評価' in text['evidence']
