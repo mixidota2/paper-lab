@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_exaone_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,12 +25,17 @@ def test_exaone_exact_before_after_and_unchanged_source_numbers():
     }
     before = {}
     for p, row in files.items():
-        new = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
+        new = before_catalog_summary(ROOT, p, before_paper_result_overview(ROOT, p, (ROOT / p).read_bytes()))
         assert sha256(new).hexdigest() == row['after']['sha256']
         before[p] = before_exaone_full_prose(ROOT, p, new)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']
     prior, current = (yaml.safe_load(blob) for blob in (before[f'papers/{SLUG}/lab.yaml'], (PAPER / 'lab.yaml').read_bytes()))
-    assert current['sections']['overview'] == prior['sections']['overview']
+    historical = yaml.safe_load(before_paper_result_overview(
+        ROOT, f'papers/{SLUG}/lab.yaml', (PAPER / 'lab.yaml').read_bytes()))
+    assert historical['sections']['overview'] == prior['sections']['overview']
+    overview = current['sections']['overview']
+    assert all(word in overview for word in ('学習済みの配分器', '8つの値', '幾何平均', '時間別の電力', '欠品中の需要'))
+    assert 'Lab' not in overview
     assert current['source_review'] == prior['source_review']
     new, old = (json.loads(blob) for blob in ((PAPER / 'results.json').read_bytes(), before[f'papers/{SLUG}/results.json']))
     assert new.pop('scope') != old.pop('scope')
