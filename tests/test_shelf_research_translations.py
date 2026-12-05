@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from subprocess import check_output
 from decimal import Decimal
+from math import exp, isclose
 
 ROOT = Path(__file__).resolve().parents[1] / 'research-data'
 SHELF = ROOT / 'shelf'
@@ -15,7 +16,7 @@ RECORDS = {
     ),
     'display-variety-2023': (
         'c84258fa5bc03b99f31615515ae819ca207cffabe4f7577af26778aad2c7b387',
-        '679603568c4a3cdb7731d41f652ea8f7875498851498bd1fd758ce2ce9fca5c3',
+        '4163732ea70e56b4d03ccd2eeb65c75dca4a8af1f73b087b17648e0fc505b443',
         ('p<0.10','−0.137','0.082','0.872','0.85%','[0.7425092,1.0240036]'),
     ),
 }
@@ -23,13 +24,13 @@ RECORDS = {
 
 def test_shelf_index_links_to_summary_and_both_versions():
     index = (SHELF/'README.md').read_bytes()
-    assert sha256(index).hexdigest()=='77df57ecba45f78e397b6faf60b6da6ad247663045a81ac7e4834d2c7b3d7e2a'
+    assert sha256(index).hexdigest()=='02100ea059ab9f5ad0905ce0deb1d46bd604e3068e09e242afa90fdf994eb873'
     links = re.findall(r'\]\(([^)]+)\)', index.decode())
     assert set(links) == {'shelf-allocation-evidence-2026-10-29.md',
                          *(f'{name}{suffix}.md' for name in RECORDS for suffix in ('','-ja'))}
     assert all((SHELF/target).is_file() for target in links)
     assert '[棚割りの事例資料](shelf/)' in (ROOT/'README.md').read_text()
-    assert '原著を読み直した結果ではありません' in index.decode()
+    assert 'Sachseほかの日本語版も同日に原著を読み直し' in index.decode()
 
 
 def test_japanese_reading_copy_keeps_links_and_distinguishes_measured_and_modeled():
@@ -65,3 +66,28 @@ def test_chu_figure_review_keeps_model_estimates_separate_from_a_store_trial():
     index = (SHELF / 'README.md').read_text()
     assert 'Chuの日本語版は、2026年12月5日に原著の図表と照合しました' in index
     assert 'Sachseほかの日本語版' in index
+
+
+
+def test_sachse_separates_sale_units_from_profit_and_preserves_limits():
+    prior = '6144ac8c1468d8a1cd30c328879bd3d8e757dd61'
+    original = check_output(
+        ['git', 'show', f'{prior}:research-data/shelf/display-variety-2023-ja.md'],
+        cwd=ROOT.parent,
+    )
+    assert sha256(original).hexdigest() == '679603568c4a3cdb7731d41f652ea8f7875498851498bd1fd758ce2ce9fca5c3'
+    reviewed = (SHELF / 'display-variety-2023-ja.md').read_text()
+    for fact in (
+        'どの特設台も合計42面',
+        '店舗を無作為に割り付けたという記載もありません',
+        '店舗全体の売上や利益が12.8%減ったという意味ではありません',
+        '現行の面数配分に対して0.85%',
+        'どちらの利益も同じモデルで見積もった値',
+        '商品をどの位置に置くかは、この計算では決めていません',
+        '店頭で実際に使って利益を測ったことも、確認した節には記載がありません',
+    ):
+        assert fact in reviewed
+    assert round(exp(-0.137), 7) == 0.8719702
+    assert round((1 - exp(-0.137)) * 100, 1) == 12.8
+    assert not isclose((1 - 0.887) * 100, 12.8)
+    assert 4 + 3 + 14 * 2 + 7 == 42
