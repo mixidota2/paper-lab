@@ -6,6 +6,7 @@ import subprocess
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from catalog_summary_revision import DEMAND_SLUGS, before_catalog_summary, catalog_summary_hash
 from paper_lab.build import build
 
@@ -24,7 +25,8 @@ def test_demand_catalog_copy_reports_the_paper_and_keeps_the_exercises(tmp_path)
     )
     for slug, status, expected in zip(DEMAND_SLUGS, ('published', 'draft'), phrases, strict=True):
         path = f'papers/{slug}/lab.yaml'
-        new = (ROOT/path).read_bytes()
+        live = (ROOT/path).read_bytes()
+        new = before_paper_result_overview(ROOT, path, live)
         old = before_catalog_summary(ROOT, path, new)
         assert old == subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT)
         assert catalog_summary_hash(ROOT, path, sha256(old).hexdigest()) == sha256(new).hexdigest()
@@ -38,4 +40,4 @@ def test_demand_catalog_copy_reports_the_paper_and_keeps_the_exercises(tmp_path)
         assert f'<p class="summary">{escape(after)}</p>' in index
         assert f'<p class="lede">{escape(after)}</p>' in article
         assert f'<meta name="description" content="{escape(after)}">' in article
-        assert (site/'downloads'/slug/'lab.yaml').read_bytes() == new
+        assert (site/'downloads'/slug/'lab.yaml').read_bytes() == live
