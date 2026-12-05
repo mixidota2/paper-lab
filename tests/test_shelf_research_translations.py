@@ -24,13 +24,15 @@ RECORDS = {
 
 def test_shelf_index_links_to_summary_and_both_versions():
     index = (SHELF/'README.md').read_bytes()
-    added = [line for line in index.splitlines(keepends=True)
-             if b'](target-small-format-facings-2023-ja.md)' in line]
-    assert len(added) == 1
-    index_without_target = index.replace(added[0], b'', 1)
+    additions = ('target-small-format-facings-2023-ja.md', 'taiwan-seven-eleven-planogram-2025-ja.md')
+    index_without_target = index
+    for path in additions:
+        rows = [line for line in index.splitlines(keepends=True) if f']({path})'.encode() in line]
+        assert len(rows) == 1
+        index_without_target = index_without_target.replace(rows[0], b'', 1)
     assert sha256(index_without_target).hexdigest()=='02100ea059ab9f5ad0905ce0deb1d46bd604e3068e09e242afa90fdf994eb873'
     links = re.findall(r'\]\(([^)]+)\)', index.decode())
-    assert set(links) == {'shelf-allocation-evidence-2026-10-29.md', 'target-small-format-facings-2023-ja.md',
+    assert set(links) == {'shelf-allocation-evidence-2026-10-29.md', *additions,
                          *(f'{name}{suffix}.md' for name in RECORDS for suffix in ('','-ja'))}
     assert all((SHELF/target).is_file() for target in links)
     assert '[棚割りの事例資料](shelf/)' in (ROOT/'README.md').read_text()
