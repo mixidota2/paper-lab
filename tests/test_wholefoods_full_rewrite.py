@@ -9,6 +9,7 @@ import subprocess
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_forecast_critic_all_full_prose, before_wholefoods_all_full_prose, before_apollopfn_full_prose, restored_before_paper_overview, wholefoods_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,8 @@ def historical(path):
 
 
 def prior(path):
-    return before_wholefoods_all_full_prose(ROOT, path, (ROOT / path).read_bytes())
+    raw = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    return before_wholefoods_all_full_prose(ROOT, path, raw)
 
 
 def test_rewrite_retains_source_urls_equations_metadata_and_code():

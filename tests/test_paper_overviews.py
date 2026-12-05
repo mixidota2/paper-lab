@@ -243,7 +243,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'tsfm-sparse-event-ranking': ('5つ', '最大0.031', '30組中29組', '検証用データ', 'AmazonとM5'),
         'unipinrec': ('0.95%', '0.91%', '11.1%', '63.6%', 'PinRec', '後段の精密な順位付けは変えていません'),
         'walmart-demand-transfer': ('50カテゴリ', '代表5拠点', '誤差が小さくなった'),
-        'whole-foods-shelf': ('7.5%', '6.7%', 'シミュレーション', '改装案は部門の面積', '過去の部門面積の分布と費用'),
+        'whole-foods-shelf': ('7.5%', '6.7%', '別々に試算', '改装案は部門の面積', '広さと費用', '粗利が増えた割合でもありません'),
         'wrapped-produce-placement-controlled-trial': ('36店舗', '0.32標準偏差', '3.3ポイント'),
         'bridging-forecast-accuracy-inventory-kpis': ('48条件', '0.43', '0.52', '供給量に上限を置いていません'),
         'case-against-generation-retrieval': ('Recall@10', '4.3〜35.3%', '同じモデル規模'),
@@ -336,7 +336,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
     revised = json.loads((ROOT / 'tests/shelf_comparison_overview_receipt.json').read_text())
     assert set(revised) == {'papers/whole-foods-shelf/lab.yaml', 'papers/storewide-shelf-decomposition/lab.yaml'}
     for path in revised:
-        after = (ROOT / path).read_bytes()
+        from paper_result_overviews import before_paper_result_overview
+        after = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
         before = before_shelf_comparison_overview(ROOT, path, after)
         old_doc, new_doc = map(yaml.safe_load, (before, after))
         assert old_doc['sections'].pop('overview') != new_doc['sections'].pop('overview')
