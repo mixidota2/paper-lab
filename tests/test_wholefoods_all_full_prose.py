@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_wholefoods_all_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,8 @@ REL = 'papers/whole-foods-shelf/'
 
 def old(name):
     path = REL + name
-    return before_wholefoods_all_full_prose(ROOT, path, (ROOT / path).read_bytes())
+    raw = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    return before_wholefoods_all_full_prose(ROOT, path, raw)
 
 
 def test_study_and_overview_keep_the_original_scope():
@@ -24,7 +26,9 @@ def test_study_and_overview_keep_the_original_scope():
         assert now[key] == previous[key]
     assert now['source_review']['url'] == previous['source_review']['url']
     overview = now['sections']['overview']
-    markers = ['Liら', '商圏', '週販売数量', '既存手法', 'シミュレーション', '改装案で7.5%', '新店案で6.7%', '改装や出店のあとに測った売上ではありません', '詳しい検証結果は論文に掲載されていません']
+    markers = ['Liら', '商圏', '週販売数量', '比較の基準', '別々に試算', '改装案で7.5%',
+               '新店案で6.7%', '改装や開店のあとに測った売上ではなく', '粗利が増えた割合でもありません',
+               '部門ごとの長期効果を調べた詳しい結果は、論文に載っていません']
     assert all(m in overview for m in markers)
     assert all(m not in overview for m in ('Lab', '教材', '操作図', '268.7006'))
     for before, after in zip(previous['teaching_figures'], now['teaching_figures'], strict=True):

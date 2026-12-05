@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'whole-foods-shelf': (
+        'Whole Foods Market', '商圏と店舗の特徴', '実際に面積を変えて測った差ではありません',
+        '長期効果を調べた詳しい結果', '別々に試算', '比較の基準にした方法', '7.5%', '6.7%',
+        '粗利が増えた割合でもありません', '具体的な方法と対象店舗数',
+    ),
     'onetrans-v2-cascade-unification': (
         '利用者を無作為に半分ずつ', '大型のOneTrans-V2', '利用者当たりの流通取引額（GMV）は9.74%',
         '同じハードウェア予算', 'リクエスト数は3.2倍', '従来の275 GFLOPsから大型版の662 GFLOPs',
