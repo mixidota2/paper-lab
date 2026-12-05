@@ -3,6 +3,7 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    'papers/glide-spotify-sid/lab.yaml',
     'papers/exaone-demand-routed-tsfm/README.md',
     'papers/exaone-demand-routed-tsfm/lab.yaml',
     'papers/youtube-music-llm-rationales-discovery/lab.yaml',
