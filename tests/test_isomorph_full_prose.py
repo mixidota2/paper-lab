@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_isomorph_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,12 +23,17 @@ def test_isomorph_exact_before_after_and_unchanged_paper_facts():
     }
     before = {}
     for p, row in manifest.items():
-        final = before_catalog_summary(ROOT, p, (ROOT / p).read_bytes())
+        final = before_paper_result_overview(ROOT, p, (ROOT / p).read_bytes())
+        final = before_catalog_summary(ROOT, p, final)
         assert sha256(final).hexdigest() == row['after']['sha256']
         before[p] = before_isomorph_full_prose(ROOT, p, final)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']
     prior, current = (yaml.safe_load(blob) for blob in (before[f'papers/{SLUG}/lab.yaml'], (PAPER / 'lab.yaml').read_bytes()))
-    assert prior['sections']['overview'] == current['sections']['overview']
+    path = f'papers/{SLUG}/lab.yaml'
+    latest_prior = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    assert prior['sections']['overview'] == yaml.safe_load(latest_prior)['sections']['overview']
+    readme_summary = (PAPER / 'README.md').read_text().split('## 概要\n\n', 1)[1].split('\n\n## 問題設定', 1)[0]
+    assert readme_summary == current['sections']['overview']
     assert prior['source_review'] == current['source_review']
     assert [(f['source'], f['rows']) for f in prior['teaching_figures']] == [(f['source'], f['rows']) for f in current['teaching_figures']]
     previous = json.loads(before[f'papers/{SLUG}/results.json'])
