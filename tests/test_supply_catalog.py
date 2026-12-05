@@ -8,6 +8,7 @@ import yaml
 
 from catalog_summary_revision import SUPPLY_SLUGS, before_catalog_summary, catalog_summary_hash
 from paper_lab.build import build
+from paper_result_overviews import before_paper_result_overview
 from reader_index_revision import before_oct20_stockout_section, before_oct23_prophet_section, before_oct26_recommendation_entry, before_oct19_forecast_section, before_oct26_inventory_entry, before_wrapped_s2_entry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,8 @@ def test_supply_summaries_change_exactly_the_top_level_summary(tmp_path):
     )
     for slug, phrases in zip(SUPPLY_SLUGS, numbers, strict=True):
         path = f'papers/{slug}/lab.yaml'
-        new = (ROOT/path).read_bytes()
+        live = (ROOT/path).read_bytes()
+        new = before_paper_result_overview(ROOT, path, live)
         old = before_catalog_summary(ROOT, path, new)
         assert old == previous(path)
         assert catalog_summary_hash(ROOT,path,sha256(old).hexdigest()) == sha256(new).hexdigest()
@@ -42,7 +44,7 @@ def test_supply_summaries_change_exactly_the_top_level_summary(tmp_path):
         article = (site/'papers'/f'{slug}.html').read_text()
         assert f'<p class="summary">{escape(after)}</p>' in index
         assert f'<p class="lede">{escape(after)}</p>' in article
-        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==new
+        assert (site/'downloads'/slug/'lab.yaml').read_bytes()==live
     for slug, phrases in zip(SUPPLY_SLUGS, (
         ('Labでは2製品の目標', '目標を両側へ少し動かして求めた値と照合'),
         ('平均費用は下がりましたが', '信頼下限で判定すると'),
