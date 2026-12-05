@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'isomorph-supply-chain-digital-twin': (
+        '29件', '24件', '7日前', '幾何平均', '0.828', '2.228', '1.473', '0.721',
+        '0.725', '0.732', 'どの補充ルールが優れているかはこの比較では分かりません',
+    ),
     'youtube-music-llm-rationales-discovery': (
         '2週間', '従来の定型文を使う方式', '22.43%', '16.93〜27.93%', '8.07%', '0.90〜15.24%',
         '理由文だけを外す', '反応に明確な差は出ませんでした',

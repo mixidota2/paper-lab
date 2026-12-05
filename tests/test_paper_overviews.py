@@ -363,6 +363,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
                          if slug in {'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                                         'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
