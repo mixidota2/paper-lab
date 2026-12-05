@@ -6,6 +6,7 @@ import sys
 
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_reasoncast_all_full_prose, before_onetrans_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ PREFIX = 'papers/onetrans-v2-cascade-unification/'
 
 def pair(name):
     path=PREFIX+name
-    new=(ROOT/path).read_bytes()
+    new=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_onetrans_full_prose(ROOT,path,new),new
 
 def test_onetrans_paper_summary_and_figure_mechanics_are_preserved():
@@ -72,3 +73,14 @@ def test_only_onetrans_widget_copy_changes():
                 assert label in now
         else:
             assert was==now,slug
+
+
+def test_onetrans_overview_matches_the_published_download_source():
+    source=(ROOT / (PREFIX + 'lab.yaml')).read_text()
+    readme=(ROOT / (PREFIX + 'README.md')).read_text()
+    overview=yaml.safe_load(source)['sections']['overview']
+    assert readme.split('## 概要\n\n',1)[1].split('\n\n## ',1)[0] == overview
+    prior=before_paper_result_overview(ROOT,PREFIX+'README.md',readme.encode()).decode()
+    assert readme.replace(overview, '', 1) == prior.replace(
+        pair('README.md')[1].decode().split('## 概要\n\n',1)[1].split('\n\n## ',1)[0], '', 1
+    )

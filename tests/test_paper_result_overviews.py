@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'onetrans-v2-cascade-unification': (
+        '利用者を無作為に半分ずつ', '大型のOneTrans-V2', '利用者当たりの流通取引額（GMV）は9.74%',
+        '同じハードウェア予算', 'リクエスト数は3.2倍', '従来の275 GFLOPsから大型版の662 GFLOPs',
+        '1件の計算が軽くなったわけではありません', '履歴の共有だけの効果は分かりません',
+    ),
     'ono-inventory-forecast-selection': (
         '120系列', '85,056', '85,093', '約0.04%', '発注費用を424',
         '欠品費用は401増えました', '差は明確ではありませんでした',
