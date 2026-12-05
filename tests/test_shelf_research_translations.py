@@ -24,7 +24,8 @@ RECORDS = {
 
 def test_shelf_index_links_to_summary_and_both_versions():
     index = (SHELF/'README.md').read_bytes()
-    additions = ('target-small-format-facings-2023-ja.md', 'taiwan-seven-eleven-planogram-2025-ja.md')
+    additions = ('target-small-format-facings-2023-ja.md', 'taiwan-seven-eleven-planogram-2025-ja.md',
+                 'dm-stock-count-priorities-2023-ja.md')
     index_without_target = index
     for path in additions:
         rows = [line for line in index.splitlines(keepends=True) if f']({path})'.encode() in line]
