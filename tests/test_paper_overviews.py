@@ -361,7 +361,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if slug in {'bridging-forecast-accuracy-inventory-kpis',
+                         if slug in {'onetrans-v2-cascade-unification',
+                                         'bridging-forecast-accuracy-inventory-kpis',
                                      'unique-baidu-unified-retrieval-ranking', 'vn2-stockout-catboost',
                                      'muser-baidu-long-sequence-multi-interest',
                                      'hasterad-retail-substitution', 'igpo-huawei-inventory-grounded-search',
