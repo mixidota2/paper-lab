@@ -4,6 +4,7 @@ from xml.etree import ElementTree
 
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_glide_full_prose
 
 
@@ -14,12 +15,18 @@ PREFIX = 'papers/glide-spotify-sid/'
 def read_pair(name):
     path = PREFIX + name
     current = (ROOT / path).read_bytes()
-    return before_glide_full_prose(ROOT, path, current), current
+    historical = before_paper_result_overview(ROOT, path, current)
+    return before_glide_full_prose(ROOT, path, historical), current
 
 
 def test_glide_overview_and_experiment_stay_paper_and_numeric():
     before, after = map(yaml.safe_load, read_pair('lab.yaml'))
-    assert before['sections']['overview'] == after['sections']['overview']
+    historical = yaml.safe_load(before_paper_result_overview(
+        ROOT, PREFIX + 'lab.yaml', (ROOT / (PREFIX + 'lab.yaml')).read_bytes()))
+    assert before['sections']['overview'] == historical['sections']['overview']
+    overview = after['sections']['overview']
+    assert all(term in overview for term in ('無作為', '従来のモデル', '約34%', '利用者当たり',
+                                              'それまで聴いたことのない番組'))
     assert '21日間' in after['sections']['overview']
     assert '5.4%' in after['sections']['overview'] and '14.3%' in after['sections']['overview']
     assert '合成例' not in after['sections']['overview']
