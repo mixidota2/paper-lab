@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'stockout-data-debt': (
+        '2日間', '0.1225', '約0.07248', '人工例の費用', '同じ30組', '27通り',
+        '余分な費用の上限は9設定', '実験で設定した需要分布', '3設定で上がりました',
+        '実店舗で発注を変えた効果は測っていません',
+    ),
     'whole-foods-shelf': (
         'Whole Foods Market', '商圏と店舗の特徴', '実際に面積を変えて測った差ではありません',
         '長期効果を調べた詳しい結果', '別々に試算', '比較の基準にした方法', '7.5%', '6.7%',
