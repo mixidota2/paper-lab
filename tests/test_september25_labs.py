@@ -72,3 +72,15 @@ def test_sgc_bad_state_is_not_repaired_by_determinism():
         assert r==m.replay(live,seed=seed)
     assert m.freeze_tools('recommend','counter-pick',None)['path']=='fallback'
     assert m.replay(set())['abstentions']==12
+
+
+def test_angle_summary_separates_online_conditions_and_playbook():
+    paper = ROOT / "papers" / SLUGS[1]
+    import yaml
+    summary = yaml.safe_load((paper / "lab.yaml").read_text())["sections"]["overview"]
+    assert all(term in summary for term in ("1万件", "HR@100", "0.5273", "0.3095",
+                                            "20%を使った5日間", "QBSでも同じ期間や割り付けを使ったか",
+                                            "既存の精密ランキング"))
+    readme = (paper / "README.md").read_text()
+    assert "広告費は本文が1.18%増、要旨と表3のWTSは1.81%増" in readme
+    assert "広告は0件" in readme and "広告BとCの2件" in readme
