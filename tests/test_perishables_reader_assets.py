@@ -7,6 +7,7 @@ import re
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from catalog_summary_revision import before_catalog_summary
 from prose_preservation import (
     before_perishables_reader_assets, perishables_reader_assets_rows,
@@ -24,7 +25,7 @@ def test_exact_perishables_reader_asset_transitions():
         'interactive.js','lab.yaml','mapping.md','method.md','model.js','results.json','run.py',
     )}
     for path,row in rows.items():
-        present=before_catalog_summary(ROOT, path, (ROOT/path).read_bytes())
+        present=before_catalog_summary(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes()))
         earlier=before_perishables_reader_assets(ROOT,path,present)
         assert hashlib.sha256(present).hexdigest()==row['after_sha256']
         assert hashlib.sha256(earlier).hexdigest()==row['before_sha256']
@@ -39,7 +40,7 @@ def test_exact_perishables_reader_asset_transitions():
 def test_only_explanatory_content_changed():
     def contents(name):
         path=PREFIX+name
-        now=before_catalog_summary(ROOT, path, (ROOT/path).read_bytes())
+        now=before_catalog_summary(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes()))
         return before_perishables_reader_assets(ROOT,path,now),now
 
     def python_logic(data):

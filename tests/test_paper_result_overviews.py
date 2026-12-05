@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'discounted-perishables-forecast': (
+        '676店舗', '値引き品が1個も売れなかった', '1,077品目', '92.2%', '0.41個',
+        '係数を推定できた1,130品目のうち1,044品目', '総販売数にも含まれます',
+        'どちらの集計からも値引きで増えた販売数は分かりません',
+    ),
     'stockout-data-debt': (
         '2日間', '0.1225', '約0.07248', '人工例の費用', '同じ30組', '27通り',
         '余分な費用の上限は9設定', '実験で設定した需要分布', '3設定で上がりました',
