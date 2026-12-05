@@ -4,12 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 import yaml
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_youtube_rationales_full_prose
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX='papers/youtube-music-llm-rationales-discovery/'
 def pair(n):
     p=PREFIX+n
-    new=(ROOT/p).read_bytes()
+    new=before_paper_result_overview(ROOT,p,(ROOT/p).read_bytes())
     return before_youtube_rationales_full_prose(ROOT,p,new),new
 
 def test_youtube_method_separates_artist_generation_and_existing_track_search():
@@ -45,3 +46,9 @@ def test_youtube_toy_changes_no_ids_outcomes_or_choices(tmp_path):
     (tmp_path/'run.py').write_bytes(run_after)
     subprocess.run([sys.executable,'-S','run.py'],cwd=tmp_path,check=True)
     assert (tmp_path/'results.json').read_bytes()==pair('results.json')[1]
+
+
+def test_landing_summary_and_download_use_the_same_overview():
+    article=yaml.safe_load((ROOT/PREFIX/'lab.yaml').read_bytes())
+    readme=(ROOT/PREFIX/'README.md').read_text()
+    assert readme.split('## 概要\n\n',1)[1].split('\n\n## ',1)[0] == article['sections']['overview']

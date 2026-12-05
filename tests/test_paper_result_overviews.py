@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'youtube-music-llm-rationales-discovery': (
+        '2週間', '従来の定型文を使う方式', '22.43%', '16.93〜27.93%', '8.07%', '0.90〜15.24%',
+        '理由文だけを外す', '反応に明確な差は出ませんでした',
+        '発見の指標はどちらの機能を外しても下がりました', '効果量や信頼区間は論文に載っていません',
+    ),
     'discounted-perishables-forecast': (
         '676店舗', '値引き品が1個も売れなかった', '1,077品目', '92.2%', '0.41個',
         '係数を推定できた1,130品目のうち1,044品目', '総販売数にも含まれます',
