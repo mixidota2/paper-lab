@@ -214,7 +214,13 @@ def test_batch9_forecast_metrics_and_decision_boundaries():
         source = ROOT/'papers'/slug
         assert text in (source/name).read_text()
         if (source/'README.md').exists() and slug != 't0-tsfm-forecasting-with-context':
-            assert text in (source/'README.md').read_text()
+            readme = (source/'README.md').read_text()
+            if slug == 'exaone-demand-routed-tsfm':
+                assert '配分器を学習するための目安' in readme
+                assert '学習済みの配分器が履歴から求めた8つの値' in readme
+                assert '学習済みの配分器の出力ではありません' in readme
+            else:
+                assert text in readme
     inv = yaml.safe_load((ROOT/'papers/invevolve-whitebox-inventory-evolution/lab.yaml').read_text())
     assert '配備する方策を選ぶ' in inv['core_idea']['author_claim']
     assert '配備先を選ぶ' not in inv['core_idea']['author_claim']
