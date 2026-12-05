@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 
 from prose_preservation import before_shelf_placement_overview, placement_options_full_rewrite_hash, restored_before_paper_overview
 from test_placement_model_reader_prose import before_placement_model_reader_prose
@@ -77,7 +78,9 @@ def test_models_dom_metadata_and_links_are_unchanged():
     ]
     assert all(phrase in b['sections']['evidence'] for phrase in ('237商品','平均4.0%','平均0.6%','比較相手','測った結果ではない'))
     for n in NAMES:
-        values = [Counter(re.findall(rb'https?://[^\s)\x27"<>]+',raw)) for raw in inputs(n)]
+        old, current = inputs(n)
+        prior = before_paper_result_overview(ROOT, f'{DIR}/{n}', current)
+        values = [Counter(re.findall(rb'https?://[^\s)\x27"<>]+',raw)) for raw in (old, prior)]
         assert values[0] == values[1], n
 
 
@@ -92,8 +95,22 @@ def test_exact_rewrite_identities(algorithm):
     for n in NAMES:
         path = f'{DIR}/{n}'
         a,b = inputs(n)
+        b = before_paper_result_overview(ROOT, path, b)
         b = before_catalog_summary(ROOT, path, b)
         b = restored_before_paper_overview(ROOT, path, before_shelf_placement_overview(ROOT, path, b))
         assert placement_options_full_rewrite_hash(ROOT,path,digest(a),algorithm)==digest(b)
         with pytest.raises(AssertionError):
             placement_options_full_rewrite_hash(ROOT,path,digest(b+b'\n'),algorithm)
+
+
+def test_readme_separates_paper_comparison_and_toy_example():
+    doc = (ROOT / DIR / 'README.md').read_text()
+    study, rest = doc.split('## Labで比べる二つの例', 1)
+    toy, verification = rest.split('## 計算と検査の範囲', 1)
+    for phrase in ('非食品6カテゴリ・237商品', '5店舗分の販売をシミュレーション',
+                   '平均4.0%', '利益を測った結果ではありません'):
+        assert phrase in study
+    for phrase in ('8案', '18案', '9.988661%', '教材用の値'):
+        assert phrase in toy
+    assert '3,562設定' in verification and '1,000標本' in verification
+    assert 'https://mixidota2.github.io/paper-lab/downloads/shelf-placement-options/interactive.html' in verification
