@@ -91,3 +91,28 @@ def test_perishable_controls_links_and_logic_are_unchanged():
         current=at_previous_prose(P+name)
         prior=before_perishable_full_rewrite(ROOT,P+name,current)
         assert links.findall(current) == links.findall(prior)
+
+
+def test_mapping_distinguishes_the_two_paper_denominators_and_the_toy_result(tmp_path):
+    from paper_lab.build import build
+
+    path = P + 'mapping.md'
+    raw = (ROOT/path).read_bytes()
+    prior = before_paper_result_overview(ROOT, path, raw)
+    assert '28件' not in prior.decode() and raw != prior
+    text = raw.decode()
+    _, authors, artificial, next_steps = text.split('\n## ')
+    assert all(token in authors for token in (
+        '1,077品目のうち92.2%', '平均すると0.41個', '1,130品目のうち1,044品目',
+        '品目別の5%水準', '値引きで売上が増えた品目の割合ではありません',
+    ))
+    assert all(token in artificial for token in (
+        '112件', '28件', '56件', '平均2個、もう一方で0個', '係数はどちらも1',
+        '値引きの効果を表しません',
+    ))
+    assert '1,044' not in artificial and '著者の元データやコードを使わず' in next_steps
+    build(ROOT, site_dir=tmp_path)
+    assert (tmp_path/'downloads/discounted-perishables-forecast/mapping.md').read_bytes() == raw
+    article = (tmp_path/'papers/discounted-perishables-forecast.html').read_text()
+    assert '1,130品目のうち1,044品目' in article
+    assert '回帰で求めた値引き販売数の係数はどちらも1' in article
