@@ -3,6 +3,9 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    'papers/lige-gr-meta-listwise/lab.yaml',
+    'papers/lige-gr-meta-listwise/README.md',
+
     'papers/agentx-kuaishou/lab.yaml',
     'papers/agentx-kuaishou/README.md',
     'papers/stockout-label-policy-sales/method.md',

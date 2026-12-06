@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 from prose_preservation import before_lige_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX='papers/lige-gr-meta-listwise/'
@@ -17,7 +18,7 @@ SRC=ROOT/PREFIX
 
 
 def get_files(name):
-    raw=(SRC/name).read_bytes()
+    raw=before_paper_result_overview(ROOT,PREFIX+name,(SRC/name).read_bytes())
     earlier=before_lige_full_prose(ROOT,PREFIX+name,raw)
     return raw,earlier
 
@@ -25,7 +26,8 @@ def get_files(name):
 def test_lige_preserves_overview_and_paper_scope():
     new,old=map(yaml.safe_load,get_files('lab.yaml'))
     assert new['sections']['overview']==old['sections']['overview']
-    assert new['sections']['overview'] in (SRC/'README.md').read_text()
+    prior_readme=before_paper_result_overview(ROOT,PREFIX+'README.md',(SRC/'README.md').read_bytes()).decode()
+    assert new['sections']['overview'] in prior_readme
     assert new['source_review']==old['source_review']
     assert new['verification']==old['verification']
     assert [f['id'] for f in new['teaching_figures']]==[f['id'] for f in old['teaching_figures']]

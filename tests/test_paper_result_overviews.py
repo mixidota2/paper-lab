@@ -9,6 +9,10 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'lige-gr-meta-listwise': (
+        '7日間', '1.14%', '0.72%', '0.52%減', '0.05%増', '0.69%増',
+        '基本構成に対する別々の比較', 'p<0.001を示す印がありません',
+    ),
     'agentx-kuaishou': (
         '374案のうち100案', '10件が導入候補', '12件', '1.5件', '0.0623%', '0.0167%',
         '2.7%', '5.1%', '無作為に割り付けた比較ではありません', '別の実験',
@@ -123,6 +127,16 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
     overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
     assert raw.decode().split('## 概要\n\n', 1)[1].split('\n## ', 1)[0].strip() == overview
+    slug = 'lige-gr-meta-listwise'
+    lige_readme = f'papers/{slug}/README.md'
+    raw = (ROOT / lige_readme).read_bytes()
+    assert before_paper_result_overview(ROOT, lige_readme, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    reader = raw.decode()
+    assert reader.count('\n## 概要\n') == 1
+    assert reader.index('## 概要') < reader.index('## 実行')
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert reader.split('## 概要\n\n', 1)[1].split('\n\n優先度：', 1)[0] == overview
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
