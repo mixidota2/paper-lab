@@ -50,6 +50,12 @@ def test_uvr_overview_is_paper_summary_and_mirrored():
     original = yaml.safe_load(before_uvr_full_prose(ROOT, path, now))
     overview = yaml.safe_load(now)['sections']['overview']
     readme = (ROOT / (PREFIX + 'README.md')).read_text()
-    assert original['sections']['overview'] == overview
+    assert original['sections']['overview'] != overview
+    assert '6カ国中5カ国' in overview
+    assert '0.45%' in overview
+    assert '1.31%' in overview and '共有した効果だけを測った結果ではありません' in overview
+    assert '広告売上は統計的に有意に減りました' in overview
+    assert 'V1とV3の両方で広告売上が統計的に有意に減った' in readme
+    assert '0.43%' not in overview  # Reported for V3, not V1.
     assert overview in readme
     assert '合成' not in overview
