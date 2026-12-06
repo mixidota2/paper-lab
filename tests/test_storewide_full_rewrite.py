@@ -8,6 +8,7 @@ import re
 import subprocess
 import yaml
 from prose_preservation import before_storewide_all_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 REL=Path('papers/storewide-shelf-decomposition')
@@ -17,7 +18,8 @@ def old(name):
     return subprocess.check_output(['git','show',f'{BASE}:{REL / name}'],cwd=ROOT)
 def current(name):
     path=(REL/name).as_posix()
-    return before_storewide_all_full_prose(ROOT,path,(ROOT/path).read_bytes())
+    raw = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())
+    return before_storewide_all_full_prose(ROOT, path, raw)
 
 def test_scope_facts_and_machine_artifacts_unchanged():
     a,b=(yaml.safe_load(raw('lab.yaml')) for raw in (old,current))

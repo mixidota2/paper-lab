@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'storewide-shelf-decomposition': (
+        '店全体で使える棚の横幅が決まっている', '同じカテゴリの別の商品', '棚の補充にかかる費用',
+        '18条件', '30商品', '棚幅110 cm', '棚幅70 cmの場合の約69倍', '16条件', '0.10〜0.29秒',
+        '前半の計算は入っていません', '棚の高さや店内での置き場所は決めず', '実店舗で棚を変えた後の売上や利益を報告していません',
+    ),
     'deepstock-policy-regularized-inventory-drl': (
         '手元の在庫と入荷予定の合計', '商品別履歴5万件', '5,000件', '学習設定を10回ずつ',
         '発注量を直接出すモデル', '10.10ポイント低く', '6.13日短く',
@@ -188,7 +193,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl'):
+        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl', 'storewide-shelf-decomposition'):
             import re
             from html import unescape
 
@@ -197,6 +202,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
                     'https://arxiv.org/html/2605.00369v4#S5.SS1',
                     'https://arxiv.org/html/2605.00369v4#S5.SS2',
                 ),
+                'storewide-shelf-decomposition': ('https://dergipark.org.tr/tr/download/article-file/4435791#page=9',),
                 'deepstock-policy-regularized-inventory-drl': ('https://arxiv.org/pdf/2603.19621v1',),
                 'dream-taobao-agentic-control': ('https://arxiv.org/html/2608.09408v3#S5.SS1',),
             }
@@ -210,6 +216,12 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+    slug = 'storewide-shelf-decomposition'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert raw.decode().split('## 論文の概要\n\n', 1)[1].split('\n\n## 教材の前提', 1)[0] == overview
     slug = 'deepstock-policy-regularized-inventory-drl'
     path = f'papers/{slug}/README.md'
     raw = (ROOT / path).read_bytes()
