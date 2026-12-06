@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'evopilot-verify-dont-trust-autoresearch': (
+        '約37日間', '途中からEvoPilot', '22ポイント', '評価器は3,000件を残して',
+        '再採点の効果とは認めませんでした', '学習済みのモデルと最終出力3,000件',
+        '候補6,000件を再採点', '3.20ポイント', '7日間の本番A/Bテスト',
+        '米国とカナダ', '再採点なしの方式より相対で0.66%', '開発が速くなるかは測っていません',
+    ),
     'unipinrec': (
         '後段の精密な順位付けは変えていません', '0.95%', '0.08%', '0.91%', '1.72%',
         '11.1%', '63.6%', '109.1%', '6.7%長く', '後者は利用者向けの試験には使っていません',
@@ -146,6 +152,16 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
     overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
     assert raw.decode().split('## 概要\n\n', 1)[1].split('\n\n[原論文', 1)[0] == overview
+    slug = 'evopilot-verify-dont-trust-autoresearch'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    reader = raw.decode()
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n[原論文', 1)[0] == overview
+    assert 'Labの例では' not in overview
+    assert 'どちらも3,000件を残し' in reader.split('## 人工例を動かす', 1)[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
