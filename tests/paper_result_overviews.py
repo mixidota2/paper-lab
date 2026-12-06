@@ -3,6 +3,7 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    'papers/diff-projection-feasible-multi-echelon-inventory/mapping.md',
     'papers/sabreagent-design-time-inventory/mapping.md',
     'papers/diff-projection-feasible-multi-echelon-inventory/lab.yaml',
     'papers/diff-projection-feasible-multi-echelon-inventory/README.md',
