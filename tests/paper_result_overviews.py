@@ -3,6 +3,7 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    'papers/sim2real-policy-conditioned-inbound-forecast/mapping.md',
     'papers/scope-coupled-supply-chain-policies/mapping.md',
     'papers/stockout-data-debt/mapping.md',
     'papers/orpr-or-guided-pretrain-reinforce-inventory/mapping.md',
@@ -69,12 +70,17 @@ def before_paper_result_overview(root, path, raw):
     if path not in PATHS:
         return raw
     record = records(root)[path]
-    assert ids(raw) == record['after'], path
-    new = record['new'].encode()
-    assert raw.count(new) == 1, path
-    old = raw.replace(new, record['old'].encode(), 1)
-    assert ids(old) == record['before'], path
-    return old
+    revisions = [record]
+    if 'later' in record:
+        assert record['later']['before'] == record['after'], path
+        revisions.append(record['later'])
+    for revision in reversed(revisions):
+        assert ids(raw) == revision['after'], path
+        new = revision['new'].encode()
+        assert raw.count(new) == 1, path
+        raw = raw.replace(new, revision['old'].encode(), 1)
+        assert ids(raw) == revision['before'], path
+    return raw
 
 
 def paper_result_overview_hash(root, path, expected, algorithm):
@@ -82,4 +88,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         return expected
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
-    return record['after'][algorithm]
+    return record.get('later', record)['after'][algorithm]

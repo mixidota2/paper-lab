@@ -92,3 +92,16 @@ def test_only_sim2real_widget_changed_and_event_hooks_stayed():
         return sorted(re.findall(rb'data-[a-z-]+',v))
     assert selectors(owna)==selectors(ownb)
     assert b'data-cost' in ownb and b'data-study' in ownb and b'data-week' in ownb
+
+
+def test_download_distinguishes_paper_result_from_lab_result():
+    doc = (ROOT / (P + 'mapping.md')).read_text()
+    result = json.loads((ROOT / (P + 'results.json')).read_text())
+    s2 = result['paper']['studies']['S2']
+    metrics = result['experiments'][0]['metrics']
+    assert all(f'{s2[k][2]}%' in doc for k in ('history','sim','cal'))
+    assert all(f'{v:.3f}%' in doc for v in metrics.values())
+    for marker in ('方式間の差の信頼区間は示されていません',
+                   '納期を1週延ばしました', '補正後に初めて',
+                   '著者が実データで得た精度は再現していません'):
+        assert marker in doc
