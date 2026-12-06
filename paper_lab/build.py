@@ -398,13 +398,22 @@ def _render_site(root: Path, papers: Path, site: Path, labs: list[Lab]) -> None:
     verdicts = sorted({lab.verdict for lab in labs})
     catalog = [lab.to_catalog_entry() for lab in labs]
 
-    shelf_ids = {"storewide-shelf-decomposition", "assortment-replenishment-hard-constraints", "shelf-placement-options"}
+    lab_ids = {lab.id for lab in labs}
+    shelf_ids = {
+        "storewide-shelf-decomposition", "assortment-replenishment-hard-constraints",
+        "shelf-placement-options", "whole-foods-shelf",
+    }
     guide_source = root / "guides" / "shelf-decisions.md"
-    shelf_available = guide_source.is_file() and shelf_ids <= {lab.id for lab in labs}
-    survey_source = root / "guides" / f"{REPLENISHMENT_GUIDE}.md"
-    survey_available = survey_source.is_file() and {"inventory-common-threshold-history", "orpr-or-guided-pretrain-reinforce-inventory", "bridging-forecast-accuracy-inventory-kpis"} <= {lab.id for lab in labs} and shelf_available
     layout_source = root / "guides" / "store-layout-fixed-counts.md"
-    layout_available = layout_source.is_file() and shelf_available and "whole-foods-shelf" in {lab.id for lab in labs}
+    # These guides link to each other and to all four shelf Labs.
+    shelf_available = guide_source.is_file() and layout_source.is_file() and shelf_ids <= lab_ids
+    layout_available = shelf_available
+    survey_source = root / "guides" / f"{REPLENISHMENT_GUIDE}.md"
+    survey_ids = {
+        "inventory-common-threshold-history", "orpr-or-guided-pretrain-reinforce-inventory",
+        "bridging-forecast-accuracy-inventory-kpis",
+    }
+    survey_available = survey_source.is_file() and shelf_available and survey_ids <= lab_ids
     guide_count = int(shelf_available) + int(survey_available) + int(layout_available)
     if guide_count:
         guides_out = site / "guides"
@@ -500,7 +509,7 @@ def _render_site(root: Path, papers: Path, site: Path, labs: list[Lab]) -> None:
             local_experiment_files += ["render.py", "interactive.js"]
         html = paper_template.render(
             lab=lab,
-            shelf_guide=bool(guide_count and lab.id in shelf_ids | {"whole-foods-shelf"}),
+            shelf_guide=shelf_available and lab.id in shelf_ids,
             explorer_axes=explorer_axes(lab.id),
             explorer_display=explorer_view(lab.id, (lab.results or {}).get("explorer")),
             sections=paper_sections(lab),
