@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'ra-dfl-risk-aware-decision-focused-inventory': (
+        '7,947件', '1グループ・1期間当たり', '4.903', '4.721', '3.7%減', '5.380', '9.7%増',
+        'Stallion', '平均費用の差は明確ではありませんでした', '高い方10%',
+        '過去の販売数を需要の代わり', '実店舗で在庫の配り方を変えて費用を測ったわけではありません',
+    ),
     'univa-commercial-sid-gar': (
         '上位100件', '37.04%', '300万から8,000万', '4.1 GFLOPsから23.2 GFLOPs',
         '2026年3月7日から11日', 'WeChat Channels', '1.03%', '1.50%',
@@ -224,6 +229,15 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     reader = raw.decode()
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
     assert '2段の探索木' not in overview and '2段の探索木' in reader.split('## 検証の範囲')[1]
+    slug = 'ra-dfl-risk-aware-decision-focused-inventory'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    reader = raw.decode()
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n## 問題設定', 1)[0] == overview
+    assert '人工例' not in overview and '1,456通り' in reader.split('## Labの人工例')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
