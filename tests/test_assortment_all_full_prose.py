@@ -8,6 +8,7 @@ import sys
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_assortment_all_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,8 @@ NAMES={'README.md','experiment.md','implementation.md','interactive.html','inter
 def pair(n):
     path=P+n
     raw=(ROOT/path).read_bytes()
-    return before_assortment_all_full_prose(ROOT,path,raw),raw
+    previous = before_paper_result_overview(ROOT,path,raw)
+    return before_assortment_all_full_prose(ROOT,path,previous),raw
 
 def test_exact_archive_coverage():
     all_paths=json.loads((ROOT/'tests/assortment_all_full_prose_hashes.json').read_text())['files']
@@ -34,8 +36,11 @@ def test_abstract_is_paper_only_and_uses_the_field_study_boundary():
     for k in ('title','doi','authors','year','submitted','verification','urls'):
         assert a[k]==b[k]
     ov=b['sections']['overview']
-    for k in ('HübnerとKuhn','飲料データ','最大14%','あと','棚を変更しておらず'):
-        assert k in ov or (k=='あと' and '決めてから調整' in ov), k
+    for k in ('HübnerとKuhn','飲料データ','50商品','最大80%','13.8%','棚在庫に下限を設けなかった','12.4%','棚を変更しておらず'):
+        assert k in ov, k
+    assert '.pdf#page=26' in ov
+    assert '棚在庫の下限を設けない' in b['summary']
+    assert '需要をすべて棚在庫でまかなう条件での差は12.4%' in b['sections']['evidence']
     assert not any(k in ov for k in ('Lab','架空','1.4個','教材','操作'))
     assert ov in (ROOT/(P+'README.md')).read_text()
     assert all(k in b['sections']['evidence'] for k in ('1〜8%', '67〜87%', '作業費'))
