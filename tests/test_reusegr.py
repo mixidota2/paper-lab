@@ -147,7 +147,7 @@ def test_renderer_links_mapping_and_source_boundaries():
     text=(SOURCE/'method.md').read_text()
     for phrase in ['頻度表','採点し終えた後','別の0.5B','深さ3の場合に枝を減らしません','検索語ごとに平均']:
         assert phrase in text
-    assert 'ログの検索語と一致する履歴' in (SOURCE/'README.md').read_text()
+    assert 'ログ上の検索語と一致する履歴' in (SOURCE/'README.md').read_text()
 
 
 @pytest.mark.parametrize('failure', [None, 'blob-missing', 'blob-throws', 'url-missing',

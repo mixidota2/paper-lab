@@ -2,13 +2,14 @@
 from pathlib import Path
 import json
 import yaml
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_reusegr_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
 REL='papers/query-prefix-reuse/'
 P=ROOT/REL
 def before(name):
-    return before_reusegr_full_prose(ROOT,REL+name,(P/name).read_bytes())
+    return before_reusegr_full_prose(ROOT,REL+name,before_paper_result_overview(ROOT,REL+name,(P/name).read_bytes()))
 
 def test_reusegr_receipt_and_source_boundary():
     a=yaml.safe_load((P/'lab.yaml').read_bytes())
