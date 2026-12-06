@@ -242,7 +242,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'trial-by-trace-evidence-boundaries': ('95課題', '3,420回', '31.1%'),
         'tsfm-sparse-event-ranking': ('5つ', '最大0.031', '30組中29組', '検証用データ', 'AmazonとM5'),
         'unipinrec': ('0.95%', '0.91%', '11.1%', '63.6%', 'PinRec', '後段の精密な順位付けは変えていません'),
-        'walmart-demand-transfer': ('50カテゴリ', '代表5拠点', '誤差が小さくなった'),
+        'walmart-demand-transfer': ('50カテゴリ', '代表5拠点', '予測誤差（WMAPE）が小さくなった'),
         'whole-foods-shelf': ('7.5%', '6.7%', '別々に試算', '改装案は部門の面積', '広さと費用', '粗利が増えた割合でもありません'),
         'wrapped-produce-placement-controlled-trial': ('36店舗', '0.32標準偏差', '3.3ポイント'),
         'bridging-forecast-accuracy-inventory-kpis': ('48条件', '0.43', '0.52', '供給量に上限を置いていません'),

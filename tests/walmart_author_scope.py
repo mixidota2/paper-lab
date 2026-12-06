@@ -20,6 +20,12 @@ def before_walmart_author(root, path, raw):
     if path not in PATHS:
         return raw
     record = row(root, path)
+    if later := record.get('later'):
+        assert later['before'] == record['after'], path
+        assert ids(raw) == later['after'], path
+        current = later['new'].encode()
+        assert raw.count(current) == 1, path
+        raw = raw.replace(current, later['old'].encode(), 1)
     assert ids(raw) == record['after'], path
     old = record['old'].encode()
     assert ids(old) == record['before'], path
@@ -31,4 +37,4 @@ def walmart_author_hash(root, path, expected, algorithm):
         return expected
     record = row(root, path)
     assert expected == record['before'][algorithm], path
-    return record['after'][algorithm]
+    return record.get('later', record)['after'][algorithm]
