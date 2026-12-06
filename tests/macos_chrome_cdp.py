@@ -110,6 +110,25 @@ def verify_seatbelt(browser):
         os.kill(int(process['id']), 0)
 
 
+def wait_for_active_port(active, process, deadline):
+    while True:
+        assert process.poll() is None, 'Chrome exited before creating its temporary CDP endpoint'
+        assert time.monotonic() < deadline, 'Temporary CDP endpoint not observed'
+        try:
+            first, newline, _ = active.read_bytes().partition(b'\n')
+        except FileNotFoundError:
+            # Chrome has not created the file yet.
+            pass
+        else:
+            if newline:
+                assert re.fullmatch(rb'[0-9]{1,5}', first), 'Invalid Chrome CDP port line'
+                port = int(first)
+                assert 0 < port <= 65535, 'Invalid Chrome CDP port'
+                return port
+            # Chrome can create the file before writing a complete line.
+        time.sleep(.1)
+
+
 @contextmanager
 def chrome_process():
     verify_distribution()
@@ -127,12 +146,7 @@ def chrome_process():
             with stderr_path.open('w') as stderr:
                 process = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=stderr, start_new_session=True)
                 active = profile / 'DevToolsActivePort'
-                deadline = time.monotonic() + 30
-                while not active.exists():
-                    assert process.poll() is None, 'Chrome exited before creating its temporary CDP endpoint'
-                    assert time.monotonic() < deadline, 'Temporary CDP endpoint not observed'
-                    time.sleep(.1)
-                port = int(active.read_text().splitlines()[0])
+                port = wait_for_active_port(active, process, time.monotonic() + 30)
                 verify_socket(process.pid, port)  # No CDP client before socket verification.
                 yield f'http://127.0.0.1:{port}', process.pid
         finally:

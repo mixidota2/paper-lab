@@ -76,7 +76,14 @@ def test_existing_protections_allow_only_reviewed_renderer_identity_update():
     old = b"        assert 'Google Chrome Helper (Renderer)' in identity, identity"
     new = b"        # Chromium supports both signed renderer helpers (crrev.com/c/7970768).\n        executable = identity.split(maxsplit=1)[1]\n        prefix = str(APP / 'Contents/Frameworks/Google Chrome Framework.framework/Versions')\n        assert re.fullmatch(\n            re.escape(prefix) + r'/[0-9]+(?:\\.[0-9]+){3}/Helpers/'\n            r'(Google Chrome Helper \\((?:Aperitif )?Renderer\\))'\n            r'\\.app/Contents/MacOS/\\1', executable), identity"
     assert baseline.count(old) == 1 and current.count(new) == 1
-    assert current == baseline.replace(old, new)
+    # Undo only the reviewed endpoint readiness patch; the byte comparison
+    # then continues to protect signing, loopback, sandbox, and cleanup code.
+    readiness = b"def wait_for_active_port(active, process, deadline):\n    while True:\n        assert process.poll() is None, 'Chrome exited before creating its temporary CDP endpoint'\n        assert time.monotonic() < deadline, 'Temporary CDP endpoint not observed'\n        try:\n            first, newline, _ = active.read_bytes().partition(b'\\n')\n        except FileNotFoundError:\n            # Chrome has not created the file yet.\n            pass\n        else:\n            if newline:\n                assert re.fullmatch(rb'[0-9]{1,5}', first), 'Invalid Chrome CDP port line'\n                port = int(first)\n                assert 0 < port <= 65535, 'Invalid Chrome CDP port'\n                return port\n            # Chrome can create the file before writing a complete line.\n        time.sleep(.1)\n\n\n"
+    old_startup = b"                deadline = time.monotonic() + 30\n                while not active.exists():\n                    assert process.poll() is None, 'Chrome exited before creating its temporary CDP endpoint'\n                    assert time.monotonic() < deadline, 'Temporary CDP endpoint not observed'\n                    time.sleep(.1)\n                port = int(active.read_text().splitlines()[0])\n"
+    new_startup = b'                port = wait_for_active_port(active, process, time.monotonic() + 30)\n'
+    assert current.count(readiness) == 1 and current.count(new_startup) == 1
+    restored = current.replace(readiness, b'', 1).replace(new_startup, old_startup, 1)
+    assert restored == baseline.replace(old, new)
     assert 'chromium.launch(' not in (ROOT/'tests/review_103.py').read_text()
 
 
