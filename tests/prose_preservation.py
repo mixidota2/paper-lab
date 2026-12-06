@@ -2369,18 +2369,34 @@ def uvr_full_prose_row(root, path):
     return rows.get(path)
 
 
+def uvr_author_summary_revisions(root, path):
+    data = root / 'tests/uvr_author_summary_revision.json'
+    return json.loads(data.read_text()).get(path, [])
+
+
 def uvr_full_prose_hash(root, path, expected, algorithm='sha256'):
     row = uvr_full_prose_row(root, path)
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    expected = row['after'][algorithm]
+    for revision in uvr_author_summary_revisions(root, path):
+        assert expected == revision['before'][algorithm], path
+        expected = revision['after'][algorithm]
+    return expected
 
 
 def before_uvr_full_prose(root, path, current):
     row = uvr_full_prose_row(root, path)
     if row is None:
         return current
+    from paper_result_overviews import ids
+    for revision in reversed(uvr_author_summary_revisions(root, path)):
+        assert ids(current) == revision['after'], path
+        new = revision['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, revision['old'].encode(), 1)
+        assert ids(current) == revision['before'], path
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):

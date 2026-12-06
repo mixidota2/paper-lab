@@ -433,7 +433,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'trial-by-trace-evidence-boundaries',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder'} else overview)
         assert live_overview.split('\n')[0] in text
         assert all(value in text for value in anchors[slug])
         with pytest.raises(AssertionError):
