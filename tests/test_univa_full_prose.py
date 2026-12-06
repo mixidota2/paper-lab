@@ -2,6 +2,7 @@ from pathlib import Path
 import json, math, re, runpy
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_univa_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,12 +10,13 @@ SLUG='univa-commercial-sid-gar'
 P=ROOT/'papers'/SLUG
 
 def previous(name):
-    return before_univa_full_prose(ROOT,'papers/'+SLUG+'/'+name,(P/name).read_bytes())
+    path = 'papers/'+SLUG+'/'+name
+    return before_univa_full_prose(ROOT,path,before_paper_result_overview(ROOT,path,(P/name).read_bytes()))
 
 def test_univa_paper_overview_figures_and_experiment_boundaries_survive():
     old = yaml.safe_load(previous('lab.yaml'))
     new = yaml.safe_load((P/'lab.yaml').read_bytes())
-    assert old['sections']['overview']==new['sections']['overview']
+    assert old['sections']['overview']!=new['sections']['overview']
     assert new['sections']['overview'] in (P/'README.md').read_text()
     assert old['urls']==new['urls'] and old['verification']==new['verification']
     for row, prior in zip(new['teaching_figures'],old['teaching_figures'],strict=True):
@@ -25,7 +27,7 @@ def test_univa_paper_overview_figures_and_experiment_boundaries_survive():
         if 'bars' in row:
             assert [x['value'] for x in row['bars']]==[x['value'] for x in prior['bars']]
     evidence=new['sections']['evidence']
-    assert all(x in evidence for x in ('5%','20%','GARだけの効果ではない','同時期の本番対照','62Mから80M'))
+    assert all(x in evidence for x in ('5%','20%','GARだけの効果ではない','同時期の本番対照','対照で300万・4.1 GFLOPs'))
     assert '上位100件' in new['core_idea']['author_claim']
 
 
