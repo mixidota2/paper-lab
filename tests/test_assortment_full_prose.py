@@ -5,6 +5,8 @@ import hashlib
 import json
 import subprocess
 
+from paper_result_overviews import before_paper_result_overview
+
 import pytest
 import yaml
 
@@ -16,7 +18,8 @@ PREFIX = 'papers/assortment-replenishment-hard-constraints'
 
 
 def archived_prose(path):
-    return before_assortment_all_full_prose(ROOT,path,(ROOT/path).read_bytes())
+    raw = before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
+    return before_assortment_all_full_prose(ROOT,path,raw)
 
 
 def historical(path):

@@ -296,7 +296,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'unique-baidu-unified-retrieval-ranking': ('1週間', '0.96%', '1.08%', '99パーセンタイルで89ミリ秒', '推薦画面全体の応答時間ではありません'),
         'unirec-chain-of-attribute': ('ランディングページ', '20%', '5.37%', '4.76%', '5.60%'),
         'snaplgr-snapchat': ('7日間', '0.37%', '4.624%', '11.11%', '視聴時間が2.40倍になったわけではありません'),
-        'assortment-replenishment-hard-constraints': ('飲料データ', '最大14%', '補充', '店舗の利益が14%増えたわけではありません'),
+        'assortment-replenishment-hard-constraints': ('飲料データ', '13.8%', '12.4%', '棚在庫に下限を設けなかった場合', '店舗の利益や補充作業の変化は測っていません'),
         'ra-dfl-risk-aware-decision-focused-inventory': ('4.903', '4.721', '5.380', '過去の販売数を需要の代わり', '実店舗で在庫の配り方を変えて費用を測ったわけではありません'),
         't0-tsfm-forecasting-with-context': ('36.7', '43.0', '6.3ポイント', '19課題', '11課題', '43%減りました'),
         'youtube-music-llm-rationales-discovery': ('22.43%', '16.93〜27.93%', '8.07%', '理由文だけ', 'YouTube Music全体の利用継続率や再生数の増加率ではありません'),
