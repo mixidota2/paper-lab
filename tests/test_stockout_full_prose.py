@@ -66,3 +66,14 @@ def test_only_display_text_changes_and_the_replay_stays_exact(tmp_path):
     (tmp_path/'run.py').write_bytes(run_after)
     subprocess.run([sys.executable,'-S','run.py'],cwd=tmp_path,check=True)
     assert (tmp_path/'results.json').read_bytes()==pair('results.json')[1]
+
+
+def test_mapping_distinguishes_fixed_rules_from_author_evaluation():
+    raw = (ROOT / PREFIX / 'mapping.md').read_bytes()
+    assert before_paper_result_overview(ROOT, PREFIX + 'mapping.md', raw) != raw
+    text = raw.decode()
+    for item in ('需要が0個となる確率は0.25から0.75',
+                 '初日に1個買い、その後は買わないルール',
+                 '0.1225', '複数のルールを確率で使い分ける方法',
+                 '著者のコードでこれらの実験をやり直していません'):
+        assert item in text
