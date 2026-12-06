@@ -114,6 +114,13 @@ def test_current_author_overview_and_denominators_are_separate():
     old = yaml.safe_load(before_walmart_author(ROOT, yaml_path, (ROOT / yaml_path).read_bytes()))
     overview = current['sections']['overview']
     assert all(v in overview for v in ('50カテゴリ', '代表5拠点', '0.18から0.07', '0.02から0.03', '測っていません'))
+    method_summary, prediction, published = overview.split('\n\n')
+    assert '同じ買い物かご' in method_summary and '候補に入りにくく' in method_summary
+    assert '何も買わない分を別に見積もり' in prediction and '学び直さず' in prediction
+    assert '補正を加えた予測と加えない予測' in published
+    assert '4拠点で、大きくなったのは1拠点' in published
+    assert '予測誤差（WMAPE）' in published and '売上や粗利' in published
+    assert all(token not in overview for token in ('Lab', '人工例', '0.381'))
     current['sections']['overview'] = old['sections']['overview']
     assert current == old
     method = (ROOT / text_path).read_text()
