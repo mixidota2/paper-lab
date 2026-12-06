@@ -8,6 +8,7 @@ import sys
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_wrapped_all_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,7 +18,8 @@ REL='papers/wrapped-produce-placement-controlled-trial/'
 def pair(name):
     path=REL+name
     data=(ROOT/path).read_bytes()
-    return before_wrapped_all_full_prose(ROOT,path,data),data
+    previous = before_paper_result_overview(ROOT,path,data)
+    return before_wrapped_all_full_prose(ROOT,path,previous),data
 
 
 def test_names_scope_and_scientific_denominators():
@@ -27,6 +29,10 @@ def test_names_scope_and_scientific_denominators():
     overview=b['sections']['overview']
     assert all(m in overview for m in ('36店舗','18店','主な指標','0.32標準偏差','3.3ポイント','−2.5〜9.2','無作為','配置だけの効果'))
     assert all(m not in overview for m in ('Lab','教材','操作図'))
+    for marker in ('475人','6か月後の群間差','改装前からの増加幅ではありません','1店舗あたり週に約2,525食分','売上金額や買った人数ではありません','3か月後と6か月後'):
+        assert marker in overview, marker
+    readme = (ROOT/(REL+'README.md')).read_text()
+    assert overview == readme.split('## 論文の概要\n\n',1)[1].split('\n\n## 二つの図',1)[0]
     evidence=pair('evidence.md')[1].decode()
     assert all(m in evidence for m in ('要旨の0.11〜0.53','本文§3.2の上限表記は0.5','227人','248人','半年間に一度でも','女性で0.25標準偏差','子どもの差は0.06標準偏差','週0.20回高かった'))
     assert all(m in pair('mapping.md')[1].decode() for m in ('53,090 bytes','6362fec57b34ea85153a7a6bd2382a01abd4c176440a33e2d34df27894395451'))

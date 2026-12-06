@@ -8,6 +8,7 @@ import re
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_wrapped_all_full_prose, before_wrapped_produce_full_rewrite, wrapped_produce_full_rewrite_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +19,8 @@ def identities(data):
     return {'blob':sha1(f'blob {len(data)}\0'.encode()+data).hexdigest(),'sha256':sha256(data).hexdigest()}
 
 def prior(path):
-    return before_wrapped_all_full_prose(ROOT, path, (ROOT/path).read_bytes())
+    raw = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())
+    return before_wrapped_all_full_prose(ROOT, path, raw)
 
 def test_wrapped_produce_exact_document_transitions():
     rows=json.loads((ROOT/'tests/wrapped_produce_full_rewrite_hashes.json').read_text())['files']

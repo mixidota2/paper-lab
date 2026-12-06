@@ -3,6 +3,8 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    "papers/wrapped-produce-placement-controlled-trial/lab.yaml",
+    "papers/wrapped-produce-placement-controlled-trial/README.md",
     "papers/assortment-replenishment-hard-constraints/lab.yaml",
     "papers/assortment-replenishment-hard-constraints/README.md",
     "papers/storewide-shelf-decomposition/lab.yaml",
