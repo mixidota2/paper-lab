@@ -57,3 +57,15 @@ def test_readable_comparison_keeps_the_original_proof_version():
     assert lab == prior
     assert all(v in ov for v in ('表5の4設定すべて', '211.4から204.2', '66.6から71.2',
                                   '上がりました', '平均総費用'))
+
+def test_mapping_keeps_v1_explanations_separate_from_v2_results():
+    mapping = (DOCS / 'mapping.md').read_text()
+    for loc, phrases in {
+        'v1 補題1・系1': ['中心差分', '上限を動かしたときの勾配を確かめていません'],
+        'v1 §4.1.2': ['上限を守り', '目的値も悪化しない場合', '（HDPO）', '整数化の部分だけ', '（STE）も実行していません'],
+        'v1 定義1、図5': ['両製品を1個ずつ', '面積や体積', '一般的な証明'],
+        'v1 表1・2・4・5': ['表4の設定1', '費用を再計算していません'],
+        'v2 表5・6、§6.4〜6.5': ['シミュレーションした表5', '比べた表6', '信頼区間の計算'],
+    }.items():
+        row, = (line for line in mapping.splitlines() if line.startswith(f'| {loc} |'))
+        assert all(phrase in row for phrase in phrases)
