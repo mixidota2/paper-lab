@@ -63,6 +63,9 @@ def test_downloaded_method_and_mapping_explain_different_parts():
     assert f'{orders:,}通り' in method
     assert '計算上の変数' in method and '最も大きな確率' in method
     # Map the Lab's two independent calculations, not the original estimator.
-    assert all(x in mapping for x in ('`eq8`', '`by_arrivals`', '1,120条件', '15,400通り', '1/3と2/9'))
-    assert '著者の推定処理、数値積分の計算時間' in mapping
+    assert all(x in mapping for x in ('`eq8`', '`by_arrivals`', '1,120条件', '15,400通り', '1/3、候補を固定すると2/9'))
+    assert '商品の重みを推定する処理は実装していません' in mapping
+    assert '来客数が分かる場合の販売数の確率まで' in mapping
+    assert '同じ人工データで、来客数を伏せた提案手法の推定誤差は0.0860、来客数を渡した場合は0.0279' in mapping
+    assert 'この件数には、起こる確率が0の組も含まれます' in mapping
     assert '15,400' not in method and '1,680' not in mapping
