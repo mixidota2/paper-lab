@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_invevolve_full_prose, invevolve_full_prose_hash
 
 
@@ -21,7 +22,7 @@ def test_rewrite_preserves_exact_prior_source():
     assert set(rows) == {'paper_lab/invevolve30.py', *(f'papers/{SLUG}/{n}' for n in
                  ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = before_catalog_summary(ROOT, path, (ROOT / path).read_bytes())
+        current = before_catalog_summary(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes()))
         before = before_invevolve_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         assert invevolve_full_prose_hash(ROOT, path, row['before']['sha256']) == hashlib.sha256(current).hexdigest()
@@ -58,3 +59,13 @@ def test_active_source_separates_search_from_final_choice():
     assert '参照方策に対するLCBが ξ 以上' in why
     assert '同じ参照方策に対する信頼上限（UCB）' in why
     assert '形式上有効で評価を済ませていれば比較の対象になり得ます' in why
+
+
+def test_current_readme_shows_the_same_author_overview_only():
+    import yaml
+
+    overview = yaml.safe_load((SOURCE / 'lab.yaml').read_bytes())['sections']['overview']
+    readme_overview = (SOURCE / 'README.md').read_text().split('## 論文の概要\n\n', 1)[1].split('\n\n## 欠品', 1)[0]
+    assert overview == readme_overview
+    assert 'Lab' not in overview
+    assert '運用先で需要の出方が違う場合' in overview

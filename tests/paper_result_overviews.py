@@ -3,6 +3,8 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    "papers/invevolve-whitebox-inventory-evolution/lab.yaml",
+    "papers/invevolve-whitebox-inventory-evolution/README.md",
     "papers/intervention-paradox/lab.yaml",
     "papers/intervention-paradox/README.md",
     "papers/otto-gbdt-vs-dnn-ltr/lab.yaml",
