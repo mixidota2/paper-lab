@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'univa-commercial-sid-gar': (
+        '上位100件', '37.04%', '300万から8,000万', '4.1 GFLOPsから23.2 GFLOPs',
+        '2026年3月7日から11日', 'WeChat Channels', '1.03%', '1.50%',
+        'どちらか片方の効果は分かりません', '初版に5%', '第2版に20%',
+    ),
     'flashtrie-gpu-beam': (
         '8億件', '両方式とも1,000', '46.3 ms', '1.9 ms', '76.7 ms', '3.3 ms',
         'モデルの推論時間は含まれません', '16日間', 'ビーム幅200', '幅600',
@@ -140,6 +145,14 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         after, before = map(yaml.safe_load, (raw, prior))
         overview = after['sections'].pop('overview')
         assert overview != before['sections'].pop('overview')
+        if slug == 'univa-commercial-sid-gar':
+            revised_evidence = after['sections'].pop('evidence')
+            original_evidence = before['sections'].pop('evidence')
+            prior_heading = '### 同じ探索幅で何本の有効な経路が残ったか'
+            assert revised_evidence.split(prior_heading, 1)[1] == original_evidence.split(prior_heading, 1)[1]
+            assert '対照で300万・4.1 GFLOPs' in revised_evidence
+            assert '構成で6,200万・8.5 GFLOPs' in revised_evidence
+            assert '完全版で8,000万・23.2 GFLOPs' in revised_evidence
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
@@ -204,6 +217,13 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     reader = raw.decode()
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
     assert '2つの位置' not in overview and '2つの位置' in reader.split('## 人工例を実行する')[1]
+    slug = 'univa-commercial-sid-gar'
+    raw = (ROOT / f'papers/{slug}/README.md').read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    reader = raw.decode()
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
+    assert '2段の探索木' not in overview and '2段の探索木' in reader.split('## 検証の範囲')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw

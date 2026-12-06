@@ -315,7 +315,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'gryphon-ilsm': ('0.8209から0.8552','7日間','3,000件から1,000件','0.25%増','従来と同等だったとも'),
         'sam-d2q-aliexpress-doc2query': ('4%','21日間','2.27%','0.53%','3.38%増','この時系列を確定できません'),
         'static-constrained-gr': ('0.033ミリ秒','0.25%','5.1%','実験期間ではありません','視聴回数','候補をすべて7日以内に絞ったわけではありません'),
-        'univa-commercial-sid-gar': ('1.50%','初版に5%','第2版に20%','どちらか片方の効果ではありません'),
+        'univa-commercial-sid-gar': ('1.50%','初版に5%','第2版に20%','どちらか片方の効果は分かりません'),
         'agentx-kuaishou': ('3週間','374案','10件','8倍','約3.7倍','無作為に割り付けた比較ではありません'),
         'aura-disney-agentic-rec-diagnosis': ('それぞれ約10万件','1,911件','±0.1%','本番に出した事例ではありません'),
         'auto-recsys-harness': ('31回','4.0回から1.3回','平均0.5回','対照群のない運用記録'),
@@ -433,7 +433,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'trial-by-trace-evidence-boundaries',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar'} else overview)
         assert live_overview.split('\n')[0] in text
         assert all(value in text for value in anchors[slug])
         with pytest.raises(AssertionError):
