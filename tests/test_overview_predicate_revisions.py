@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from overview_predicate_revisions import (
     PREFIXES, before_overview_predicate_revision, overview_predicate_hash,
 )
@@ -22,7 +23,7 @@ EXPECTED_NUMBERS = {
 
 @pytest.mark.parametrize('path', [p+n for p in PREFIXES for n in ('README.md', 'lab.yaml')])
 def test_previous_text_is_recoverable_and_no_other_bytes_changed(path):
-    current = before_catalog_summary(ROOT, path, (ROOT/path).read_bytes())
+    current = before_catalog_summary(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes()))
     old = before_overview_predicate_revision(ROOT, path, current)
     manifest = json.loads((ROOT/'tests/overview_predicate_revisions.json').read_text())
     assert set(manifest) == {p+n for p in PREFIXES for n in ('README.md', 'lab.yaml')}
@@ -46,11 +47,12 @@ def test_previous_text_is_recoverable_and_no_other_bytes_changed(path):
 @pytest.mark.parametrize('prefix', PREFIXES)
 def test_only_overview_changed_and_readme_shows_same_paper_summary(prefix):
     path = prefix+'lab.yaml'
-    raw = before_catalog_summary(ROOT, path, (ROOT/path).read_bytes())
+    raw = before_catalog_summary(ROOT, path, before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes()))
     old, new = map(yaml.safe_load, (before_overview_predicate_revision(ROOT, path, raw), raw))
     earlier, overview = (d['sections'].pop('overview') for d in (old, new))
     assert old == new
-    assert (ROOT/(prefix+'README.md')).read_text().count(overview)==1
+    readme = prefix+'README.md'
+    assert before_paper_result_overview(ROOT, readme, (ROOT/readme).read_bytes()).decode().count(overview)==1
 
     def values(s):
         # OxygenREC-v2 is a model name rather than a measurement.

@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'invevolve-whitebox-inventory-evolution': (
+        '同じ需要のシナリオ', '費用削減の信頼上限', '比較に使ったルールを使います',
+        '100日', 'その後の30日', '13件', '25件', '365日分', '30件中20件',
+        '費用が下がった20件だけの平均', '実店舗でルールを変更して削減額を測ったわけではありません',
+    ),
     'intervention-paradox': (
         '1,372ステップ', 'AUROCは0.936', '介入後の成功率ではありません',
         '直前の行動を取り消して', '行動は変えずに警告を加える',
@@ -172,7 +177,17 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        assert all(escape(p, quote=False) in section for p in overview.split('\n\n'))
+        if slug == 'invevolve-whitebox-inventory-evolution':
+            import re
+            from html import unescape
+
+            for locator in ('#S5.SS1', '#S5.SS2'):
+                assert f'href="https://arxiv.org/html/2605.00369v4{locator}"' in section
+            rendered = unescape(re.sub(r'<[^>]+>', '', section))
+            assert all(re.sub(r'\[([^]]+)\]\(https://[^)]+\)', r'\1', paragraph) in rendered
+                       for paragraph in overview.split('\n\n'))
+        else:
+            assert all(escape(p, quote=False) in section for p in overview.split('\n\n'))
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
