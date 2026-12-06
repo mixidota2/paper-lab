@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 
 from prose_preservation import before_overview_figure_relocations
 
@@ -14,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ])
 def test_remove_lab_diagram_from_paper_only_overview(slug,destination,title):
     path=f'papers/{slug}/lab.yaml'
-    new=(ROOT/path).read_bytes()
+    new=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     old=before_overview_figure_relocations(ROOT,path,new)
     with pytest.raises(AssertionError):
         before_overview_figure_relocations(ROOT,path,new+b' ')

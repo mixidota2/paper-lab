@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'agentx-kuaishou': (
+        '374案のうち100案', '10件が導入候補', '12件', '1.5件', '0.0623%', '0.0167%',
+        '2.7%', '5.1%', '無作為に割り付けた比較ではありません', '別の実験',
+        '214件', '180件のうち104件', '簡略化したKuaishouの順位付けモデル',
+        '22件', '5件のうち2件', '実際の配信で使うモデルにも勝ったとは言えません',
+    ),
     'isomorph-supply-chain-digital-twin': (
         '29件', '24件', '7日前', '幾何平均', '0.828', '2.228', '1.473', '0.721',
         '0.725', '0.732', 'どの補充ルールが優れているかはこの比較では分かりません',
@@ -110,6 +116,13 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+    slug = 'agentx-kuaishou'
+    agentx_readme = f'papers/{slug}/README.md'
+    raw = (ROOT / agentx_readme).read_bytes()
+    assert before_paper_result_overview(ROOT, agentx_readme, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert raw.decode().split('## 概要\n\n', 1)[1].split('\n## ', 1)[0].strip() == overview
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw

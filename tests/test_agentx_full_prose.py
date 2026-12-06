@@ -7,6 +7,7 @@ import sys
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_overview_figure_relocations, agentx_full_prose_hash, before_agentx_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ def test_agentx_source_receipts_reject_wrong_input_and_restore_exact_source():
     entries = json.loads((ROOT/'tests/agentx_full_prose_hashes.json').read_text())['files']
     assert set(entries) == {P+n for n in NAMES}
     for p,row in entries.items():
-        final = before_overview_figure_relocations(ROOT, p, (ROOT/p).read_bytes())
+        final = before_overview_figure_relocations(ROOT, p, before_paper_result_overview(ROOT, p, (ROOT/p).read_bytes()))
         prior = before_agentx_full_prose(ROOT,p,final)
         for alg, digest in {
             'sha256': lambda b: hashlib.sha256(b).hexdigest(),
@@ -34,7 +35,7 @@ def test_agentx_source_receipts_reject_wrong_input_and_restore_exact_source():
 
 def test_agentx_preserves_exact_overview_and_reported_data():
     p=P+'lab.yaml'
-    final=before_overview_figure_relocations(ROOT, p, (ROOT/p).read_bytes())
+    final=before_overview_figure_relocations(ROOT, p, before_paper_result_overview(ROOT, p, (ROOT/p).read_bytes()))
     a=yaml.safe_load(before_agentx_full_prose(ROOT,p,final))
     b=yaml.safe_load(final)
     for key in ('id','arxiv_id','authors','verification','urls','year','status','title'):
