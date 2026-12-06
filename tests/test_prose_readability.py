@@ -265,7 +265,7 @@ def test_batch11_recommendation_conditions_and_metric_meaning():
         assert excerpt in (ROOT/'papers'/slug/name).read_text()
     limits = {
         'lab.yaml': '実際のattention演算数や応答時間を測る実験ではない',
-        'README.md': 'Transformerの実際の演算数や応答時間ではない',
+        'README.md': 'Transformerの演算回数でも、応答にかかった時間でもありません',
     }
     for name, excerpt in limits.items():
         assert excerpt in (ROOT/'papers/unipinrec'/name).read_text()
