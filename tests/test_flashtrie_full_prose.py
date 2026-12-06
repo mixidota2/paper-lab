@@ -7,6 +7,7 @@ import subprocess
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_flashtrie_full_prose, flashtrie_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ def test_whole_flashtrie_rewrite_keeps_overview_facts_and_code():
     for n in ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 'run.py', 'results.json'):
         rel = f'papers/flashtrie-gpu-beam/{n}'
         old = subprocess.check_output(['git', 'show', f'{BASE}:{rel}'], cwd=ROOT)
-        new = (P/n).read_bytes()
+        new = before_paper_result_overview(ROOT, rel, (P/n).read_bytes())
         assert new != old and before_flashtrie_full_prose(ROOT, rel, new) == old
         before[n], after[n] = old.decode(), new.decode()
     def overview(s):

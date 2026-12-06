@@ -3,6 +3,8 @@ from hashlib import sha1, sha256
 import json
 
 PATHS = {
+    "papers/flashtrie-gpu-beam/lab.yaml",
+    "papers/flashtrie-gpu-beam/README.md",
     "papers/query-prefix-reuse/lab.yaml",
     "papers/query-prefix-reuse/README.md",
     "papers/sona-yandex-music/lab.yaml",

@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'flashtrie-gpu-beam': (
+        '8億件', '両方式とも1,000', '46.3 ms', '1.9 ms', '76.7 ms', '3.3 ms',
+        'モデルの推論時間は含まれません', '16日間', 'ビーム幅200', '幅600',
+        '約25 msから17 ms', '英語の検索で0.71%', '英語以外の検索で0.68%',
+        'どちらが収益差にどれだけ寄与したかは分かりません', '辞書全体が1台のGPUのメモリ',
+    ),
     'query-prefix-reuse': (
         '44,225件', '検索語を一つずつ同じ重み', '81.99%', '85.82%', '117.00 ms', '71.45 ms',
         '一度に1回の検索', '未準備の検索語が混ざる本番全体の速度ではありません',
@@ -189,6 +195,15 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
     assert '16個の葉' not in overview and '16個の葉' in reader.split('## PythonとJavaScript')[1]
+    slug = 'flashtrie-gpu-beam'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    reader = raw.decode()
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
+    assert '2つの位置' not in overview and '2つの位置' in reader.split('## 人工例を実行する')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
