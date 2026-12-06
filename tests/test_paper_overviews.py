@@ -329,7 +329,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'hear-harness-engine-serving-protocol': ('481秒から299秒','63.1秒から28.3秒','74.2秒から51.1秒','負荷によって'),
         'swe-serve-inference-serving-agents': ('53課題','19課題','627件','45.9%','69.4%','同じ変更のまま'),
         'dream-taobao-agentic-control': ('2.06%','2.71%','同じ従来方式','足し合わせられません'),
-        'evopilot-verify-dont-trust-autoresearch': ('22ポイント','評価に使った候補数は異なって','人の確認','3.20ポイント'),
+        'evopilot-verify-dont-trust-autoresearch': ('22ポイント','評価に使った件数がそろっていない','担当者が調べると','3.20ポイント','0.66%'),
         'pilot-experiment-lifecycle': ('五つの実験グループ','1.00%','1.40%','ROAMの53.3%からPILOTの93.3%','別々の時期'),
         'recevolve-autonomous-rec': ('41件','0.4796から0.5751','3.77%','試行は元に戻し'),
     }
@@ -362,7 +362,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if slug in {'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                         if slug in {'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
                                          'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',
