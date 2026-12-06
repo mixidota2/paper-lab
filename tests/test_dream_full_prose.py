@@ -6,13 +6,14 @@ import runpy
 import yaml
 
 from prose_preservation import before_dream_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 REL='papers/dream-taobao-agentic-control/'
 P=ROOT/REL
 
 def before(n):
-    return before_dream_full_prose(ROOT,REL+n,(P/n).read_bytes())
+    return before_dream_full_prose(ROOT, REL+n, before_paper_result_overview(ROOT, REL+n, (P/n).read_bytes()))
 
 def test_dream_article_distinguishes_indicators_and_meanings():
     d=yaml.safe_load((P/'lab.yaml').read_bytes())
@@ -20,7 +21,7 @@ def test_dream_article_distinguishes_indicators_and_meanings():
     for k in ('id','title','urls','authors','topics','source_review','verification'):
         assert d[k]==old[k]
     a=d['sections']['overview']
-    assert len(a.split('\n\n'))==2
+    assert len(a.split('\n\n'))==3
     assert all(x in a for x in ('2.06%','2.71%','同じ従来方式','足し合わせられません','既定の設定'))
     assert all(x not in a for x in ('Lab','人工','<figure','<table','run.py'))
     e=d['sections']['evidence']
