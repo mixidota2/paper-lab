@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'dream-taobao-agentic-control': (
+        '推薦モデルを置き換えず', '既定の設定に戻ります', '推薦経由の商品詳細ページへの訪問数',
+        '2.06%', '0.88%', '訪問数は2.71%', '取引額は1.31%', '同じ従来方式との比較',
+        '足し合わせられません', '元の訪問数や取引額を公表していない',
+    ),
     'invevolve-whitebox-inventory-evolution': (
         '同じ需要のシナリオ', '費用削減の信頼上限', '比較に使ったルールを使います',
         '100日', 'その後の30日', '13件', '25件', '365日分', '30件中20件',
@@ -177,12 +182,19 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        if slug == 'invevolve-whitebox-inventory-evolution':
+        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control'):
             import re
             from html import unescape
 
-            for locator in ('#S5.SS1', '#S5.SS2'):
-                assert f'href="https://arxiv.org/html/2605.00369v4{locator}"' in section
+            links = {
+                'invevolve-whitebox-inventory-evolution': (
+                    'https://arxiv.org/html/2605.00369v4#S5.SS1',
+                    'https://arxiv.org/html/2605.00369v4#S5.SS2',
+                ),
+                'dream-taobao-agentic-control': ('https://arxiv.org/html/2608.09408v3#S5.SS1',),
+            }
+            for url in links[slug]:
+                assert f'href="{url}"' in section
             rendered = unescape(re.sub(r'<[^>]+>', '', section))
             assert all(re.sub(r'\[([^]]+)\]\(https://[^)]+\)', r'\1', paragraph) in rendered
                        for paragraph in overview.split('\n\n'))
@@ -191,6 +203,12 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+    slug = 'dream-taobao-agentic-control'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert raw.decode().split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
     slug = 'agentx-kuaishou'
     agentx_readme = f'papers/{slug}/README.md'
     raw = (ROOT / agentx_readme).read_bytes()
