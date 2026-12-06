@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'sona-yandex-music': (
+        '最大8,192件', '直近2,048件', '各群に15%', '7日間', '総再生時間が相対で6.30%',
+        'Active Usersと呼ぶ主指標も4.53%', '利用者を数える条件の記載がありません',
+        '全利用者にはまだ展開していません', '履歴を長くしたことだけの効果は分かりません',
+    ),
     'evopilot-verify-dont-trust-autoresearch': (
         '約37日間', '途中からEvoPilot', '22ポイント', '評価器は3,000件を残して',
         '再採点の効果とは認めませんでした', '学習済みのモデルと最終出力3,000件',
@@ -162,6 +167,14 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n[原論文', 1)[0] == overview
     assert 'Labの例では' not in overview
     assert 'どちらも3,000件を残し' in reader.split('## 人工例を動かす', 1)[1]
+    slug = 'sona-yandex-music'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    reader = raw.decode()
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n## 研究チーム', 1)[0] == overview
+    assert '120件' not in overview and '120件' in reader.split('## 合成例を実行する')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
