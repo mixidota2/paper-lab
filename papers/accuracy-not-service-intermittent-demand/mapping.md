@@ -1,15 +1,23 @@
-# 論文と公開コードのどこをLabで確認したか
+# よく当たる予測を使うと、注文は完納しやすくなるか
 
-一次資料は[原論文のarXiv v1 PDF](https://arxiv.org/pdf/2609.13840v1)。2026-09-22に確認したPDFのSHA-256は `7dc61d06092ef0a22a85ca5896d9432bdf345dc878b03bf81e367799a1d7f70d`。2026-11-25 JSTに、[著者が公開したv1 HTML](https://arxiv.org/html/2609.13840v1)の§III–IVも照合した。
+[原論文の初版](https://arxiv.org/html/2609.13840v1)では、著者が工業部品の実注文20,330件を使い、38種類の予測手法をシミュレーションで比べました。全注文のうち、すべての明細を在庫から満たせた注文の割合が、注文完納率です。実際の補充方法を変えたわけではありません。
 
-| 原論文・公開成果物 | Labで扱った内容 | Labが実行していないこと |
-| --- | --- | --- |
-| 式3–4、§III-D | `replay()` が注文を順に処理し、全明細を満たせるかを調べる | 4品目、入荷待ち2期間の人工例。価格とプラットフォームの違いは扱わない |
-| 式6–7 | `normalize()` で値を正規化し、保存した中心と尺度で元に戻す | Chronos-2本体とarcsinhによる追加の変換 |
-| §IV-A、`industrial_orderbook_38.csv` | 著者が公開したCSVの順位を使って相関と散布図を求める | 非公開の注文から集計をやり直すこと、信頼区間の推定 |
-| 表V、§IV-D | 論文の補正結果と、同じ変換を説明する人工例を分けて示す | 学習と38手法の再比較 |
-| 公式 `MANIFEST.md` | 著者の人工データRUFと機密の実注文データを区別する | RUF v2を使った一連の実験 |
+## 著者が比べたこと
 
-[公式リポジトリ](https://github.com/sfcheng-research/icdm-2026-reproduction)のREADMEとManifestは2026-09-22に確認した。正規化に対応するスクリプトは `src/scripts/10_experiments/run_raf_instancenorm.py` と `run_synthetic_instancenorm.py`。`validate_38_complete.py` は、38手法に結果の欠落がないか、失敗した実験で別の手法の結果を代わりに使っていないかを調べる。Labは公式の全実験を動かしていない。
+**予測と完納率の順位（式3〜4、第IV-A節）。** 補充規則に与える目標を80%にそろえると、予測誤差の小さい順と注文完納率の高い順の相関は−0.555でした。この条件では、予測がよく当たる手法ほど完納率が低い傾向がありました。著者が手法ごとに費用を最も抑える安全係数を選び直すと、相関は−0.278まで弱まりました（p＝0.09）。
 
-[公式CSV](https://raw.githubusercontent.com/sfcheng-research/icdm-2026-reproduction/main/results_release/industrial_orderbook/industrial_orderbook_38.csv)は2026-09-22に取得した。SHA-256は `36cec2e7a4bdaa718ecbd05989ebbc661b1020d0044dfeb8ca4349a05f7b3ff9`。Labは同じファイルを `author-orderbook.csv` として保存し、そこにある順位から散布図を作る。
+**Chronos-2に渡す値の変換（式6〜7、表V、第IV-D節）。** 著者は、予測前のすべての月ではなく、需要があった月だけを使って平均と標準偏差を求めました。モデルを再学習せずに変換の方法だけを替えると、注文完納率は54%から63%に上がりました。補充規則に90%を与えた比較では、品目と評価期間の組ごとに、需要があった月のうち全量を満たせた月の割合を求めます。期間中に需要がなかった場合は100%とし、各組を同じ重みで平均した値は77.5%から92.0%に上がりました。こちらは注文完納率とは別の指標です。
+
+## Labが計算したこと
+
+**公開された順位から相関を求め直す。** author-orderbook.csv は、著者が公開した38手法の順位表です。Labは表にある順位から相関を計算し、−0.555264を得ました。非公開の注文を処理し直したわけではなく、信頼区間も再計算していません。
+
+**人工注文で補充を試す。** run.py の replay() は、4品目を扱う架空の注文144件を、どの倍率でも同じ順に処理します。全品目をそろえられない注文は断り、その在庫は後の注文に回します。入荷までの待ち時間は2期間です。予測に掛ける倍率を0.5から4に上げると、平均絶対誤差は3.98から2.36に下がり、完納率は47.9%から97.9%に上がりました。この人工例では誤差が減り、完納率は上がりました。誤差が小さいほど完納率が低いという著者の結果とは異なります。著者が使ったMASEは基準予測の誤差で割る指標で、Labの平均絶対誤差とは異なります。
+
+**値の変換と戻し方を確かめる。** normalize() は、すべての月を使う場合と、需要があった月だけを使う場合の両方で平均と標準偏差を求めます。Labは同じ平均と標準偏差で、変換した値を元に戻せることを確かめました。Chronos-2の推論や、著者が値をさらに変換するために使った関数（arcsinh）は実装していません。
+
+## 参照した資料
+
+Labが2026年9月22日に確認した[初版PDF](https://arxiv.org/pdf/2609.13840v1)のSHA-256は 7dc61d06092ef0a22a85ca5896d9432bdf345dc878b03bf81e367799a1d7f70d です。[初版HTML](https://arxiv.org/html/2609.13840v1)の第III〜IV節とも照合しました。
+
+[著者のリポジトリ](https://github.com/sfcheng-research/icdm-2026-reproduction)には、正規化を調べる src/scripts/10_experiments/run_raf_instancenorm.py と run_synthetic_instancenorm.py、38手法の欠落や代用がないかを確かめる validate_38_complete.py があります。[公開順位表](https://raw.githubusercontent.com/sfcheng-research/icdm-2026-reproduction/main/results_release/industrial_orderbook/industrial_orderbook_38.csv)のSHA-256は 36cec2e7a4bdaa718ecbd05989ebbc661b1020d0044dfeb8ca4349a05f7b3ff9 です。著者が公開した人工データRUFは、非公開の実注文とは別です。LabはRUFを使った著者の実験や38手法の学習・注文処理を実行し直していません。
