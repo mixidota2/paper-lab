@@ -6,6 +6,7 @@ import subprocess
 
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_intervention_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ def test_intervention_keeps_overview_source_and_calculations():
     for name in ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 'run.py', 'results.json'):
         rel = f'{PREFIX}/{name}'
         old = subprocess.check_output(['git', 'show', f'{BASE}:{rel}'], cwd=ROOT)
-        new = (ROOT / rel).read_bytes()
+        new = before_paper_result_overview(ROOT, rel, (ROOT / rel).read_bytes())
         assert old != new and before_intervention_full_prose(ROOT, rel, new) == old
         before[name], after[name] = old.decode(), new.decode()
     a, b = (yaml.safe_load(d['lab.yaml']) for d in (before, after))

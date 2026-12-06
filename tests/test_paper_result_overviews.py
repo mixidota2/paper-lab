@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'intervention-paradox': (
+        '1,372ステップ', 'AUROCは0.936', '介入後の成功率ではありません',
+        '直前の行動を取り消して', '行動は変えずに警告を加える',
+        '100課題', '64%から38%', '202課題', '5.8%から8.6%',
+        '14.7%から13.4%', '実サービスの結果ではありません',
+    ),
     'otto-gbdt-vs-dnn-ltr': (
         '候補ごとの点数', '上位15件', '六つの構成', 'クリックの順位指標はすべて',
         '注文の順位指標は五つで下がり', '表の表示精度', '1.48%',
@@ -243,6 +249,15 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     reader = raw.decode()
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n## 問題設定', 1)[0] == overview
     assert '人工例' not in overview and '1,456通り' in reader.split('## Labの人工例')[1]
+    slug = 'intervention-paradox'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    reader = raw.decode()
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
+    assert '50課題' not in overview and '50課題' in reader.split('## 検証の範囲')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw

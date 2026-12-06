@@ -267,7 +267,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'gr4ad-ads-generative': ('4.28%', '117%', 'DLRM', 'OneRec-V2', '4億人'),
         'gryphon-v2-cascade': ('7分以上', '1.41%', '1.62%', '応答時間は同程度'),
         'proximal-residual-value-inventory-placement': ('5.0%', '0.950', '配送・移送費用'),
-        'intervention-paradox': ('0.94', '64%から38%', '5.8%から8.6%'),
+        'intervention-paradox': ('0.936', '64%から38%', '5.8%から8.6%', '14.7%から13.4%'),
         'igpo-huawei-inventory-grounded-search': ('14日間', '3.17%', '1,000件', '38.9%',
                                                '調べた範囲では確認できない', '各群500件ずつ'),
         'isomorph-supply-chain-digital-twin': ('13拠点', '16本', '0.828', '0.721'),
@@ -362,7 +362,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if slug in {'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                         if slug in {'intervention-paradox', 'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
                                          'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',
