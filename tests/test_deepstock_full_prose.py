@@ -41,8 +41,12 @@ def test_deepstock_keeps_a_strict_reversible_source_record():
 
 def test_deepstock_april_does_not_export_an_invented_zero_stockout_difference():
     y = f'{FOLDER}/lab.yaml'
-    before, after = [yaml.safe_load(s) for s in (previous(y), (ROOT / y).read_bytes())]
+    raw = (ROOT / y).read_bytes()
+    before, after = map(yaml.safe_load, (previous(y), before_paper_result_overview(ROOT, y, raw)))
     assert before['sections']['overview'] == after['sections']['overview']
+    active = yaml.safe_load(raw)['sections']['overview']
+    assert '欠品率にははっきりした差がありませんでした' in active
+    assert '従来方式の値は試算' in active
     r = f'{FOLDER}/results.json'
     base, now = [json.loads(s) for s in (previous(r), (ROOT / r).read_bytes())]
     for key in ('checks', 'frames', 'offline', 'turnover_by_class', 'verification'):

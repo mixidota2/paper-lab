@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'deepstock-policy-regularized-inventory-drl': (
+        '手元の在庫と入荷予定の合計', '商品別履歴5万件', '5,000件', '学習設定を10回ずつ',
+        '発注量を直接出すモデル', '10.10ポイント低く', '6.13日短く',
+        '2025年4月', '海外商品で約1日', '国内商品で約2日', '欠品率にははっきりした差がありませんでした',
+        '両方式を無作為に割り付けて測った結果ではありません',
+    ),
     'dream-taobao-agentic-control': (
         '推薦モデルを置き換えず', '既定の設定に戻ります', '推薦経由の商品詳細ページへの訪問数',
         '2.06%', '0.88%', '訪問数は2.71%', '取引額は1.31%', '同じ従来方式との比較',
@@ -182,7 +188,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control'):
+        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl'):
             import re
             from html import unescape
 
@@ -191,6 +197,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
                     'https://arxiv.org/html/2605.00369v4#S5.SS1',
                     'https://arxiv.org/html/2605.00369v4#S5.SS2',
                 ),
+                'deepstock-policy-regularized-inventory-drl': ('https://arxiv.org/pdf/2603.19621v1',),
                 'dream-taobao-agentic-control': ('https://arxiv.org/html/2608.09408v3#S5.SS1',),
             }
             for url in links[slug]:
@@ -203,6 +210,12 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert all(token in overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
+    slug = 'deepstock-policy-regularized-inventory-drl'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert raw.decode().split('## 論文の概要\n\n', 1)[1].split('\n\n## 問題設定', 1)[0] == overview
     slug = 'dream-taobao-agentic-control'
     path = f'papers/{slug}/README.md'
     raw = (ROOT / path).read_bytes()
