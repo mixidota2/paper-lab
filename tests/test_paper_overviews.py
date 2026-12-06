@@ -305,7 +305,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'understanding-sids-isd': ('32.2%','0.0295','0.0387','31.2%','IDを作り直す方法ではありません'),
         'varg-tmall-value-generative-retrieval': ('予備順位付けを通さず','20%','14日間','1.45%','0.22%'),
         'hgenpush-kuaishou-heterogeneous-push-gr': ('投稿者の動画を探す','予備の順位付けを経ず','0.181%','統計的に有意ではありませんでした'),
-        'lige-gr-meta-listwise': ('7日間','1.14%','0.72%','0.52%減','別の比較です'),
+        'lige-gr-meta-listwise': ('7日間','1.14%','0.72%','0.52%減','別々の比較です'),
         'oxygenrec-v2-idgr': ('将来の行動を入力しません','6つの配信面','1.61〜4.44%','4.25%','配信時の他の推薦処理まで取り除いたわけではありません'),
         'pushdualgen-kuaishou': ('14日間','15%を二群に等分','64.46%から69.94%','0.053%から0.033%','文面生成だけの効果ではありません'),
         'agenttether-repair': ('最初に失敗した83件','39件','49件','失敗した課題も3件','全課題に対する成功率ではありません'),
@@ -433,7 +433,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'trial-by-trace-evidence-boundaries',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise'} else overview)
         assert live_overview.split('\n')[0] in text
         assert all(value in text for value in anchors[slug])
         with pytest.raises(AssertionError):
