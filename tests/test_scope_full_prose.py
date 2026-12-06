@@ -86,3 +86,14 @@ def test_offline_evidence_and_two_daily_comparators_are_not_conflated():
     method = (ROOT / PAPER / 'method.md').read_text()
     assert 'グループ別に間隔を変えたときの正解は作りません' in method
     assert '検証の評価値を各段階へ勾配として戻すわけではありません' in method
+
+
+def test_mapping_distinguishes_artificial_plans_and_author_benchmark():
+    path = f'{PAPER}/mapping.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    text = raw.decode()
+    for term in ('2商品と4通り', '8通りをすべて', '1.58%高く',
+                 '需要をカバーする割合はほぼ同じ',
+                 '現場で得た利益や売り逃しの実測値ではありません'):
+        assert term in text
