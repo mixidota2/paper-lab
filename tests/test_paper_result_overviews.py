@@ -9,6 +9,12 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'query-prefix-reuse': (
+        '44,225件', '検索語を一つずつ同じ重み', '81.99%', '85.82%', '117.00 ms', '71.45 ms',
+        '一度に1回の検索', '未準備の検索語が混ざる本番全体の速度ではありません',
+        'トラフィックの10%ずつ', '14日間', '1,000件当たりの広告収益は相対で1.05%',
+        'クリック率は0.93%', '注文数は0.78%', '増加を確認できたとは言えません',
+    ),
     'sona-yandex-music': (
         '最大8,192件', '直近2,048件', '各群に15%', '7日間', '総再生時間が相対で6.30%',
         'Active Usersと呼ぶ主指標も4.53%', '利用者を数える条件の記載がありません',
@@ -175,6 +181,14 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
     assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n## 研究チーム', 1)[0] == overview
     assert '120件' not in overview and '120件' in reader.split('## 合成例を実行する')[1]
+    slug = 'query-prefix-reuse'
+    path = f'papers/{slug}/README.md'
+    raw = (ROOT / path).read_bytes()
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    reader = raw.decode()
+    overview = yaml.safe_load((ROOT / f'papers/{slug}/lab.yaml').read_bytes())['sections']['overview']
+    assert reader.split('## 論文の概要\n\n', 1)[1].split('\n\n一次資料：', 1)[0] == overview
+    assert '16個の葉' not in overview and '16個の葉' in reader.split('## PythonとJavaScript')[1]
     ono_readme = 'papers/ono-inventory-forecast-selection/README.md'
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
