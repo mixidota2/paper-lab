@@ -237,7 +237,7 @@ def test_batch10_retail_constraints_and_evaluation_scope():
         'shelf-placement-options': ('lab.yaml', '取り出し余白は置ける面数の判定に使い'),
         'storewide-shelf-decomposition': ('lab.yaml', '置かなかった商品から移る需要を、採用商品の基礎需要の比で分けた数'),
         'tsfm-sparse-event-ranking': ('lab.yaml', '同点を恣意的に並べ替えて成績を上げることはしない'),
-        'wrapped-produce-placement-controlled-trial': ('lab.yaml', '著者は店を無作為に割り付けていません'),
+        'wrapped-produce-placement-controlled-trial': ('lab.yaml', '改装する店は無作為に決めておらず'),
         'retailbench-long-horizon-store-agents': ('method.md', '日初の現金で買える整数個数と潜在需要の小さい方'),
     }
     for slug, (name, excerpt) in expected.items():
