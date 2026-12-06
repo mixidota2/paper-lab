@@ -10,6 +10,7 @@ import yaml
 
 from paper_lab.fbsde30 import widget
 from fbsde_summary_scope import before_summary
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_fbsde_full_prose, fbsde_full_prose_hash
 
 
@@ -22,7 +23,8 @@ def test_exact_reversible_prose_for_the_six_downloads_and_renderer():
     assert set(rows) == {'paper_lab/fbsde30.py', *(f'{PAPER}/{n}' for n in
                          ('README.md', 'lab.yaml', 'method.md', 'mapping.md', 'results.json', 'run.py'))}
     for path, row in rows.items():
-        current = (ROOT / path).read_bytes()
+        live = (ROOT / path).read_bytes()
+        current = before_paper_result_overview(ROOT, path, live)
         before = before_fbsde_full_prose(ROOT, path, current)
         assert hashlib.sha256(before).hexdigest() == row['before']['sha256']
         for key, digest in (
@@ -86,3 +88,16 @@ def test_h8_has_a_local_solution_without_meeting_the_start_condition():
     assert '発注率 0.5' in frames[1] and 'その後に必ず容量を超えるという意味ではありません' in frames[1]
     assert '非負の発注率はありません' in frames[0]
     assert '発注率 1.5' in frames[2] and '発注率 3' in frames[3]
+
+
+
+def test_mapping_keeps_local_feasibility_and_reported_violations_distinct():
+    path = f'{PAPER}/mapping.md'
+    live = (ROOT / path).read_bytes()
+    with pytest.raises(AssertionError):
+        before_paper_result_overview(ROOT, path, live + b'\n')
+    text = live.decode()
+    for phrase in ('最も近い値は0.5', '定理3・5の初期条件には入りません',
+                   '81.5%', '10⁻⁶より多く', '0.0500', '8.69',
+                   'どちらも本来の上限で採点しました'):
+        assert phrase in text
