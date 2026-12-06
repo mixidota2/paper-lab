@@ -40,3 +40,14 @@ def test_schema_results_and_pdf_reference_agree():
     for value in ('2,385系列', '0.6838', '0.6676', '0.6778', '0.6792', '0.7010',
                   '0.7107', '0.6499', '0.6705', '66.9%', '68.63%', '36件'):
         assert value in article
+
+
+def test_paper_overview_and_lab_mapping_distinguish_scoring_from_model_selection():
+    overview = load_lab(PAPER).sections['overview']
+    assert '全日の成績に合わせて調整し直した比較ではありません' in overview
+    assert '0.7010から0.7107' in overview
+    assert 'Lab' not in overview and '人工例' not in overview
+    mapping = (PAPER / 'mapping.md').read_text()
+    assert '全日の売上を予測するよう別に調整したモデルとの比較ではありません' in mapping
+    assert '8日分の実績が入り' in mapping and '2日分が入りました' in mapping
+    assert '欠品で買えなかった分を含む需要は予測していません' in mapping
