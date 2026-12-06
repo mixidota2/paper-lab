@@ -9,6 +9,7 @@ import sys
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 
 from prose_preservation import before_sona_reader_assets, sona_reader_assets_rows, sona_reader_assets_hash
 
@@ -18,7 +19,7 @@ P='papers/sona-yandex-music/'
 
 def contents(name):
     path=P+name
-    data=(ROOT/path).read_bytes()
+    data=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_sona_reader_assets(ROOT,path,data),data
 
 

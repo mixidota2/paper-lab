@@ -286,7 +286,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'uvr-wolt-trial-reorder': ('10カ国', '2週間', '5.5%', '0.16%', '6カ国中5カ国'),
         'genpage-netflix-homepage': ('14日間', '約2億', '0.24%', '0.17〜0.30%', '20%', '既存の候補生成まで'),
         'tgr': ('CCFormer', '3.57%', 'BARGE', '0.60%', 'HiGR', '1.22%', 'TGR-Reason', '13.09%'),
-        'sona-yandex-music': ('各群15%', '7日間', '4.53%', '6.30%', 'Active Users', '教師を動かしません', '全利用者に展開しておらず'),
+        'sona-yandex-music': ('各群に15%', '7日間', '4.53%', '6.30%', 'Active Users', '教師を動かしません', '全利用者にはまだ展開していません'),
         'unir2-sequence-unify': ('5%', '2週間', '1.177%', '2.569%', 'OneLive', '推薦の全段階を置き換えた結果でもありません'),
         'gatesid-coldstart-ranking': ('二つの表現', '2週間', '2.6%', '5.6%', '5ミリ秒未満'),
         'icegr-baidu-intent-generative-retrieval': ('5億パラメータ', '最終結果に直接', '3.52%', '15.96%', '7.53%', '20%を対象', '商品表示1回あたり', '支払いの有無'),
