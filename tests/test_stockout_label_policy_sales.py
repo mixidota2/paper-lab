@@ -51,3 +51,25 @@ def test_paper_overview_and_lab_mapping_distinguish_scoring_from_model_selection
     assert '全日の売上を予測するよう別に調整したモデルとの比較ではありません' in mapping
     assert '8日分の実績が入り' in mapping and '2日分が入りました' in mapping
     assert '欠品で買えなかった分を含む需要は予測していません' in mapping
+
+
+def test_method_uses_absolute_weekly_difference_with_flagged_days_in_the_scale(tmp_path):
+    from paper_lab.build import build
+    from paper_result_overviews import before_paper_result_overview
+
+    path = 'papers/stockout-label-policy-sales/method.md'
+    raw = (ROOT/path).read_bytes()
+    prior = before_paper_result_overview(ROOT, path, raw)
+    assert '7日差の平均' in prior.decode()
+    text = raw.decode()
+    assert all(x in text for x in (
+        '学習期間の7日違いの売上', '各組で差の絶対値を取り',
+        '欠品が記録された日を含む組も入れます',
+        '学習時に欠品の記録がある日を外した場合も、主な採点では同じ基準',
+        '基準で割る前のWIS',
+    ))
+    assert 'その他の設定は選び直していません' in text
+    build(ROOT, site_dir=tmp_path)
+    article = (tmp_path/'papers/stockout-label-policy-sales.html').read_text()
+    assert '各組で差の絶対値を取り' in article
+    assert (tmp_path/'downloads/stockout-label-policy-sales/method.md').read_bytes() == raw
