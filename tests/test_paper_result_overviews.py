@@ -9,6 +9,11 @@ from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'otto-gbdt-vs-dnn-ltr': (
+        '候補ごとの点数', '上位15件', '六つの構成', 'クリックの順位指標はすべて',
+        '注文の順位指標は五つで下がり', '表の表示精度', '1.48%',
+        '8週間', '1.86%', '0.56%', '販売点数は同程度', '利益が増えたかは分かりません',
+    ),
     'ra-dfl-risk-aware-decision-focused-inventory': (
         '7,947件', '1グループ・1期間当たり', '4.903', '4.721', '3.7%減', '5.380', '9.7%増',
         'Stallion', '平均費用の差は明確ではありませんでした', '高い方10%',
