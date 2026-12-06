@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from prose_preservation import before_storewide_all_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 REL='papers/storewide-shelf-decomposition/'
@@ -17,14 +18,15 @@ REL='papers/storewide-shelf-decomposition/'
 def pair(name):
  p=REL+name
  a=(ROOT/p).read_bytes()
- return before_storewide_all_full_prose(ROOT,p,a),a
+ stored=before_paper_result_overview(ROOT,p,a)
+ return before_storewide_all_full_prose(ROOT,p,stored),stored
 
 
 def test_scientific_overview_and_equation_bytes():
  old,new=map(yaml.safe_load,pair('lab.yaml'))
  for k in ('id','doi','status','urls','authors','title','verification'):
   assert old[k]==new[k]
- s=new['sections']['overview']
+ s=yaml.safe_load((ROOT / (REL+'lab.yaml')).read_bytes())['sections']['overview']
  assert all(w in s for w in ('18条件','16条件','0.10〜0.29秒','棚幅110 cm','棚幅70 cmの場合の約69倍','前半の計算は入っていません','売上や利益を報告していません'))
  assert all(w not in s for w in ('Lab','教材','操作','150.780593'))
  for before,after in zip(old['teaching_figures'],new['teaching_figures'],strict=True):
