@@ -12,6 +12,8 @@ from prose_preservation import (
     restored_before_paper_overview, before_accuracy_metric_definition, accuracy_metric_definition_hash,
 )
 
+from paper_result_overviews import before_paper_result_overview
+
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'accuracy-not-service-intermittent-demand'
 FILES = json.loads((ROOT / 'tests/accuracy_full_rewrite_hashes.json').read_text())['files']
@@ -21,7 +23,8 @@ FILES = json.loads((ROOT / 'tests/accuracy_full_rewrite_hashes.json').read_text(
 def test_accuracy_source_guards_match_exact_reviewed_bytes(path, algorithm):
     row = FILES[path]
     expected = accuracy_full_rewrite_hash(ROOT, path, row['before_' + algorithm], algorithm)
-    previous = before_accuracy_metric_definition(ROOT, path, (ROOT / path).read_bytes())
+    live = before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
+    previous = before_accuracy_metric_definition(ROOT, path, live)
     prior = before_accuracy_rank_reading(ROOT, path, previous)
     b = restored_before_paper_overview(ROOT, path, prior)
     actual = (hashlib.sha1(f'blob {len(b)}\0'.encode() + b).hexdigest()
@@ -111,3 +114,20 @@ def test_accuracy_metric_definition_receipt_rejects_unreviewed_bytes(filename, a
         before_accuracy_metric_definition(ROOT, path, raw + b'\n')
     with pytest.raises(AssertionError):
         accuracy_metric_definition_hash(ROOT, path, digest(raw), algorithm)
+
+
+def test_mapping_keeps_author_benchmark_and_artificial_replay_separate(tmp_path):
+    from paper_lab.build import build
+
+    path = f'papers/{NAME}/mapping.md'
+    raw = (ROOT / path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    _, paper, lab, _ = raw.decode().split('\n## ')
+    assert all(token in paper for token in ('80%', '−0.555', '−0.278', '54%から63%',
+                                             '77.5%から92.0%', '期間中に需要がなかった場合は100%'))
+    assert all(token in lab for token in ('−0.555264', '144件', '2期間', '47.9%から97.9%',
+                                            'Labの平均絶対誤差とは異なります', '同じ平均と標準偏差'))
+    assert '47.9%' not in paper and '144件' not in paper
+    build(ROOT, site_dir=tmp_path)
+    assert (tmp_path/'downloads'/NAME/'mapping.md').read_bytes() == raw
+    assert '非公開の注文を処理し直したわけではなく' in (tmp_path/'papers'/f'{NAME}.html').read_text()
