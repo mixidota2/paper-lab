@@ -331,7 +331,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'dream-taobao-agentic-control': ('2.06%','2.71%','同じ従来方式','足し合わせられません'),
         'evopilot-verify-dont-trust-autoresearch': ('22ポイント','評価に使った件数がそろっていない','担当者が調べると','3.20ポイント','0.66%'),
         'pilot-experiment-lifecycle': ('五つの実験グループ','1.00%','1.40%','ROAMの53.3%からPILOTの93.3%','別々の時期'),
-        'recevolve-autonomous-rec': ('41件','0.4796から0.5751','3.77%','試行は元に戻し'),
+        'recevolve-autonomous-rec': ('41件','0.4796から0.5751','3.77%','変更を取り消し','算出方法や試験期間を示していません'),
     }
     from paper_result_overviews import PATHS as exact_later_revisions
 
