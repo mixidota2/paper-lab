@@ -190,7 +190,9 @@ def test_forecast_inventory_batch8_explanations_and_downloads():
         if slug == 'switch-hurdle-intermittent-demand':
             from switch_reader_download_revision import before_switch_reader_download
             # The historical exact-text guard still verifies the old released prose.
-            readme = before_switch_reader_download(ROOT, f'papers/{slug}/README.md', readme)
+            from paper_result_overviews import before_paper_result_overview
+            path = f'papers/{slug}/README.md'
+            readme = before_switch_reader_download(ROOT, path, before_paper_result_overview(ROOT, path, readme))
         assert normalized(text) in normalized(readme.decode())
     from switch_reader_download_revision import before_switch_reader_download
     method_path = 'papers/switch-hurdle-intermittent-demand/method.md'

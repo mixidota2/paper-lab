@@ -7,6 +7,7 @@ import re
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_switch_hurdle_all_full_prose, before_switch_hurdle_full_rewrite, switch_hurdle_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ PREFIX = 'papers/switch-hurdle-intermittent-demand/'
 
 
 def prior_file(path):
-    return before_switch_hurdle_all_full_prose(ROOT,path,(ROOT/path).read_bytes())
+    return before_switch_hurdle_all_full_prose(ROOT,path,before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes()))
 
 def identity(b):
     return {'sha256':hashlib.sha256(b).hexdigest(),
