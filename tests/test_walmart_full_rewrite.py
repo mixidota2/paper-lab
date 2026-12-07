@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import restored_before_paper_overview, walmart_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,10 @@ PROSE = ('lab.yaml', 'method.md', 'mapping.md', 'figures/restriction.svg',
 
 def old(path):
     return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT)
+
+
+def reviewed_before_download_link(path):
+    return before_paper_result_overview(ROOT, path, (ROOT / path).read_bytes())
 
 
 def test_metadata_formula_annotations_and_figure_geometry():
@@ -90,7 +95,7 @@ def test_accepts_only_recorded_identical_inputs(algorithm):
             return hashlib.sha256(x).hexdigest()
         return hashlib.sha1(f'blob {len(x)}\0'.encode()+x).hexdigest()
     for p in manifest['files']:
-        a, b = old(p), restored_before_paper_overview(ROOT, p, (ROOT/p).read_bytes())
+        a, b = old(p), restored_before_paper_overview(ROOT, p, reviewed_before_download_link(p))
         assert walmart_full_rewrite_hash(ROOT, p, digest(a), algorithm) == digest(b)
         with pytest.raises(AssertionError):
             walmart_full_rewrite_hash(ROOT, p, digest(b+b'\n'), algorithm)
@@ -103,15 +108,16 @@ def test_current_author_overview_and_denominators_are_separate():
     yaml_path = f'{SLUG}/lab.yaml'
     text_path = f'{SLUG}/method.md'
     for path in (yaml_path, text_path):
-        new = (ROOT / path).read_bytes()
+        new = reviewed_before_download_link(path)
         old_bytes = before_walmart_author(ROOT, path, new)
         assert old_bytes != new
         for key, digest in ids(old_bytes).items():
             assert walmart_author_hash(ROOT, path, digest, key) == ids(new)[key]
         with pytest.raises(AssertionError):
             before_walmart_author(ROOT, path, new + b'\n')
-    current = yaml.safe_load((ROOT / yaml_path).read_bytes())
-    old = yaml.safe_load(before_walmart_author(ROOT, yaml_path, (ROOT / yaml_path).read_bytes()))
+    current_yaml = reviewed_before_download_link(yaml_path)
+    current = yaml.safe_load(current_yaml)
+    old = yaml.safe_load(before_walmart_author(ROOT, yaml_path, current_yaml))
     overview = current['sections']['overview']
     assert all(v in overview for v in ('50カテゴリ', '代表5拠点', '0.18から0.07', '0.02から0.03', '測っていません'))
     method_summary, prediction, published = overview.split('\n\n')
@@ -139,3 +145,5 @@ def test_rendered_explainer_keeps_assumption_and_toy_separate(tmp_path):
     slug=Path(SLUG).name
     assert '式3は購入をやめる客も分母に含め' in (tmp_path/'papers'/f'{slug}.html').read_text()
     assert (tmp_path/'downloads'/slug/'method.md').read_bytes() == method.encode()
+    assert f'href="../downloads/{slug}/README.md"' in (tmp_path/'papers'/f'{slug}.html').read_text()
+    assert (tmp_path/'downloads'/slug/'README.md').read_bytes() == (ROOT/SLUG/'README.md').read_bytes()
