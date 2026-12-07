@@ -8,6 +8,7 @@ import sys
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_retailbench_full_prose, retailbench_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ def test_retailbench_source_receipt_rejects_unknown_bytes_and_prior_hash():
                               'run.py', 'results.json')
     }
     for path, row in rows.items():
-        data = (ROOT/path).read_bytes()
+        data = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())
         old = before_retailbench_full_prose(ROOT, path, data)
         for algorithm, f in {
             'sha256': lambda v: hashlib.sha256(v).hexdigest(),
@@ -39,7 +40,7 @@ def test_retailbench_source_receipt_rejects_unknown_bytes_and_prior_hash():
 
 def test_retailbench_preserves_overview_and_saved_scientific_values():
     path = P + 'lab.yaml'
-    raw = (ROOT/path).read_bytes()
+    raw = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes())
     before = yaml.safe_load(before_retailbench_full_prose(ROOT, path, raw))
     after = yaml.safe_load(raw)
     assert after['sections']['overview'] == before['sections']['overview']
@@ -54,6 +55,19 @@ def test_retailbench_preserves_overview_and_saved_scientific_values():
     before, after = (json.loads(v) for v in (before_retailbench_full_prose(ROOT,path,raw), raw))
     assert after.pop('limitations') != before.pop('limitations')
     assert before == after
+
+
+def test_overview_separates_selected_run_assets_from_units_and_oracle_information():
+    overview = yaml.safe_load((ROOT/P/'lab.yaml').read_bytes())['sections']['overview']
+    readme = (ROOT/P/'README.md').read_text()
+    assert readme.split('## 概要\n\n', 1)[1].split('\n\n## 店舗の条件', 1)[0] == overview
+    assert '営業日数が同じなら終了時の純資産を、そこも同じなら累積販売数量' in overview
+    assert 'GPT-5.5が最も高い純資産' in overview
+    assert '24,350.98で、ルール方式の131,510.42の約19%' in overview
+    assert 'DeepSeek-V4-Proで、164,417個' in overview and 'ルール方式は267,998個' in overview
+    assert '売上金額ではありません' in overview
+    assert '言語モデルには見えないシミュレーターの内部情報' in overview
+    assert '各モデルの平均や実店舗の成績ではありません' in overview
 
 
 def test_retailbench_distributed_run_reproduces_saved_bytes(tmp_path):
