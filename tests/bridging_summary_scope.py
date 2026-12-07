@@ -22,15 +22,19 @@ def before_summary(root, path, raw):
         return raw
     data = records(root)
     row = data['files'][path]
-    assert ids(raw) == row['after'], path
-    old, new = (data[key] for key in ('before_overview', 'after_overview'))
-    if path.endswith('.yaml'):
-        old, new = ('\n'.join('    ' + line if line else '' for line in text.splitlines())
-                    for text in (old, new))
-    assert raw.count(new.encode()) == 1, path
-    restored = raw.replace(new.encode(), old.encode(), 1)
-    assert ids(restored) == row['before'], path
-    return restored
+    for old_key, new_key, before_key, after_key in (
+        ('after_overview', 'followup_overview', 'after', 'followup'),
+        ('before_overview', 'after_overview', 'before', 'after'),
+    ):
+        assert ids(raw) == row[after_key], path
+        old, new = (data[k] for k in (old_key, new_key))
+        if path.endswith('.yaml'):
+            old, new = ('\n'.join('    ' + line if line else '' for line in text.splitlines())
+                        for text in (old, new))
+        assert raw.count(new.encode()) == 1, path
+        raw = raw.replace(new.encode(), old.encode(), 1)
+        assert ids(raw) == row[before_key], path
+    return raw
 
 
 def summary_hash(root, path, expected, algorithm):
@@ -38,4 +42,4 @@ def summary_hash(root, path, expected, algorithm):
         return expected
     row = records(root)['files'][path]
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return row['followup'][algorithm]
