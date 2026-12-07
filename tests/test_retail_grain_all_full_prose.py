@@ -6,13 +6,15 @@ import subprocess, sys, json
 import pytest, yaml
 from prose_preservation import before_retail_grain_all_full_prose
 
+from paper_result_overviews import before_paper_result_overview
+
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX='papers/retail-forecast-decision-grain/'
 NAMES={'README.md','evidence.md','experiment.md','interactive.html','interactive.js','lab.yaml','mapping.md','method.md','model.js','run.py'}
 
 def pair(n):
     p=PREFIX+n
-    current=(ROOT/p).read_bytes()
+    current=before_paper_result_overview(ROOT,p,(ROOT/p).read_bytes())
     historical=before_retail_grain_reader_assets(ROOT,p,current)
     return before_retail_grain_all_full_prose(ROOT,p,historical),historical
 

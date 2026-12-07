@@ -11,12 +11,14 @@ import yaml
 
 from prose_preservation import before_retail_grain_all_full_prose, before_retail_grain_full_rewrite, retail_grain_full_rewrite_hash
 
+from paper_result_overviews import before_paper_result_overview
+
 ROOT = Path(__file__).resolve().parents[1]
 P = 'papers/retail-forecast-decision-grain/'
 
 
 def prior(path):
-    return before_retail_grain_all_full_prose(ROOT,path,before_retail_grain_reader_assets(ROOT,path,(ROOT/path).read_bytes()))
+    return before_retail_grain_all_full_prose(ROOT,path,before_retail_grain_reader_assets(ROOT,path,before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())))
 
 def ident(data):
     return {'sha256': sha256(data).hexdigest(),
