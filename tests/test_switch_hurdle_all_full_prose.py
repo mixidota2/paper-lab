@@ -3,6 +3,7 @@ from pathlib import Path
 import ast, subprocess, sys, json
 import yaml
 import pytest
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_switch_hurdle_all_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,7 +13,7 @@ NAMES={'README.md','lab.yaml','mapping.md','method.md','results.json','run.py'}
 def pair(n):
     p=P+n
     now=(ROOT/p).read_bytes()
-    return before_switch_hurdle_all_full_prose(ROOT,p,now),now
+    return before_switch_hurdle_all_full_prose(ROOT,p,before_paper_result_overview(ROOT,p,now)),now
 
 
 def test_author_identity_headline_and_different_metrics():
@@ -22,7 +23,7 @@ def test_author_identity_headline_and_different_metrics():
     for k in ('version','pdf_sha256','url'):
         assert new['source_review'][k]==old['source_review'][k]
     ov=new['sections']['overview']
-    assert all(v in ov for v in ('MușatとCăbuz','過去56日','次の28日','WRMSSE','0.6307','0.6403','53.99%','55.60%','MASEはTFTの方が小さい','在庫費用'))
+    assert all(v in ov for v in ('MușatとCăbuz','過去56日','次の28日','WRMSSE','0.6307','0.6403','53.99%','55.60%','MASEが小さいのはTFT','在庫費用'))
     assert all(v not in ov for v in ('Lab','教材','操作図','2.6667'))
     assert '各割合の分母はその数量区分の入力数' in new['sections']['evidence']
     for a,b in zip(old['teaching_figures'],new['teaching_figures'],strict=True):
