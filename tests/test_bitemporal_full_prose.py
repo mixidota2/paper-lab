@@ -24,6 +24,14 @@ def test_author_results_and_unchanged_inventory_cases():
     assert len(ov.split('\n\n'))==2
     assert all(x in ov for x in ('36,672件','56.8%','86.5%','94.8%','選択済みの報告','開始時の在庫'))
     assert all(x not in ov for x in ('2日目','3日目','Lab','人工例','<figure','<table'))
+    reader = (P/'README.md').read_text()
+    summary, demo = reader.split('## 論文の概要\n\n', 1)[1].split('## Labでは', 1)
+    assert '36,672件' in summary and '192件ずつ' in summary
+    assert all(x in summary for x in ('56.8%', '86.5%', '94.8%', '開始時の在庫を訂正しません'))
+    assert '0個、3個、5個' not in summary
+    assert '0個、3個、5個' in demo and 'python run.py' in demo
+    assert '2日目、4日目、6日目' in demo
+    assert before('README.md') != (P/'README.md').read_bytes()
     e=now['sections']['evidence']
     assert all(x in e for x in ('一次資料','192回答','96回答','34.9ポイント','76.0%','93.2%','208件','166件'))
     a,b=(json.loads(x) for x in ((P/'results.json').read_bytes(),before('results.json')))
