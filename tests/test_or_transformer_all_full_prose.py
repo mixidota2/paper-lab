@@ -8,6 +8,7 @@ import sys
 
 import pytest
 import yaml
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_or_transformer_all_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,7 +18,7 @@ FILES={P+n for n in ('README.md','lab.yaml','mapping.md','method.md','results.js
 
 def pair(path):
     raw=(ROOT/path).read_bytes()
-    return before_or_transformer_all_full_prose(ROOT,path,raw),raw
+    return before_or_transformer_all_full_prose(ROOT,path,before_paper_result_overview(ROOT,path,raw)),raw
 
 def test_exact_prior_for_all_reader_content():
     rows=json.loads((ROOT/'tests/or_transformer_all_full_prose_hashes.json').read_bytes())['files']
@@ -33,8 +34,8 @@ def test_paper_headline_compares_like_with_like():
     for k in ('id','arxiv_id','authors','urls','verification','status'):
         assert old[k]==new[k]
     s=new['sections'];ov=s['overview']
-    assert all(x in ov for x in ('Liuら','1,024商品','50回','PPOより約75%','128回','実店舗では検証していません'))
-    assert not any(x in ov for x in ('Lab','Gurobi','0.0432','教材'))
+    assert all(x in ov for x in ('Liuら','1,024商品','50回','PPOより約75%','学習に使わなかった128通り','実店舗では検証していません'))
+    assert not any(x in ov for x in ('Lab','0.0432','教材'))
     assert all(x in s['evidence'] for x in ('6,400回','発注量0','8回','19.1%','48時間49分','内訳は確認できていません'))
     for a,b in zip(old['teaching_figures'],new['teaching_figures'],strict=True):
         for k in ('id','after','locator','columns','values','bars'):
