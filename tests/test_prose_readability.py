@@ -209,7 +209,7 @@ def test_batch9_forecast_metrics_and_decision_boundaries():
         'evaluation-choices-forecasting-leaderboard': ('lab.yaml', '符号付きで合計してから絶対値'),
         'exaone-demand-routed-tsfm': ('method.md', '学習用の教師比率'),
         't0-tsfm-forecasting-with-context': ('method.md', '時間・商品をまたいで需要がどう同時に変動するか'),
-        'walmart-demand-transfer': ('method.md', '購入を断念する割合を先に除き'),
+        'walmart-demand-transfer': ('method.md', '式11は代わりの商品を買う客だけを分母にします'),
         'zalando-sales-event-pricing-forecast-optimize': ('lab.yaml', '比較の分母は、真の期待需要を知るoracle'),
     }
     for slug, (name, text) in excerpts.items():
