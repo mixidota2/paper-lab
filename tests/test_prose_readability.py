@@ -368,7 +368,10 @@ def test_batch16_candidate_units_and_conditional_comparisons():
     for name in ['lab.yaml', 'README.md']:
         assert 'カタログに該当商品がない要求のうち、商品を返して一致したと判断した割合' in (ROOT/'papers/igpo-huawei-inventory-grounded-search'/name).read_text()
         assert '全語一致は、まとまった語句の一致とは異なる' in (ROOT/'papers/sam-d2q-aliexpress-doc2query'/name).read_text()
-        assert '平均点が低い枝にも最高点の候補があり得る' in (ROOT/'papers/case-against-generation-retrieval'/name).read_text()
+        from paper_result_overviews import before_paper_result_overview
+        path = f'papers/case-against-generation-retrieval/{name}'
+        prior = before_paper_result_overview(ROOT, path, (ROOT/path).read_bytes()).decode()
+        assert '平均点が低い枝にも最高点の候補があり得る' in prior
     assert '非関連広告を学習全体から捨てるのではなく、関連性の判定には使う' in (ROOT/'papers/angle-tencent-one-step-retrieval/lab.yaml').read_text()
 
 

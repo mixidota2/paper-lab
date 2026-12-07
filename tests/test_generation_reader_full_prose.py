@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview, paper_result_overview_hash
 from prose_preservation import before_generation_reader_full_prose, generation_reader_full_prose_hash
 
 R=Path(__file__).resolve().parents[1]
@@ -23,11 +24,14 @@ def test_generation_review_preserves_runtime_and_vector_geometry(tmp_path):
         return [(e.tag,e.attrib) for e in ET.fromstring(raw).iter()]
     for p in rows:
         b=(R/p).read_bytes()
-        a=before_generation_reader_full_prose(R,p,b)
+        prior=before_paper_result_overview(R,p,b)
+        a=before_generation_reader_full_prose(R,p,prior)
         assert (a==b)==(p==P+'results.json')
-        assert generation_reader_full_prose_hash(R,p,hashlib.sha256(a).hexdigest())==hashlib.sha256(b).hexdigest()
+        checkpoint = generation_reader_full_prose_hash(R,p,hashlib.sha256(a).hexdigest())
+        assert checkpoint==hashlib.sha256(prior).hexdigest()
+        assert paper_result_overview_hash(R,p,checkpoint,"sha256")==hashlib.sha256(b).hexdigest()
         with pytest.raises(AssertionError):
-            before_generation_reader_full_prose(R,p,b+b'\n')
+            before_generation_reader_full_prose(R,p,before_paper_result_overview(R,p,b+b'\n'))
         if p.endswith('.svg'):
             assert geometry(a)==geometry(b)
         if p.endswith('run.py'):
