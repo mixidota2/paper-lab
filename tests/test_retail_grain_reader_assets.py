@@ -9,12 +9,14 @@ import yaml
 
 from prose_preservation import before_retail_grain_reader_assets, retail_grain_reader_assets_rows, retail_grain_reader_assets_hash
 
+from paper_result_overviews import before_paper_result_overview
+
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/retail-forecast-decision-grain/'
 
 def pair(name):
     path=P+name
-    current=(ROOT/path).read_bytes()
+    current=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_retail_grain_reader_assets(ROOT,path,current),current
 
 def test_exact_reader_transitions_preserve_all_topic_assets():
@@ -60,3 +62,21 @@ def test_reader_guide_and_regenerated_numeric_output_are_consistent(tmp_path):
     outpath=tmp_path/'results.json'
     subprocess.run([sys.executable,str(ROOT/P/'run.py'),'--out',str(outpath)],check=True,capture_output=True)
     assert outpath.read_bytes()==pair('results.json')[0]==pair('results.json')[1]
+
+
+def test_full_download_keeps_three_author_comparisons_distinct(tmp_path):
+    from paper_lab.build import build
+
+    path = P + 'README.md'
+    raw = (ROOT/path).read_bytes()
+    assert before_paper_result_overview(ROOT,path,raw) != raw
+    _, summary, toy, *_ = raw.decode().split('\n## ')
+    for expected in (
+        '9単位のうち7つ', '3モデルの平均が4つ、LightGBMが3つ、world modelが1つ',
+        '同じ単価で換算した実績の合計で割る', '実店舗で支出した費用や得られた利益ではない',
+        '27通りのうち22通り', 'Favoritaを除く8単位のうち3つ', '欠品で売れなかった数',
+    ):
+        assert expected in summary
+    assert 'Lab' not in summary and '架空の販売数' in toy
+    build(ROOT,site_dir=tmp_path)
+    assert (tmp_path/'downloads'/Path(path).relative_to('papers')).read_bytes()==raw
