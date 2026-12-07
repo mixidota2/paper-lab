@@ -10,6 +10,7 @@ import sys
 import pytest
 import yaml
 
+from paper_result_overviews import before_paper_result_overview, paper_result_overview_hash
 from prose_preservation import before_sidinspector_reader_assets, sidinspector_reader_assets_rows, sidinspector_reader_assets_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -19,7 +20,8 @@ P='papers/sidinspector-mapping-diagnostics/'
 def contents(name):
     path=P+name
     data=(ROOT/path).read_bytes()
-    return before_sidinspector_reader_assets(ROOT,path,data),data
+    previous = before_paper_result_overview(ROOT,path,data)
+    return before_sidinspector_reader_assets(ROOT,path,previous),previous
 
 
 def test_sidinspector_reader_assets_require_exact_transition():
@@ -101,11 +103,11 @@ def test_historical_chains_compose_without_replacing_sidscope_receipt():
             if p in ov:
                 assert paper_overview_rewrite_hash(ROOT,p,ov[p][before],alg)==start
                 start=ov[p][before]
-            assert reading_prose_hash(ROOT,p,start,alg)==row[after]
+            assert reading_prose_hash(ROOT,p,start,alg)==paper_result_overview_hash(ROOT,p,row[after],alg)
             if p in yom:
-                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==row[after]
+                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==paper_result_overview_hash(ROOT,p,row[after],alg)
             if p in original:
-                assert revised_hash(ROOT,p,original[p][before],alg)==row[after]
+                assert revised_hash(ROOT,p,original[p][before],alg)==paper_result_overview_hash(ROOT,p,row[after],alg)
             if row['prior_spans']:
                 with pytest.raises(AssertionError):
                     reading_prose_hash(ROOT,p,'0'*len(start),alg)

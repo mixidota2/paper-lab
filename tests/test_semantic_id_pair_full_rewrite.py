@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_sidinspector_reader_assets
 from prose_preservation import before_sidscope_reader_assets
 from xml.etree import ElementTree
@@ -26,7 +27,8 @@ def test_receipt_only_accepts_exact_previous_and_current_source_bytes():
     rows = json.loads(ledger.read_text())['files']
     assert rows.keys() == {P+n for n in ('lab.yaml','README.md','mapping.md','method.md','plot.py','mapping-grid.svg')} | {S+n for n in ('lab.yaml','README.md','mapping.md','method.md')}
     for path,row in rows.items():
-        current = before_sidinspector_reader_assets(ROOT,path,before_sidscope_reader_assets(ROOT,path,(ROOT/path).read_bytes()))
+        live = before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
+        current = before_sidinspector_reader_assets(ROOT,path,before_sidscope_reader_assets(ROOT,path,live))
         prior = before_semantic_id_pair_full_rewrite(ROOT,path,current)
         b,a = identity(prior),identity(current)
         for alg in b:
