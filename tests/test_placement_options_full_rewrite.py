@@ -107,9 +107,14 @@ def test_readme_separates_paper_comparison_and_toy_example():
     doc = (ROOT / DIR / 'README.md').read_text()
     study, rest = doc.split('## Labで比べる二つの例', 1)
     toy, verification = rest.split('## 計算と検査の範囲', 1)
-    for phrase in ('非食品6カテゴリ・237商品', '5店舗分の販売をシミュレーション',
-                   '平均4.0%', '利益を測った結果ではありません'):
+    for phrase in ('非食品6カテゴリ・237商品', '5店舗分の販売はシミュレーション',
+                   '平均4.0%', '平均0.6%', '比較相手が違うため', '利益を測った結果ではありません'):
         assert phrase in study
+    overview = yaml.safe_load((ROOT / DIR / 'lab.yaml').read_bytes())['sections']['overview']
+    assert study.split('## 論文の概要\n\n', 1)[1].strip() == overview
+    assert '企業の既存の棚割りより平均4.0%' in overview
+    assert '共通案より平均0.6%' in overview
+    assert '各カテゴリに割り当てられた棚幅は既存案と同じ' in overview
     for phrase in ('8案', '18案', '9.988661%', '教材用の値'):
         assert phrase in toy
     assert '3,562設定' in verification and '1,000標本' in verification
