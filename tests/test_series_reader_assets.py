@@ -8,13 +8,14 @@ import pytest
 import yaml
 
 from prose_preservation import before_series_reader_assets, series_reader_assets_rows, series_reader_assets_hash
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/series-wise-validation/'
 
 def pair(name):
     path=P+name
-    current=(ROOT/path).read_bytes()
+    current=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_series_reader_assets(ROOT,path,current),current
 
 def test_exact_reader_transitions_preserve_all_topic_assets():
@@ -68,9 +69,11 @@ def test_historical_reverse_and_forward_receipts_keep_exact_order():
                 start=preliminary[path]['before_'+algorithm]
             else:
                 start=row['before'][algorithm]
-            assert reading_prose_hash(ROOT,path,start,algorithm)==identity(current)
+            live=(ROOT/path).read_bytes()
+            assert before_paper_result_overview(ROOT,path,live)==current
+            assert reading_prose_hash(ROOT,path,start,algorithm)==identity(live)
             if path in earlier:
-                assert yomiyasu_hash(ROOT,path,earlier[path]['before_'+algorithm],algorithm)==identity(current)
+                assert yomiyasu_hash(ROOT,path,earlier[path]['before_'+algorithm],algorithm)==identity(live)
             with pytest.raises(AssertionError):
                 reading_prose_hash(ROOT,path,'0'*len(start),algorithm)
         with pytest.raises(AssertionError):
@@ -94,3 +97,21 @@ def test_guide_matches_unchanged_results_and_current_article(tmp_path):
     outpath=tmp_path/'results.json'
     subprocess.run([sys.executable,str(ROOT/P/'run.py'),'--out',str(outpath)],check=True,capture_output=True)
     assert outpath.read_bytes()==pair('results.json')[0]==pair('results.json')[1]
+
+
+def test_download_explains_author_results_before_the_toy(tmp_path):
+    from paper_lab.build import build
+
+    path = P + 'README.md'
+    raw = (ROOT/path).read_bytes()
+    assert before_paper_result_overview(ROOT, path, raw) != raw
+    body = raw.decode()
+    _, paper, toy, *_ = body.split('\n## ')
+    assert all(v in paper for v in ('約3割の系列', '全系列の末尾', '予測時点までの履歴',
+                                    '0.857', '0.883', '0.859', '0.849',
+                                    '検証中にその誤差を正しく見積もれる'))
+    assert 'Lab' not in paper and '10系列を各100点' not in paper
+    assert '10系列を各100点' in toy and '論文の表3' in toy
+    build(ROOT, site_dir=tmp_path)
+    output = tmp_path / 'downloads' / Path(path).relative_to('papers')
+    assert output.read_bytes() == raw
