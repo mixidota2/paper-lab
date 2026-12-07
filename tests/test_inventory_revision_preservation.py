@@ -4,6 +4,7 @@ import hashlib
 import json
 import pytest
 from prose_preservation import revised_hash
+from paper_result_overviews import before_paper_result_overview
 
 ROOT = Path(__file__).resolve().parents[1]
 README = 'papers/inventory-common-threshold-history/README.md'
@@ -70,12 +71,13 @@ def test_only_exact_old_identities_translate_to_exact_new_bytes(path, algorithm)
         revised_hash(ROOT, path, '0'*len(actual), algorithm)
     assert revised_hash(ROOT, 'papers/unlisted/run.py', 'unmodified', algorithm) == 'unmodified'
     # A content mutation is never accepted by the fixed replacement identity.
-    changed = content + b'\n# changed\n'
+    prior = before_paper_result_overview(ROOT, path, content)
+    changed = prior + b'\n# changed\n'
     bad = hashlib.sha256(changed).hexdigest() if algorithm == 'sha256' else hashlib.sha1(b'blob '+str(len(changed)).encode()+b'\0'+changed).hexdigest()
     assert row['after_'+algorithm] != bad
 
 def test_inventory_readme_retains_prose_and_states_api_limits():
-    text = (ROOT/README).read_text()
+    text = before_paper_result_overview(ROOT, README, (ROOT/README).read_bytes()).decode()
     assert '将来の期待費用を遡って求める動的計画法（DP）' in text
     assert 'sys.float_info.min <= epsilon < 0.5' in text
     assert 'この入力制限は`tight()`だけに適用' in text
