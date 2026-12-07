@@ -333,6 +333,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'pilot-experiment-lifecycle': ('五つの実験グループ','1.00%','1.40%','ROAMの53.3%からPILOTの93.3%','別々の時期'),
         'recevolve-autonomous-rec': ('41件','0.4796から0.5751','3.77%','試行は元に戻し'),
     }
+    from paper_result_overviews import PATHS as exact_later_revisions
+
     revised = json.loads((ROOT / 'tests/shelf_comparison_overview_receipt.json').read_text())
     assert set(revised) == {'papers/whole-foods-shelf/lab.yaml', 'papers/storewide-shelf-decomposition/lab.yaml'}
     for path in revised:
@@ -362,7 +364,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if slug in {'intervention-paradox', 'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                         if path in exact_later_revisions or slug in {'intervention-paradox', 'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
                                          'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',
