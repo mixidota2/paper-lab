@@ -47,8 +47,8 @@ def test_metadata_formula_annotations_and_figure_geometry():
                     'ρ̂ᵢⱼ=exp(η̂ⱼ)/Σ_{k∈Sᵢ,k≠i}exp(η̂_k)', 'P(j)/P(k)=exp(ηⱼ−η_k)',
                     '(1−ℓᵢ)ρ̂ᵢⱼ', 'D̃ⱼ=D̂ⱼ+(1−ℓᵢ)ρ̂ᵢⱼD̂ᵢ'):
         assert f'`{formula}`' in m
-    assert '60%の人が切り替えるという意味ではない' in m
-    assert 'jとkそれぞれの選択確率は変わりうる' in m
+    assert '客の60%が代わりに買うという意味ではありません' in m
+    assert '変わらないのは比だけです' in m
     evidence = after['sections']['evidence']
     for row in ('| A | 0.28 | 0.21 | −0.07 |', '| B | 0.16 | 0.10 | −0.06 |', '| C | 0.02 | 0.03 | +0.01 |',
                 '| D | 0.16 | 0.08 | −0.08 |', '| E | 0.18 | 0.07 | −0.11 |'):
@@ -124,5 +124,18 @@ def test_current_author_overview_and_denominators_are_separate():
     current['sections']['overview'] = old['sections']['overview']
     assert current == old
     method = (ROOT / text_path).read_text()
-    assert '式3で商品iの需要に掛けるのは、iを買うつもりだった客全体' in method
-    assert '式11では購入を続ける客に絞り' in method
+    assert '式3は購入をやめる客も分母に含め' in method
+    assert '式11は代わりの商品を買う客だけを分母にします' in method
+
+def test_rendered_explainer_keeps_assumption_and_toy_separate(tmp_path):
+    from paper_lab.build import build
+
+    method = (ROOT / SLUG / 'method.md').read_text()
+    assert 'jとkそれぞれの確率は変わり得ます' in method
+    assert 'Bには60、Cには20が加わります' in method
+    assert 'Walmartの販売実績ではありません' in method
+    assert '複数商品を同時に外すとき' in method
+    build(ROOT, site_dir=tmp_path)
+    slug=Path(SLUG).name
+    assert '式3は購入をやめる客も分母に含め' in (tmp_path/'papers'/f'{slug}.html').read_text()
+    assert (tmp_path/'downloads'/slug/'method.md').read_bytes() == method.encode()
