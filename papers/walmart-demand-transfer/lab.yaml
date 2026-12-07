@@ -79,6 +79,8 @@ sections:
     リポジトリのルートで `uv run papers/walmart-demand-transfer/run.py` を実行する。プログラムはPython標準ライブラリだけを使い、CPUで計算し、同じディレクトリの `results.json` に結果を保存する。
 
     この例は固定値を使い、乱数は使わない。出力される値はLabの人工例の結果で、著者が過去の取引記録から求めた値とは別だ。
+    [実行方法と論文の概要をダウンロード](../downloads/walmart-demand-transfer/README.md)
+
   mapping: mapping.md
 figures:
 - path: figures/transfer.svg
