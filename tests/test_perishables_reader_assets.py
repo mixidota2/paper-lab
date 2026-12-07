@@ -62,3 +62,12 @@ def test_only_explanatory_content_changed():
     overview=new['sections']['overview']
     assert all(term in overview for term in ('676店舗','1,077品目','92.2%','回帰','値引き価格で出したか'))
     assert 'Lab' not in overview
+    readme=(ROOT/(PREFIX+'README.md')).read_text()
+    paper, example, instructions=readme.split('## 論文の概要\n\n')[1].split('\n## ')
+    assert all(term in paper for term in ('676店舗','1,077品目','92.2%','1,130品目','1,044品目','5%水準'))
+    assert '値引きによって何個多く売れたかまでは分かりません' in paper
+    assert all(term in example for term in ('平均2個','0個','同じ1','`true_increment`'))
+    assert '1,044' not in example and '人工例' not in paper
+    assert all(term in instructions for term in (
+        'uv run --locked python papers/discounted-perishables-forecast/run.py',
+        '`--write`','results.json','interactive.html','model.js','interactive.js'))
