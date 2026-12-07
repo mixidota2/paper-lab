@@ -45,11 +45,14 @@ def test_exact_reader_release_and_preserved_historical_bytes(tmp_path):
 def test_article_separates_author_findings_and_lab_cost_threshold():
     view=yaml.safe_load((ROOT/(P+'lab.yaml')).read_bytes())['sections']
     overview=view['overview']
-    assert len(overview.split('\n\n'))==2
+    assert len(overview.split('\n\n'))==3
     assert all(x in overview for x in ('48条件','0.43','0.52','確かめていません'))
     assert '6.43' not in overview and 'Lab' not in overview
     assert '全条件をまとめると0.95' in overview
-    assert '48条件の相関を平均すると−0.16' in overview
+    assert '条件を一つずつ固定してモデルを比べ、48条件の相関を平均すると−0.16' in overview
+    assert '架空の4販売店' in overview and '同じ補充ルール' in overview
+    assert 'XGBoostが約82万、Random Forestが約75万、Crostonが約74万' in overview
+    assert '同じ条件で誤差の小さいモデルに替えると費用が下がるかは分かりません' in overview
     assert '供給量に上限を置いていません' in overview
     assert all(x in view['evidence'] for x in ('0.95','−0.16','−0.06','まとめると','平均すると'))
     assert 'この人工需要と補充ルールに限った値' in view['results']
