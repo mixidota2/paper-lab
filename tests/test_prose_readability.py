@@ -221,6 +221,8 @@ def test_batch9_forecast_metrics_and_decision_boundaries():
                 assert '配分器を学習するための目安' in readme
                 assert '学習済みの配分器が履歴から求めた8つの値' in readme
                 assert '学習済みの配分器の出力ではありません' in readme
+            elif slug == 'reasoncast-agentic-demand-forecasting':
+                assert '各日の絶対誤差を足し、実績の合計で割って100を掛けます' in readme
             else:
                 assert text in readme
     inv = yaml.safe_load((ROOT/'papers/invevolve-whitebox-inventory-evolution/lab.yaml').read_text())
@@ -230,7 +232,10 @@ def test_batch9_forecast_metrics_and_decision_boundaries():
     for name in ['method.md', 'mapping.md', 'README.md']:
         text = (reason/name).read_text()
         assert '過大予測と過小予測は相殺しません' in text
-        assert '実績合計で割らないため表示します' in text
+        if name == 'README.md':
+            assert '実績の合計で割らないMAEは表示します' in text
+        else:
+            assert '実績合計で割らないため表示します' in text
 
 
 def test_batch10_retail_constraints_and_evaluation_scope():

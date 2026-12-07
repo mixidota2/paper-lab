@@ -9,6 +9,7 @@ import sys
 import pytest
 import yaml
 from prose_preservation import before_reasoncast_all_full_prose
+from paper_result_overviews import before_paper_result_overview
 
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/reasoncast-agentic-demand-forecasting/'
@@ -16,7 +17,7 @@ W='paper_lab/batch28.py'
 FILES={P+n for n in 'README.md interactive.html interactive.js lab.yaml mapping.md method.md model.js results.json run.py'.split()}|{W}
 
 def pair(path):
-    raw=(ROOT/path).read_bytes()
+    raw=before_paper_result_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_reasoncast_all_full_prose(ROOT,path,raw),raw
 
 def test_every_prose_source_uses_exact_revision():
@@ -71,3 +72,29 @@ def test_sibling_widgets_exact_and_control_values_fixed():
     a,b=pair(P+'interactive.html')
     assert re.findall(rb'(?:name|value|src)="[^"]+"',a)==re.findall(rb'(?:name|value|src)="[^"]+"',b)
     assert b.count(b'data-guess')==1
+
+
+def test_paper_overview_uses_matching_datasets_and_comparisons(tmp_path):
+    from html import escape
+    from paper_lab.build import build
+
+    page_file = ROOT / (P + 'lab.yaml')
+    article = yaml.safe_load(page_file.read_bytes())
+    overview = article['sections'].pop('overview')
+    previous = yaml.safe_load(before_paper_result_overview(ROOT, P + 'lab.yaml', page_file.read_bytes()))
+    assert overview != previous['sections'].pop('overview')
+    assert article == previous
+    raw = (ROOT / (P + 'README.md')).read_bytes()
+    assert raw.decode().split("## 論文の概要\n\n", 1)[1].split("\n\n## ", 1)[0] == overview
+    assert all(s in overview for s in ('Chronos-2 small', 'Qwen3-32B', '3,049系列',
+                                      '14期間', '32.63%', '33.10%', '34.40%',
+                                      '平常期の2期間', '9.59%', '7.91%', '発注や在庫'))
+    assert 'Lab' not in overview and '29.289322' not in overview
+    assert raw.count(b'29.289322') == 1
+    build(ROOT, site_dir=tmp_path)
+    slug = P.split('/')[1]
+    assert (tmp_path / 'downloads' / slug / 'README.md').read_bytes() == raw
+    rendered = (tmp_path / 'papers' / (slug + '.html')).read_text()
+    paragraphs = overview.split("\n\n")
+    assert all(escape(p.split('[論文の手法', 1)[0], quote=False) in rendered for p in paragraphs)
+    assert 'https://arxiv.org/html/2608.15291v1' in rendered
