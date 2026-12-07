@@ -284,7 +284,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'pinterest-causal-retrieval-shopping': ('しきい値', '約40%', '0.26%', '1.10%', '85%減らしたのは別の群'),
         'otto-gbdt-vs-dnn-ltr': ('8週間', '1.86%', '0.56%', '1.48%', 'A/Bテストには含まれていません'),
         'uvr-wolt-trial-reorder': ('10カ国', '2週間', '5.5%', '0.16%', '6カ国中5カ国'),
-        'genpage-netflix-homepage': ('14日間', '約2億', '0.24%', '0.17〜0.30%', '20%', '既存の候補生成まで'),
+        'genpage-netflix-homepage': ('14日間', '約2億', '従来比で0.24%', '0.17〜0.30%', 'ホーム画面の推薦を返すまでの処理時間も20%', '従来の候補生成も置き換える構成'),
         'tgr': ('CCFormer', '3.57%', 'BARGE', '0.60%', 'HiGR', '1.22%', 'TGR-Reason', '13.09%'),
         'sona-yandex-music': ('各群に15%', '7日間', '4.53%', '6.30%', 'Active Users', '教師を動かしません', '全利用者にはまだ展開していません'),
         'unir2-sequence-unify': ('5%', '2週間', '1.177%', '2.569%', 'OneLive', '推薦の全段階を置き換えた結果でもありません'),
