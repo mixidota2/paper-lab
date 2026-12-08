@@ -239,6 +239,15 @@ def test_batch9_forecast_metrics_and_decision_boundaries():
 
 
 def test_batch10_retail_constraints_and_evaluation_scope():
+    from paper_result_overviews import before_paper_result_overview
+
+    def historical_text(slug, name):
+        path = f"papers/{slug}/{name}"
+        data = (ROOT/path).read_bytes()
+        if path == "papers/retailbench-long-horizon-store-agents/method.md":
+            data = before_paper_result_overview(ROOT, path, data)
+        return data.decode()
+
     expected = {
         'assortment-replenishment-hard-constraints': ('lab.yaml', '商品ごとの棚在庫条件と棚幅の条件'),
         'shelf-placement-options': ('lab.yaml', '取り出し余白は置ける面数の判定に使い'),
@@ -248,13 +257,13 @@ def test_batch10_retail_constraints_and_evaluation_scope():
         'retailbench-long-horizon-store-agents': ('method.md', '日初の現金で買える整数個数と潜在需要の小さい方'),
     }
     for slug, (name, excerpt) in expected.items():
-        assert excerpt in (ROOT/'papers'/slug/name).read_text()
+        assert excerpt in historical_text(slug, name)
     for name in ['lab.yaml', 'README.md']:
         text = (ROOT/'papers/tsfm-sparse-event-ranking'/name).read_text()
         assert '需要が発生したかを教師として学ぶ出力部（head）' in text
         assert '同点を恣意的に並べ替えて成績を上げることはしない' in text
     for name in ['method.md', 'README.md', 'mapping.md']:
-        text = (ROOT/'papers/retailbench-long-horizon-store-agents'/name).read_text()
+        text = historical_text('retailbench-long-horizon-store-agents', name)
         assert '日初の現金で買える整数個数と潜在需要の小さい方' in text
         assert '翌日以降は取引も家賃も0' in text
 
@@ -309,7 +318,12 @@ def test_batch13_sid_diagnostic_denominators_and_decision_boundaries():
     for slug, (name, excerpt) in expected.items():
         assert excerpt in (ROOT/'papers'/slug/name).read_text()
     inspector = (ROOT/'papers/sidinspector-mapping-diagnostics/method.md').read_text()
-    assert 'itemごとに求めた割合の平均' in inspector
+    assert '完全なSIDをほかの商品と共有する商品を数え、全商品数で割る' in inspector
+    assert '選んだ全商品対の重みの合計で割る' in inspector
+    assert '商品を一つずつ同じ重みで集計する' in inspector
+    assert '学習用の利用履歴で同じ人の履歴に現れた回数' in inspector
+    assert 'Musicalの同じ商品で競わせた結果ではない' in inspector
+    assert 'D7の実測は含まない' in inspector
     scope = (ROOT/'papers/sidscope-diagnostics/method.md').read_text()
     assert 'item数から一意のleaf数を引いた差を、それぞれ全item数で割る' in scope
 
