@@ -124,7 +124,19 @@
           97,
           "  title: ILSM は候補の選別、最終 ranker は残る\n  caption: 原典 §3–4 の配信図を再構成。v2 と異なり、同じ本番 ranker に1000候補を渡す。\n"
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "e2cfd809823dd84c0a31813a005e261fc3f863a8b8777fdf5b9c3e49e10cf79a",
+          "blob": "3ed95121e30ab7a6308c2fa94147606a4e155350"
+        },
+        "after": {
+          "sha256": "2d25d70c0f1565943ec464766468f7b2ee25c6e57b5a2b52464002308113eba0",
+          "blob": "224b9fbdbcb6785a34f2b02ad4d75b94308d35c0"
+        },
+        "old": "  implementation: Python標準ライブラリだけで `run.py` を実行できる。`experiment()` は各SIDの確率、SIDと曲の対応、同点の扱いを使って再現率を計算する。候補から脱落した正解曲も分母に残す。紙面で説明したクロスアテンションとsampled\n    softmaxは実装せず、人工例では曲の点を固定した。",
+        "new": "  implementation: |-\n    Python標準ライブラリだけで `run.py` を実行できる。`experiment()` は各SIDの確率、SIDと曲の対応、同点の扱いを使って再現率を計算する。候補から脱落した正解曲も分母に残す。紙面で説明したクロスアテンションとsampled\n    softmaxは実装せず、人工例では曲の点を固定した。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/gryphon-ilsm/README.md)"
+      }
     },
     "papers/gryphon-ilsm/method.md": {
       "before": {
