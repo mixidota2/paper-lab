@@ -87,6 +87,8 @@ sections:
     LabではOTTOのデータ、埋め込みの学習、LambdaMART、配信費用、売上効果を確かめていません。論文のTransformerで注文の順位指標が下がった原因も特定していません。合成例では、クリックと注文の正例をどう作るかが変われば、αと順位指標の関係も変わり得ます。実際の導入では同じ特徴、候補、配信予算で比較し、利用者を対象としたA/Bテストでも確かめる必要があります。
   implementation: |-
     リポジトリでは `uv run papers/otto-gbdt-vs-dnn-ltr/run.py` を実行します。配布した `run.py` だけを使うなら、保存したフォルダで `python run.py` を実行します。Pythonの標準ライブラリだけで動き、同じフォルダの `results.json` に結果を保存します。乱数シードを固定し、五つの係数に同じ一覧を使います。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/otto-gbdt-vs-dnn-ltr/README.md)
   mapping: mapping.md
 figures:
 - path: figures/cascade.svg
