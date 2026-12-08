@@ -44,7 +44,7 @@ def test_readable_copy_contains_all_questions_and_sources():
     assert re.findall(headings, readable, re.M) == re.findall(headings, original, re.M)
     def printed_ids(text):
         return Counter(re.findall(identifiers, re.sub(r'\]\(https://[^)\n]+\)', ']', text)))
-    previous = before_history_review(readable.encode()).decode()
+    previous = before_history_review(before_forecast_review(readable.encode())).decode()
     assert printed_ids(previous) == printed_ids(original)
     # The December rewrite lists each source once instead of repeating two IDs.
     # 2609.38999 was present in the archive but followed Japanese text without
@@ -75,7 +75,7 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         ["git", "show", f"{base}:{ORIGINAL.relative_to(ROOT)}"], cwd=ROOT
     )
     assert prior.split(start)[0] == new.split(start)[0]
-    assert prior.split(end)[1] == before_ranking_review(before_history_review(new)).split(end)[1]
+    assert prior.split(end)[1] == before_ranking_review(before_history_review(before_forecast_review(new))).split(end)[1]
     old_section, new_section = (raw.split(start)[1].split(end)[0] for raw in (prior, new))
     assert old_section != new_section
     assert hashlib.sha256(new_section).hexdigest() == "a3ac8b625ee715851bcd1362b91eccbc8b91c1118cfcecf65b8775421ed40d01"
@@ -123,7 +123,7 @@ def before_ranking_review(new):
 
 def test_ranking_review_distinguishes_policy_scope_and_result():
     new = READABLE.read_bytes()
-    before_ranking_review(before_history_review(new))
+    before_ranking_review(before_history_review(before_forecast_review(new)))
     _, section, _ = without_ranking_body(new)
     section = section.decode()
     for claim in (
@@ -171,7 +171,7 @@ def before_history_review(new):
 
 def test_history_review_distinguishes_online_retrieval_and_offline_profiling():
     new = READABLE.read_bytes()
-    before_history_review(new)
+    before_history_review(before_forecast_review(new))
     _, section, _ = split_history(new)
     section = section.decode()
     for claim in (
@@ -188,3 +188,52 @@ def test_history_review_distinguishes_online_retrieval_and_offline_profiling():
         "数字の差から履歴件数だけの効果は分かりません",
     ):
         assert claim in section
+
+
+FORECAST_START = HISTORY_END
+FORECAST_END = b'<a id="thread-observed-sales-vs-latent-demand"></a>'
+
+
+def split_forecast(data):
+    prefix, body = data.split(FORECAST_START)
+    section, suffix = body.split(FORECAST_END)
+    return prefix, section, suffix
+
+
+def before_forecast_review(new):
+    previous = subprocess.check_output(
+        ["git", "cat-file", "blob", "3cf65f2718fbefec557da99eb799d4029e4680bf"], cwd=ROOT
+    )
+    assert hashlib.sha256(previous).hexdigest() == (
+        "880d6624e02b23fcc135b45b3aec4a50c0c41d5c192ad8eb3637e0b68f39c7be"
+    )
+    prefix, section, suffix = split_forecast(new)
+    old_prefix, old_section, old_suffix = split_forecast(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == "78cd03ace36dcfd4fac603745f5bd44774bea2334fcbbebbaa4c2ba933dad83c"
+    return prefix + FORECAST_START + old_section + FORECAST_END + suffix
+
+
+def test_forecast_review_separates_input_scope_scoring_and_inventory_outcomes():
+    new = READABLE.read_bytes()
+    previous = before_forecast_review(new)
+    _, section, _ = split_forecast(new)
+    _, old_section, _ = split_forecast(previous)
+    identifiers = rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])"
+    assert set(re.findall(identifiers, section)) == set(re.findall(identifiers, old_section))
+    for claim in (
+        "説明変数があるのは46件",
+        "時点によって値が変わる説明変数を使える42件",
+        "Chronos-2やGBDTはありません",
+        "出力を元の単位に戻す計算を変えました",
+        "0.831から0.948に悪化しました",
+        "30課題でスキルスコアが36.7%から43.0%へ6.3ポイント",
+        "これは予測誤差が54.6%減ったという意味ではありません",
+        "共有在庫1グループ・1期間当たりの平均費用",
+        "シミュレーションでの結果は93.07%でした",
+        "Favoritaではすべて直近履歴を使うLightGBMを下回り",
+        "論文の表に方式間の差の信頼区間は載っていません",
+    ):
+        assert claim in section.decode()
