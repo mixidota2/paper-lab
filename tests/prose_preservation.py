@@ -4852,6 +4852,9 @@ def tagr_reader_assets_hash(root, path, expected, algorithm='sha256'):
     if row is None or not row['prior_spans']:
         return expected
     assert expected == row['before_' + algorithm], path
+    if 'later' in row:
+        assert row['later']['before'][algorithm] == row['after_' + algorithm], path
+        return row['later']['after'][algorithm]
     return row['after_' + algorithm]
 
 
@@ -4861,6 +4864,13 @@ def before_tagr_reader_assets(root, path, current):
     row = tagr_reader_assets_rows(root).get(path)
     if row is None:
         return current
+    if 'later' in row:
+        later = row['later']
+        assert later['before']['sha256'] == row['after_sha256'], path
+        assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+        new = later['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, later['old'].encode(), 1)
     assert hashlib.sha256(current).hexdigest() == row['after_sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, old in reversed(row['prior_spans']):
