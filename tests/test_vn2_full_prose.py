@@ -50,6 +50,9 @@ def test_vn2_restores_exact_archived_bytes_and_isolates_the_overview():
     overview = new['sections']['overview']
     assert prior['sections'].pop('overview') != overview
     assert new['sections'].pop('overview') == overview
+    link = '[論文の概要と再実行の手順をダウンロード](../downloads/vn2-stockout-catboost/README.md)'
+    previous_implementation = prior['sections'].pop('implementation')
+    assert new['sections'].pop('implementation') == previous_implementation + '\n\n' + link
     assert prior == new
     assert '1週先と2週先の需要予測' in overview and 'すでに発注した商品の入荷予定' in overview
     assert '3週先の需要予測には欠品と保管の費用に応じた予備の数量' in overview
