@@ -5,7 +5,7 @@ import subprocess
 
 import yaml
 
-from prose_preservation import before_unique_full_prose
+from prose_preservation import before_unique_full_prose, before_unique_reader_revision
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,8 +18,9 @@ def test_scope_and_real_recommendation_boundary():
     for name in ('README.md', 'lab.yaml', 'mapping.md', 'method.md', 'run.py', 'results.json'):
         rel = f'{PREFIX}/{name}'
         old = subprocess.check_output(['git', 'show', f'{BASE}:{rel}'], cwd=ROOT)
-        new = (ROOT / rel).read_bytes()
-        assert old != new and before_unique_full_prose(ROOT, rel, new) == old
+        raw = (ROOT / rel).read_bytes()
+        new = before_unique_reader_revision(ROOT, rel, raw)
+        assert old != new and before_unique_full_prose(ROOT, rel, raw) == old
         before[name], after[name] = old.decode(), new.decode()
     a, b = (yaml.safe_load(d['lab.yaml']) for d in (before, after))
     for key in a.keys() - {'question', 'summary', 'source_review', 'core_idea', 'sections', 'teaching_figures'}:

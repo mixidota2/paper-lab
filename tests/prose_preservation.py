@@ -4,6 +4,7 @@ from bridging_summary_scope import before_summary as before_bridging_summary, su
 import hashlib
 import json
 import re
+import subprocess
 
 from walmart_author_scope import before_walmart_author, walmart_author_hash
 from stockout_author_scope import before_summary as before_stockout_author, summary_hash as stockout_author_hash
@@ -1498,6 +1499,22 @@ def before_flashtrie_full_prose(root, path, current):
     return prior
 
 
+def before_unique_reader_revision(root, path, current):
+    if not path.startswith('papers/unique-baidu-unified-retrieval-ranking/'):
+        return current
+    row = json.loads((root / 'tests/unique_full_prose_hashes.json').read_text())['files'].get(path)
+    later = row.get('later') if row else None
+    if later is None:
+        return current
+    assert later['before'] == row['after'], path
+    assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+    assert hashlib.sha1(f'blob {len(current)}\0'.encode() + current).hexdigest() == later['after']['blob'], path
+    prior = subprocess.check_output(['git', 'show', f"{later['commit']}:{path}"], cwd=root)
+    assert hashlib.sha256(prior).hexdigest() == later['before']['sha256'], path
+    assert hashlib.sha1(f'blob {len(prior)}\0'.encode() + prior).hexdigest() == later['before']['blob'], path
+    return prior
+
+
 def unique_full_prose_hash(root, path, expected, algorithm='sha256'):
     if not path.startswith('papers/unique-baidu-unified-retrieval-ranking/'):
         return expected
@@ -1505,7 +1522,11 @@ def unique_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    later = row.get('later')
+    if later is None:
+        return row['after'][algorithm]
+    assert later['before'] == row['after'], path
+    return later['after'][algorithm]
 
 
 def before_unique_full_prose(root, path, current):
@@ -1514,6 +1535,7 @@ def before_unique_full_prose(root, path, current):
     row = json.loads((root / 'tests/unique_full_prose_hashes.json').read_text())['files'].get(path)
     if row is None:
         return current
+    current = before_unique_reader_revision(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, old in reversed(row['prior_spans']):
