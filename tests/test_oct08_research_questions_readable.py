@@ -44,7 +44,7 @@ def test_readable_copy_contains_all_questions_and_sources():
     assert re.findall(headings, readable, re.M) == re.findall(headings, original, re.M)
     def printed_ids(text):
         return Counter(re.findall(identifiers, re.sub(r'\]\(https://[^)\n]+\)', ']', text)))
-    previous = before_history_review(before_forecast_review(readable.encode())).decode()
+    previous = before_history_review(before_forecast_review(before_latent_review(readable.encode()))).decode()
     assert printed_ids(previous) == printed_ids(original)
     # The December rewrite lists each source once instead of repeating two IDs.
     # 2609.38999 was present in the archive but followed Japanese text without
@@ -75,7 +75,7 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         ["git", "show", f"{base}:{ORIGINAL.relative_to(ROOT)}"], cwd=ROOT
     )
     assert prior.split(start)[0] == new.split(start)[0]
-    assert prior.split(end)[1] == before_ranking_review(before_history_review(before_forecast_review(new))).split(end)[1]
+    assert prior.split(end)[1] == before_ranking_review(before_history_review(before_forecast_review(before_latent_review(new)))).split(end)[1]
     old_section, new_section = (raw.split(start)[1].split(end)[0] for raw in (prior, new))
     assert old_section != new_section
     assert hashlib.sha256(new_section).hexdigest() == "a3ac8b625ee715851bcd1362b91eccbc8b91c1118cfcecf65b8775421ed40d01"
@@ -123,7 +123,7 @@ def before_ranking_review(new):
 
 def test_ranking_review_distinguishes_policy_scope_and_result():
     new = READABLE.read_bytes()
-    before_ranking_review(before_history_review(before_forecast_review(new)))
+    before_ranking_review(before_history_review(before_forecast_review(before_latent_review(new))))
     _, section, _ = without_ranking_body(new)
     section = section.decode()
     for claim in (
@@ -171,7 +171,7 @@ def before_history_review(new):
 
 def test_history_review_distinguishes_online_retrieval_and_offline_profiling():
     new = READABLE.read_bytes()
-    before_history_review(before_forecast_review(new))
+    before_history_review(before_forecast_review(before_latent_review(new)))
     _, section, _ = split_history(new)
     section = section.decode()
     for claim in (
@@ -218,7 +218,7 @@ def before_forecast_review(new):
 
 def test_forecast_review_separates_input_scope_scoring_and_inventory_outcomes():
     new = READABLE.read_bytes()
-    previous = before_forecast_review(new)
+    previous = before_forecast_review(before_latent_review(new))
     _, section, _ = split_forecast(new)
     _, old_section, _ = split_forecast(previous)
     identifiers = rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])"
@@ -235,5 +235,54 @@ def test_forecast_review_separates_input_scope_scoring_and_inventory_outcomes():
         "シミュレーションでの結果は93.07%でした",
         "Favoritaではすべて直近履歴を使うLightGBMを下回り",
         "論文の表に方式間の差の信頼区間は載っていません",
+    ):
+        assert claim in section.decode()
+
+LATENT_START = FORECAST_END
+LATENT_END = b'<a id="thread-causal-placement-and-assortment"></a>'
+
+
+def split_latent(data):
+    prefix, body = data.split(LATENT_START)
+    section, suffix = body.split(LATENT_END)
+    return prefix, section, suffix
+
+
+def before_latent_review(new):
+    previous = subprocess.check_output(
+        ["git", "cat-file", "blob", "f6815680eec3b9bbec3d73713eb7aa634a31be9f"], cwd=ROOT
+    )
+    assert hashlib.sha256(previous).hexdigest() == (
+        "9a5d3cffe88babad96a98738e5349fdd85d0bfb814f6318713b740d6bfff144b"
+    )
+    prefix, section, suffix = split_latent(new)
+    old_prefix, old_section, old_suffix = split_latent(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "7f7b2e7fc0e827e5c2c0aba79e99c85a61c4778604f2145f58d82f08186165db"
+    )
+    return prefix + LATENT_START + old_section + LATENT_END + suffix
+
+
+def test_latent_demand_review_separates_forecast_and_observed_sales_proxy():
+    new = READABLE.read_bytes()
+    previous = before_latent_review(new)
+    _, section, _ = split_latent(new)
+    _, old_section, _ = split_latent(previous)
+    identifiers = rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])"
+    assert set(re.findall(identifiers, section)) == set(re.findall(identifiers, old_section))
+    for claim in (
+        "WAPEは29.02%に2.73ポイント下がり、WPEは+2.58%",
+        "iTransformerで補うと、WAPEは29.26%、WPEは+0.57%",
+        "実際の欠品日に買えなかった数量を測ったわけではありません",
+        "学習に使わなかった販売シーズンを時系列順に再生し",
+        "地点Cでは2%から3%に上がりました",
+        "欠品で需要の一部が記録に残りませんでした",
+        "充足率は82.3%から95.6%に上がりました",
+        "利益の試算は0.3395から0.2413に下がりました",
+        "固定の発注ルールと比べた値です",
+        "充足率の分母に本来の需要ではなく観測売上を使いました",
     ):
         assert claim in section.decode()
