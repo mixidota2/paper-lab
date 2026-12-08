@@ -4819,9 +4819,29 @@ def lab_public_guide_hash(root,path,expected,algorithm='sha256'):
     if row is None:
         return expected
     assert expected==row['before'][algorithm],path
-    return store_layout_akella_hash(
+    result = store_layout_akella_hash(
         root, path, shelf_prelaunch_hash(root,path,row['after'][algorithm],algorithm), algorithm
     )
+    followup = row.get('benchmark_followup')
+    if followup is None:
+        return result
+    assert followup['before'][algorithm] == result, path
+    return followup['after'][algorithm]
+
+
+def before_replenishment_benchmark_guide(root, path, current):
+    if path != 'guides/forecast-to-replenishment.md':
+        return current
+    row = lab_public_guide_row(root, path)
+    followup = row['benchmark_followup']
+    assert followup['before'] == row['after'], path
+    assert hashlib.sha256(current).hexdigest() == followup['after']['sha256'], path
+    marker = followup['marker'].encode()
+    extra = followup['insertion'].encode()
+    assert current.count(extra+marker) == 1, path
+    previous = current.replace(extra+marker, marker, 1)
+    assert hashlib.sha256(previous).hexdigest() == followup['before']['sha256'], path
+    return previous
 
 
 STORE_LAYOUT_AKELLA = 'guides/store-layout-fixed-counts.md'
@@ -4855,6 +4875,7 @@ def before_store_layout_akella(root, path, current):
 
 
 def before_lab_public_guide(root,path,current):
+    current = before_replenishment_benchmark_guide(root, path, current)
     current = before_readme_catalog_122(root,path,current)
     row=lab_public_guide_row(root,path)
     if row is None:

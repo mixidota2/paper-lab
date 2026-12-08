@@ -9,6 +9,7 @@ from field_reading_revision import before_field_reading
 from prose_preservation import (
     LAB_PUBLIC_GUIDES, before_lab_public_guide, before_store_layout_akella,
     lab_public_guide_hash, reading_prose_hash, before_readme_catalog_122,
+    before_replenishment_benchmark_guide,
 )
 from shelf_prelaunch_revision import before_shelf_prelaunch_revision
 from shelf_guide_preservation import BEFORE,GUIDE,verify_preserved_source
@@ -27,13 +28,15 @@ def test_exact_after_and_reverse_preserve_historical_bytes(path):
     assert rows.keys()==LAB_PUBLIC_GUIDES
     current=(ROOT/path).read_bytes()
     previous=before_lab_public_guide(ROOT,path,current)
-    prior_copy = before_layout_comparison(ROOT, path, before_readme_catalog_122(ROOT, path, current))
+    prior_current = before_replenishment_benchmark_guide(ROOT, path, current)
+    prior_copy = before_layout_comparison(ROOT, path, before_readme_catalog_122(ROOT, path, prior_current))
     previous_guide = before_field_reading(ROOT, path, prior_copy)
     before_akella = before_store_layout_akella(ROOT, path, previous_guide)
     assert identities(before_shelf_prelaunch_revision(ROOT,path,before_akella))==rows[path]['after']
     assert identities(previous)==rows[path]['before']
+    final_version = current if 'benchmark_followup' in rows[path] else previous_guide
     for algorithm in ('sha256','blob'):
-        assert lab_public_guide_hash(ROOT,path,rows[path]['before'][algorithm],algorithm)==identities(previous_guide)[algorithm]
+        assert lab_public_guide_hash(ROOT,path,rows[path]['before'][algorithm],algorithm)==identities(final_version)[algorithm]
         for bad in (rows[path]['after'][algorithm],'0'*len(rows[path]['before'][algorithm])):
             with pytest.raises(AssertionError):
                 lab_public_guide_hash(ROOT,path,bad,algorithm)
