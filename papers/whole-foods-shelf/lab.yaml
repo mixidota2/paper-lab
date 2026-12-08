@@ -62,7 +62,10 @@ sections:
   results: A部門の面積弾力性を0.5とした初期条件では、等分案の点数は268.7006で、点数が最も高い案は269.0716だった。Labは等分案も候補に加えて最大値を選ぶため、最大値は等分案を下回らない。店舗で増収したかどうかは、この比較からは分からない。
   what_we_verified: '**メカニズム：PARTIAL（部分的）**。Labは、仮定したA部門の面積弾力性を変えると、同じ面積制約の中でどの配分が選ばれるかを確かめた。確認したのは教材の計算であり、著者のモデル全体ではない。'
   what_we_did_not_verify: Labは著者の需要推定や購買後の長期効果を再現していない。実店舗で部門を広げたときの売上や、各部門の面積を変えたときに他部門の販売がどう変わるかも検証していない。面積と補充を同時に最適化する場合は、論文でも今後の課題である。
-  implementation: リポジトリの最上位で `uv run papers/whole-foods-shelf/run.py` を実行すると、教材が全条件の結果を `results.json` に書く。コードはPythonの標準ライブラリだけで動き、実店舗データは使わない。論文のDHGLや購買の長期効果は実装していない。
+  implementation: |-
+    リポジトリの最上位で `uv run papers/whole-foods-shelf/run.py` を実行すると、教材が全条件の結果を `results.json` に書く。コードはPythonの標準ライブラリだけで動き、実店舗データは使わない。論文のDHGLや購買の長期効果は実装していない。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/whole-foods-shelf/README.md)
   mapping: mapping.md
   method: method.md
 question: 売場全体の広さが限られるとき、商圏に合わせて部門の面積をどう配るか
