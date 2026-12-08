@@ -36,6 +36,9 @@ def test_summary_reports_each_authors_result_and_preserves_all_other_fields(tmp_
             before_catalog_summary(ROOT,p,now+b'\n')
         prev,new=map(yaml.safe_load,(old,now))
         was,summary=prev.pop('summary'),new.pop('summary')
+        if slug == 'oneranker-ads':
+            link = '[論文の概要と再実行の手順をダウンロード](../downloads/oneranker-ads/README.md)'
+            assert new['sections'].pop('implementation') == prev['sections'].pop('implementation') + '\n\n' + link
         assert prev==new and was!=summary and all(k in summary for k in tokens)
         assert all(k not in summary for k in ('Lab','自作例','教材'))
         article=(site/'papers'/f'{slug}.html').read_text()

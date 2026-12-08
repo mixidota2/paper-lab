@@ -43,6 +43,9 @@ def catalog_summary_hash(root, path, expected, algorithm='sha256'):
         return expected
     row = catalog_summary_rows(root)[path]
     assert expected == row['before'][algorithm], path
+    if 'later' in row:
+        assert row['later']['before'] == row['after'], path
+        return row['later']['after'][algorithm]
     return row['after'][algorithm]
 
 
@@ -52,6 +55,13 @@ def before_catalog_summary(root, path, current):
     if path not in PATHS:
         return current
     row = catalog_summary_rows(root)[path]
+    if 'later' in row:
+        later = row['later']
+        assert later['before'] == row['after'], path
+        assert sha256(current).hexdigest() == later['after']['sha256'], path
+        changed_field = later['new'].encode()
+        assert current.count(changed_field) == 1, path
+        current = current.replace(changed_field, later['old'].encode(), 1)
     assert sha256(current).hexdigest() == row['after']['sha256'], path
     original_field, final_field = row['old'].encode(), row['new'].encode()
     assert current.count(final_field) == 1, path
