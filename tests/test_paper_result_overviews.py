@@ -190,8 +190,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert '対照で300万・4.1 GFLOPs' in revised_evidence
             assert '構成で6,200万・8.5 GFLOPs' in revised_evidence
             assert '完全版で8,000万・23.2 GFLOPs' in revised_evidence
-        if slug == 'forecast-critic':
-            link = '[論文の概要と再実行の手順をダウンロード](../downloads/forecast-critic/README.md)'
+        if slug in {'forecast-critic', 'contextual-deconvolution'}:
+            link = f'[論文の概要と再実行の手順をダウンロード](../downloads/{slug}/README.md)'
             revised_implementation = after['sections'].pop('implementation')
             original_implementation = before['sections'].pop('implementation')
             assert revised_implementation == original_implementation + '\n\n' + link
