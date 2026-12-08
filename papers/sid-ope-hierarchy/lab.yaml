@@ -78,6 +78,8 @@ sections:
     SIDの学習、埋め込み上で報酬が滑らかに変わるという仮定、SLOPE、OffCEM、本番ログの配信確率の復元は試していない。人工例では、全商品の確率が既知でゼロより大きい。既存方策が出せない商品の報酬を、ログなしで特定できることは示していない。Labは全ての深さの結果を示しており、真値で選んだ深さでの実運用成績は報告しない。
   implementation: |-
     リポジトリのルートで `uv run papers/sid-ope-hierarchy/run.py` を実行する。Pythonの標準ライブラリだけでCPU上で動き、スクリプトと同じフォルダーに `results.json` を保存する。乱数シードは固定している。JSONにあるのはLabの人工例の結果で、論文の測定値は入れていない。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/sid-ope-hierarchy/README.md)
   mapping: mapping.md
 figures:
 - path: figures/sid-tree.svg
