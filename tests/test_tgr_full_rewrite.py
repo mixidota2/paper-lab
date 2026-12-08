@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from prose_preservation import before_tgr_reader_all_full_prose, before_tgr_full_rewrite, tgr_full_rewrite_hash
+from prose_preservation import before_tgr_download_link, before_tgr_reader_all_full_prose, before_tgr_full_rewrite, tgr_full_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 P = 'papers/tgr/'
@@ -46,7 +46,9 @@ def test_review_replays_exact_prior_prose_and_rejects_arbitrary_bytes():
             ('blob', lambda b: hashlib.sha1(f'blob {len(b)}\0'.encode() + b).hexdigest()),
         ):
             old, new = digest(prior), digest(raw)
-            assert old == row['before_' + alg] and new == row['after_' + alg]
+            assert old == row['before_' + alg]
+            assert digest(before_tgr_download_link(row, path, raw)) == row['after_' + alg]
+            assert new == row.get('later', {}).get('after', {}).get(alg, row['after_' + alg])
             assert tgr_full_rewrite_hash(ROOT, path, old, alg) == new
             for disallowed in (new, '0' * len(new)):
                 with pytest.raises(AssertionError):

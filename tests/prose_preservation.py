@@ -392,13 +392,18 @@ def tgr_full_rewrite_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before_' + algorithm], path
-    return row['after_' + algorithm]
+    later = row.get('later')
+    if later is None:
+        return row['after_' + algorithm]
+    assert later['before'][algorithm] == row['after_' + algorithm], path
+    return later['after'][algorithm]
 
 
 def before_tgr_full_rewrite(root, path, current):
     if path not in ('papers/tgr/lab.yaml', 'papers/tgr/method.md'):
         return current
     row = json.loads((root / 'tests/tgr_full_rewrite_hashes.json').read_text())['files'][path]
+    current = before_tgr_download_link(row, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after_sha256'], path
     data = current.decode().splitlines(keepends=True)
     for start, end, old in reversed(row['prior_spans']):
@@ -406,6 +411,17 @@ def before_tgr_full_rewrite(root, path, current):
     prior = ''.join(data).encode()
     assert hashlib.sha256(prior).hexdigest() == row['before_sha256'], path
     return prior
+
+
+def before_tgr_download_link(row, path, current):
+    later = row.get('later')
+    if later is None:
+        return current
+    assert later['before'] == {k: row['after_'+k] for k in ('sha256', 'blob')}, path
+    assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+    new = later['new'].encode()
+    assert current.count(new) == 1, path
+    return current.replace(new, later['old'].encode(), 1)
 
 
 def harness_icegr_body_rows(root):

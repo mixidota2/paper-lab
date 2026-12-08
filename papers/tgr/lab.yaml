@@ -69,7 +69,10 @@ sections:
   results: 各段の成功確率を固定すると、選ぶ段が増えるほど、すべての段で正しい記号を選べる割合は下がる。下の図はこの仮定から計算した割合で、論文のモデルを動かして測った値ではない。
   what_we_verified: 'Labは、独立した各段の成功確率を掛け合わせる計算と、階層数を変えたときの変化を確かめた（Mechanism: PARTIAL）。実際の学習では段どうしが独立とは限らず、この例はモデルの推薦品質を示さない。'
   what_we_did_not_verify: Labは本番のデータを使わず、候補の重複や多様性、遅いリクエストの応答時間を測っていない。四つの本番比較は独立に再現していない。TGR-Reasonが配信前にかける計算の費用も測っていない。
-  implementation: Pythonの標準ライブラリだけで動く。入口は `run.py`、計算は `papers/_toy_common.py` が行う。図で使う全条件と、最初に表示する条件の表を同時に作る。CCFormer、BARGEの三つの処理、HiGR、事前の推論モデルと実機配信は実装していない。
+  implementation: |-
+    Pythonの標準ライブラリだけで動く。入口は `run.py`、計算は `papers/_toy_common.py` が行う。図で使う全条件と、最初に表示する条件の表を同時に作る。CCFormer、BARGEの三つの処理、HiGR、事前の推論モデルと実機配信は実装していない。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/tgr/README.md)
   mapping: |-
     | 論文の箇所 | Labで説明すること |
     | --- | --- |
