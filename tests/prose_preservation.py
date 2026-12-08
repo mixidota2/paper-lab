@@ -4387,6 +4387,9 @@ def sid_ope_reader_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
+    if 'later' in row:
+        assert row['later']['before'] == row['after'], path
+        return row['later']['after'][algorithm]
     return row['after'][algorithm]
 
 
@@ -4397,6 +4400,13 @@ def before_sid_ope_reader_full_prose(root, path, content):
     row = sid_ope_reader_full_prose_row(root, path)
     if row is None:
         return content
+    if 'later' in row:
+        later = row['later']
+        assert later['before'] == row['after'], path
+        assert hashlib.sha256(content).hexdigest() == later['after']['sha256'], path
+        new = later['new'].encode()
+        assert content.count(new) == 1, path
+        content = content.replace(new, later['old'].encode(), 1)
     assert hashlib.sha256(content).hexdigest() == row['after']['sha256'], path
     previous = zlib.decompress(base64.b64decode(row['prior_zlib_b64'], validate=True))
     assert hashlib.sha256(previous).hexdigest() == row['before']['sha256'], path
