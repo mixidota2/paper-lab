@@ -36,8 +36,9 @@ def test_tagr_reader_assets_only_change_one_exact_yaml_source():
         assert bool(row['prior_spans'])==(old!=final)==(p==P+'lab.yaml')
         for alg,digest in ident(final).items():
             before,after='before_'+alg,'after_'+alg
-            assert digest==row[after] and ident(old)[alg]==row[before]
-            assert tagr_reader_assets_hash(ROOT,p,row[before],alg)==row[after]
+            expected = row['later']['after'][alg] if 'later' in row else row[after]
+            assert digest==expected and ident(old)[alg]==row[before]
+            assert tagr_reader_assets_hash(ROOT,p,row[before],alg)==expected
             if p in earlier:
                 last=earlier[p]
                 assert last['after'][alg]==row[before]
@@ -61,6 +62,8 @@ def test_article_guidance_and_downloaded_results_agree(tmp_path):
     a,b=map(yaml.safe_load,(before_tagr_reader_assets(ROOT,path,new),new))
     assert {k for k in a if a[k]!=b[k]}=={'sections'}
     a,b=a['sections'],b['sections']
+    link = '[論文の概要と再実行の手順をダウンロード](../downloads/tagr-live-sid/README.md)'
+    assert b.pop('implementation') == a.pop('implementation') + '\n\n' + link
     assert {k for k in a if a[k]!=b[k]}=={'overview','evidence','mapping'}
     for clue in ('毎分','4,000万人超','10%を対象','広告を表示した後','購入率ではなく','商品の流通総額ではありません',
                  '同じ','16.1%','IDの更新だけを試した結果ではありません'):

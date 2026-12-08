@@ -41,7 +41,19 @@
           96,
           ""
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "2719efdcf6d0b81138b9b974e6f0c550532e8103c1b044f713757356313e007a",
+          "blob": "2eb74c814b78035caee7ca8b72f40d55a6a76dd0"
+        },
+        "after": {
+          "sha256": "808c139ffeb13d62b8696feb440f729339b06af0e02c495d962c9dda06b7bc37",
+          "blob": "be2ac4093b2793e02db72bd19a491e74dac4cb97"
+        },
+        "old": "  implementation: '`scenario()` は同じ変更後の特徴を使い、IDを変えない場合と変更する場合を比べます。`schedule()` は最初の20回を目標0への学習だけに使い、その後で報酬を使う更新を加えます。出力には各回の損失と更新回数を記録します。この実験は更新頻度を理解するための数値例で、GRPOそのものは実装していません。'",
+        "new": "  implementation: |-\n    `scenario()` は同じ変更後の特徴を使い、IDを変えない場合と変更する場合を比べます。`schedule()` は最初の20回を目標0への学習だけに使い、その後で報酬を使う更新を加えます。出力には各回の損失と更新回数を記録します。この実験は更新頻度を理解するための数値例で、GRPOそのものは実装していません。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/tagr-live-sid/README.md)"
+      }
     },
     "papers/tagr-live-sid/method.md": {
       "before_sha256": "6e004298e857a554401fcf94ad1969fb603c050cd35f6335d395a451c7840f52",
