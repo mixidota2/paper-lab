@@ -171,4 +171,6 @@ sections:
     LabはLlama、利用者ベクトルの射影や量子化方式を学習していません。番号が重なる頻度、実際のトークナイザー、処理時間、利用者が発見した番組も再現していません。小さな合成計算で、番号が偏る理由やR-KMeansの優位性を確かめたわけではありません。
   implementation: |-
     `run.py` はPythonの標準ライブラリだけで動きます。保存した場所で `python3 run.py` を実行すると、同じ場所に `results.json` を書き出します。`channel_case()` は候補を変えた場合の期待件数を求め、`token_budget()` は履歴を渡すためのトークン数を数えます。実サービスで必要な重複除去、配信条件、順位付け、試験の割付は行いません。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/glide-spotify-sid/README.md)
   mapping: mapping.md
