@@ -190,6 +190,11 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert '対照で300万・4.1 GFLOPs' in revised_evidence
             assert '構成で6,200万・8.5 GFLOPs' in revised_evidence
             assert '完全版で8,000万・23.2 GFLOPs' in revised_evidence
+        if slug == 'forecast-critic':
+            link = '[論文の概要と再実行の手順をダウンロード](../downloads/forecast-critic/README.md)'
+            revised_implementation = after['sections'].pop('implementation')
+            original_implementation = before['sections'].pop('implementation')
+            assert revised_implementation == original_implementation + '\n\n' + link
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
