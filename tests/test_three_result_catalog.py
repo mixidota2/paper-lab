@@ -37,6 +37,11 @@ def test_catalog_summaries_match_author_report_and_keep_the_article(tmp_path):
             before_catalog_summary(ROOT,path,new+b'\n')
         a,b=map(yaml.safe_load,(old,new))
         prior,s=a.pop('summary'),b.pop('summary')
+        if slug=='harness-bench':
+            old_impl=a['sections']['implementation']
+            link='[論文の概要と再実行の手順をダウンロード](../downloads/harness-bench/README.md)'
+            assert b['sections']['implementation']==old_impl+'\n\n'+link
+            b['sections']['implementation']=old_impl
         assert prior!=s and a==b and all(v in s for v in phrases)
         assert all(x not in s for x in ('Lab','教材','自作例'))
         pdf=(site/'papers'/f'{slug}.html').read_text()

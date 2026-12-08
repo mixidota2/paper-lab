@@ -181,7 +181,19 @@
           112,
           "    explanation: 同じ課題の全ハーネスを一群にする。\n"
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "7f46008d2dd59577890e7cb22dd5be31a49de2d1ee39c2104fd47aae9f6cac4a",
+          "blob": "f782521f60179b681d691f6e1761daf9d06aab17"
+        },
+        "after": {
+          "sha256": "0440e4dd1a01e756f0beaeaeae8f8c52833df8ac5453b15b5cc3d426ae6b0ee7",
+          "blob": "851723232b67a507a54b47a66c2a84ef590efc39"
+        },
+        "old": "  implementation: |-\n    リポジトリのルートでは `uv run papers/multi-harness-rl/run.py` を実行します。配布したスクリプトだけを使う場合は、保存したフォルダで `python run.py` を実行します。Pythonの標準ライブラリだけで動き、同じフォルダの `results.json` に結果を書き出します。出力文字列は固定で、乱数は使いません。",
+        "new": "  implementation: |-\n    リポジトリのルートでは `uv run papers/multi-harness-rl/run.py` を実行します。配布したスクリプトだけを使う場合は、保存したフォルダで `python run.py` を実行します。Pythonの標準ライブラリだけで動き、同じフォルダの `results.json` に結果を書き出します。出力文字列は固定で、乱数は使いません。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/multi-harness-rl/README.md)"
+      }
     },
     "papers/multi-harness-rl/mapping.md": {
       "before": {

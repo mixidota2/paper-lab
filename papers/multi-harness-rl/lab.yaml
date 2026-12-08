@@ -80,6 +80,8 @@ sections:
   what_we_did_not_verify: LLMをGRPOで学習したり、SWE-benchの課題を隔離環境で採点したりしていません。実際の環境への適応、学習の乱数による差、未見環境への移植性は未検証です（NOT TESTED）。三つの形式の合成例からハーネス一般の優劣は判断できません。
   implementation: |-
     リポジトリのルートでは `uv run papers/multi-harness-rl/run.py` を実行します。配布したスクリプトだけを使う場合は、保存したフォルダで `python run.py` を実行します。Pythonの標準ライブラリだけで動き、同じフォルダの `results.json` に結果を書き出します。出力文字列は固定で、乱数は使いません。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/multi-harness-rl/README.md)
   mapping: mapping.md
 figures:
 - path: figures/credit-groups.svg

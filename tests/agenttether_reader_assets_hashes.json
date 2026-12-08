@@ -41,7 +41,19 @@
           103,
           ""
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "0226e050cb790666905552bd42a61341f83d69e4aa0a455721f498abe0d386f1",
+          "blob": "52c7db6f53b53e76a36761f6f055361e26f7cd29"
+        },
+        "after": {
+          "sha256": "1c397ff7a41145298d14510922c93f30f361685d906125d68126905331eaefa3",
+          "blob": "daa0ba2b96ce8f47eeb9d1e4749106a4c5e43c88"
+        },
+        "old": "  implementation: |-\n    `localize()` は、最後に失敗した処理から依存を逆にたどり、異常と分かっている処理のうち最も早く起きたものを選びます。論文の検出器や診断モデルを置き換える実装ではありません。`guard()` は介入を許す条件をまとめ、`adherence()` は架空の指示の値が減って戻る過程を計算します。",
+        "new": "  implementation: |-\n    `localize()` は、最後に失敗した処理から依存を逆にたどり、異常と分かっている処理のうち最も早く起きたものを選びます。論文の検出器や診断モデルを置き換える実装ではありません。`guard()` は介入を許す条件をまとめ、`adherence()` は架空の指示の値が減って戻る過程を計算します。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/agenttether-repair/README.md)"
+      }
     },
     "papers/agenttether-repair/method.md": {
       "before_sha256": "31cfb95eed7e264d9f440abc849626fc716d1a29a5e10da1cea277d97c03f6c6",
