@@ -53,12 +53,20 @@ def test_vn2_restores_exact_archived_bytes_and_isolates_the_overview():
     link = '[論文の概要と再実行の手順をダウンロード](../downloads/vn2-stockout-catboost/README.md)'
     previous_implementation = prior['sections'].pop('implementation')
     assert new['sections'].pop('implementation') == previous_implementation + '\n\n' + link
+    previous_evidence = prior['sections'].pop('evidence')
+    evidence = new['sections'].pop('evidence')
+    assert '13.2%の費用差' in previous_evidence
+    assert all(t in evidence for t in (
+        '第3〜8週の店舗と商品の599組', '3,763ユーロ', '4,334ユーロ',
+        '売り逃し1個当たり1ユーロ', '週末に残った在庫1個当たり0.2ユーロ',
+        '3.5週間分に減らすと約3,900ユーロ', 'https://supchains.com/vn2-inventory-competition/',
+    ))
     assert prior == new
     assert '1週先と2週先の需要予測' in overview and 'すでに発注した商品の入荷予定' in overview
     assert '3週先の需要予測には欠品と保管の費用に応じた予備の数量' in overview
-    assert '599組' in overview and '予測から発注までをまとめて比べた' in overview
+    assert '第3〜8週の599組' in overview and '予測から発注までをまとめて比べた' in overview
     assert '計3つ学習' in overview and '1週先、2週先、3週先' in overview
-    assert '4.334ユーロから3.763ユーロへ13.2%' in overview and '実店舗で測った結果ではありません' in overview
+    assert '基準方式は4,334ユーロ、優勝方式は3,763ユーロで、13.2%' in overview and '実店舗で測った結果ではありません' in overview
 
 
 def test_vn2_regenerated_results_preserve_every_value():

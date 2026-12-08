@@ -13,8 +13,8 @@ PAPER = ROOT / "papers" / SLUG
 def test_vn2_guide_distinguishes_official_simulator_and_synthetic_sales(tmp_path):
     raw = (PAPER / "README.md").read_bytes()
     paper, artificial = raw.decode().split("## Labの例では、在庫を使い切った週を除くと平均がどう変わるか")
-    assert all(token in paper for token in ("599組", "13週", "4週間分", "4.334ユーロ", "3.763ユーロ"))
-    assert '19.375' not in paper
+    assert all(token in paper for token in ("599組", "13週", "4週間分", "第3〜8週", "4,334ユーロ", "3,763ユーロ", "https://supchains.com/vn2-inventory-competition/"))
+    assert all(token not in paper for token in ('19.375', '4.334ユーロ', '3.763ユーロ'))
     assert '在庫が足りず売り逃した分は翌週に持ち越しません' in paper
     assert '売れずに残った在庫だけを翌週に回します' in paper
     assert '販売記録だけではその週に誰かが買えなかったか' in artificial

@@ -147,6 +147,15 @@ def before_paper_result_overview(root, path, raw):
     if 'later' in record:
         assert record['later']['before'] == record['after'], path
         revisions.append(record['later'])
+    if 'score_followup' in record:
+        followup = record['score_followup']
+        assert followup['before'] == revisions[-1]['after'], path
+        assert ids(raw) == followup['after'], path
+        for change in reversed(followup['changes']):
+            new = change['new'].encode()
+            assert raw.count(new) == 1, path
+            raw = raw.replace(new, change['old'].encode(), 1)
+        assert ids(raw) == followup['before'], path
     for revision in reversed(revisions):
         assert ids(raw) == revision['after'], path
         new = revision['new'].encode()
@@ -161,4 +170,9 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         return expected
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
-    return record.get('later', record)['after'][algorithm]
+    latest = record.get('later', record)
+    if 'score_followup' in record:
+        followup = record['score_followup']
+        assert followup['before'] == latest['after'], path
+        latest = followup
+    return latest['after'][algorithm]
