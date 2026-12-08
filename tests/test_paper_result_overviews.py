@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from paper_lab.build import build
+from music_experiment_overlap import before_overlap
 from paper_result_overviews import PATHS, before_paper_result_overview, records
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -179,8 +180,11 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         path = f'papers/{slug}/lab.yaml'
         raw = (ROOT / path).read_bytes()
         prior = before_paper_result_overview(ROOT, path, raw)
-        after, before = map(yaml.safe_load, (raw, prior))
+        # Compare the original overview-only revision after undoing the exact
+        # later evidence amendment. The published overview is still checked.
+        after, before = map(yaml.safe_load, (before_overlap(ROOT, path, raw), prior))
         overview = after['sections'].pop('overview')
+        assert overview == yaml.safe_load(raw)['sections']['overview']
         assert overview != before['sections'].pop('overview')
         if slug == 'univa-commercial-sid-gar':
             revised_evidence = after['sections'].pop('evidence')
