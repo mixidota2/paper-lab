@@ -136,7 +136,19 @@
           147,
           "    explanation: HiGRは粗い一覧計画と局所の商品生成へ分ける。各商品を独立に上位から並べる操作とは目的が異なる。\n"
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "898e7065f994e8340983dcc83bccc0612cd93e84b743cb386b066d28a996841e",
+          "blob": "62892a5a01101122de803f3ec5492ed2d6ae99bc"
+        },
+        "after": {
+          "sha256": "b9455afecf73a2c002af7b3bd11165e41ef576ddf41b3f0c287ae0dc3505ef15",
+          "blob": "d0132a7093e7f1e46218e26834ee0ab60cd4e60e"
+        },
+        "old": "  implementation: Pythonの標準ライブラリだけで動く。入口は `run.py`、計算は `papers/_toy_common.py` が行う。図で使う全条件と、最初に表示する条件の表を同時に作る。CCFormer、BARGEの三つの処理、HiGR、事前の推論モデルと実機配信は実装していない。",
+        "new": "  implementation: |-\n    Pythonの標準ライブラリだけで動く。入口は `run.py`、計算は `papers/_toy_common.py` が行う。図で使う全条件と、最初に表示する条件の表を同時に作る。CCFormer、BARGEの三つの処理、HiGR、事前の推論モデルと実機配信は実装していない。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/tgr/README.md)"
+      }
     },
     "papers/tgr/method.md": {
       "before_sha256": "351ba8cb734fcae8e49dc453a2af792132d61a1a22c9dc64704cdc644470b03f",
