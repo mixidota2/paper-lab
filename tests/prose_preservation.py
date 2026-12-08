@@ -3122,6 +3122,9 @@ def gryphonv2_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
+    if 'later' in row:
+        assert row['later']['before'] == row['after'], path
+        return row['later']['after'][algorithm]
     return row['after'][algorithm]
 
 
@@ -3129,6 +3132,13 @@ def before_gryphonv2_full_prose(root, path, current):
     row = gryphonv2_full_prose_row(root, path)
     if row is None:
         return current
+    if 'later' in row:
+        later = row['later']
+        assert later['before'] == row['after'], path
+        assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+        new = later['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, later['old'].encode(), 1)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):
