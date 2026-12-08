@@ -44,7 +44,19 @@ def test_readable_copy_contains_all_questions_and_sources():
     assert re.findall(headings, readable, re.M) == re.findall(headings, original, re.M)
     def printed_ids(text):
         return Counter(re.findall(identifiers, re.sub(r'\]\(https://[^)\n]+\)', ']', text)))
-    assert printed_ids(readable) == printed_ids(original)
+    previous = before_history_review(readable.encode()).decode()
+    assert printed_ids(previous) == printed_ids(original)
+    # The December rewrite lists each source once instead of repeating two IDs.
+    # 2609.38999 was present in the archive but followed Japanese text without
+    # a word boundary. It is now shown as an explicitly labeled source link.
+    assert printed_ids(readable) + Counter({"2608.11015": 1, "2609.23677": 1}) == (
+        printed_ids(original) + Counter({"2609.38999": 1})
+    )
+    _, original_history, _ = split_history(original.encode())
+    _, readable_history, _ = split_history(readable.encode())
+    def source_ids(body):
+        return set(re.findall(rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])", body))
+    assert source_ids(original_history) == source_ids(readable_history)
     assert "後日のLab" in readable
     assert "容量価格のペナルティは含みません" in readable
 
@@ -63,7 +75,7 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         ["git", "show", f"{base}:{ORIGINAL.relative_to(ROOT)}"], cwd=ROOT
     )
     assert prior.split(start)[0] == new.split(start)[0]
-    assert prior.split(end)[1] == before_ranking_review(new).split(end)[1]
+    assert prior.split(end)[1] == before_ranking_review(before_history_review(new)).split(end)[1]
     old_section, new_section = (raw.split(start)[1].split(end)[0] for raw in (prior, new))
     assert old_section != new_section
     assert hashlib.sha256(new_section).hexdigest() == "a3ac8b625ee715851bcd1362b91eccbc8b91c1118cfcecf65b8775421ed40d01"
@@ -111,7 +123,7 @@ def before_ranking_review(new):
 
 def test_ranking_review_distinguishes_policy_scope_and_result():
     new = READABLE.read_bytes()
-    before_ranking_review(new)
+    before_ranking_review(before_history_review(new))
     _, section, _ = without_ranking_body(new)
     section = section.decode()
     for claim in (
@@ -126,5 +138,53 @@ def test_ranking_review_distinguishes_policy_scope_and_result():
         "3種類のデータのうち2種類で下がりました",
         "利用者当たりの流通取引総額（GMV）が9.74%",
         "知識蒸留だけの効果や、追加の開発・運用費を差し引いた効果ではありません",
+    ):
+        assert claim in section
+
+HISTORY_START = RANKING_END
+HISTORY_END = b'<a id="thread-tabular-vs-neural-forecasting"></a>'
+
+
+def split_history(data):
+    prefix, body = data.split(HISTORY_START)
+    section, suffix = body.split(HISTORY_END)
+    return prefix, section, suffix
+
+
+def before_history_review(new):
+    previous = subprocess.check_output(
+        ["git", "cat-file", "blob", "41e9197b2792e45d3f2efd33cac93ecde5334f24"], cwd=ROOT
+    )
+    assert hashlib.sha256(previous).hexdigest() == (
+        "bc6d68de24528be6ba7adfe3c3d54a40705e742be41399ed492af0b0810bd99f"
+    )
+    prefix, section, suffix = split_history(new)
+    old_prefix, old_section, old_suffix = split_history(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "6ef91b9d2985b063bd7f20ecbe6b79210b77c9957dff63cb5ca9b8d8fe909b7f"
+    )
+    return prefix + HISTORY_START + old_section + HISTORY_END + suffix
+
+
+def test_history_review_distinguishes_online_retrieval_and_offline_profiling():
+    new = READABLE.read_bytes()
+    before_history_review(new)
+    _, section, _ = split_history(new)
+    section = section.decode()
+    for claim in (
+        "候補には、従来のIDのベクトルに加え",
+        "後段の順位付けと候補の混ぜ方を変えず",
+        "日次アクティブ利用者が0.26%、セッション時間の合計が0.89%",
+        "履歴の圧縮だけを変えた比較ではありません",
+        "履歴全体と直近部分から作った二つのプロフィール",
+        "学習期間と評価期間で見た作品が一つも重ならなかった1,761人",
+        "9.5%高くなりました",
+        "全員の上位候補に現れた作品の範囲は狭まり、人気作品に寄りました",
+        "推薦する前に誰をどちらの方式へ振り分けるかは、検証していません",
+        "約2,000件を使う構成などを、実験5で8,192件を使う最終構成を",
+        "数字の差から履歴件数だけの効果は分かりません",
     ):
         assert claim in section
