@@ -63,7 +63,7 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         ["git", "show", f"{base}:{ORIGINAL.relative_to(ROOT)}"], cwd=ROOT
     )
     assert prior.split(start)[0] == new.split(start)[0]
-    assert prior.split(end)[1] == new.split(end)[1]
+    assert prior.split(end)[1] == before_ranking_review(new).split(end)[1]
     old_section, new_section = (raw.split(start)[1].split(end)[0] for raw in (prior, new))
     assert old_section != new_section
     assert hashlib.sha256(new_section).hexdigest() == "a3ac8b625ee715851bcd1362b91eccbc8b91c1118cfcecf65b8775421ed40d01"
@@ -81,3 +81,50 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         "同じハードウェア予算で三段階すべてを終えた",
     ):
         assert phrase in section
+
+
+RANKING_START = b'<a id="thread-when-complex-ranking-is-worth-it"></a>'
+RANKING_END = b'<a id="thread-user-history-context-design"></a>'
+
+
+def without_ranking_body(data):
+    prefix, body = data.split(RANKING_START)
+    section, suffix = body.split(RANKING_END)
+    return prefix, section, suffix
+
+
+def before_ranking_review(new):
+    previous = subprocess.check_output(
+        ["git", "cat-file", "blob", "00e75fdb323e60a3e3bbf34ec953b40149ca51a0"], cwd=ROOT
+    )
+    assert hashlib.sha256(previous).hexdigest() == (
+        "e94c89a91b97851957fbb1e14622c7e48f721f5e396c1a145e78624a79db3cae"
+    )
+    prefix, section, suffix = without_ranking_body(new)
+    old_prefix, old_section, old_suffix = without_ranking_body(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == "c4b6cd3a51eb6bb49ebe7c13fdae24a00045860e66354c2edcf7af60c591938e"
+    return prefix + RANKING_START + old_section + RANKING_END + suffix
+
+
+def test_ranking_review_distinguishes_policy_scope_and_result():
+    new = READABLE.read_bytes()
+    before_ranking_review(new)
+    _, section, _ = without_ranking_body(new)
+    section = section.decode()
+    for claim in (
+        "11件のA/Bテストの実測値とログからの推定値",
+        "同じモデルで推薦後の再生確率だけを使う群",
+        "95%信頼区間は−0.86〜+0.21%",
+        "呼ばない場合との差を使う方式とは別です",
+        "呼び出しが約40%減った群",
+        "従来方式と8週間比べると",
+        "7.20%は仕組み全体の比較",
+        "0.8752から0.8792",
+        "3種類のデータのうち2種類で下がりました",
+        "利用者当たりの流通取引総額（GMV）が9.74%",
+        "知識蒸留だけの効果や、追加の開発・運用費を差し引いた効果ではありません",
+    ):
+        assert claim in section
