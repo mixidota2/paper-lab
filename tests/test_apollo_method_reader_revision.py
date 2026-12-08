@@ -36,8 +36,9 @@ def test_article_and_download_are_reachable_without_altering_toy_assets(tmp_path
     html = (tmp_path / 'papers/apollopfn.html').read_text()
     for phrase in ('月曜日の時点で決まっている金曜日の販促','その週の販売実績は入力しません','時系列全体の同時分布を示していません'):
         assert phrase in html
+    assert 'href="../downloads/apollopfn/README.md"' in html
     downloads = tmp_path / 'downloads/apollopfn'
-    assets = ('method.md', 'lab.yaml', 'run.py', 'results.json')
+    assets = ('README.md', 'method.md', 'lab.yaml', 'run.py', 'results.json')
     assert {entry.name for entry in downloads.iterdir()} == set(assets)
     for name in assets:
         assert (tmp_path / 'downloads/apollopfn' / name).read_bytes() == (ROOT / 'papers/apollopfn' / name).read_bytes()
