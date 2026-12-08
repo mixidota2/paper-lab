@@ -156,7 +156,19 @@
           108,
           "  title: 本番の相対差と、その解釈の境界\n  caption: 原典 Table 2・§6。いずれも著者報告で p<0.001。蒸留単独の効果ではない。\n"
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "c8dddc2c4b17389602cd899b52b56ccfaa66af4d3671d9542c4143ee327fecde",
+          "blob": "04b59e0a9be85f567d30d3b454e179372ec16969"
+        },
+        "after": {
+          "sha256": "861fae020a752e55f32cfd37f47b8111343655e11eff26755482e2c86ad9391a",
+          "blob": "1981d550a00ac9baf05d18d0657e1d73cdb6b701"
+        },
+        "old": "  implementation: '`fit()` は教師への絶対誤差の劣勾配をPython標準ライブラリで計算する。`evaluate()` は学習に使わなかった座標で誤差と前後の一致を集計する。論文§3.6の候補源ごとに平均する処理だけを取り出し、Transformer、複数タスク、配信デコーダー、オンライン更新は使わない。教師が誤ったときの利用者への影響は測らない。'",
+        "new": "  implementation: |-\n    `fit()` は教師への絶対誤差の劣勾配をPython標準ライブラリで計算する。`evaluate()` は学習に使わなかった座標で誤差と前後の一致を集計する。論文§3.6の候補源ごとに平均する処理だけを取り出し、Transformer、複数タスク、配信デコーダー、オンライン更新は使わない。教師が誤ったときの利用者への影響は測らない。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/gryphon-v2-cascade/README.md)"
+      }
     },
     "papers/gryphon-v2-cascade/method.md": {
       "before": {
