@@ -2,6 +2,8 @@
 from hashlib import sha1, sha256
 import json
 
+from music_experiment_overlap import before_overlap, overlap_hash
+
 PATHS = {
     "papers/retailbench-long-horizon-store-agents/method.md",
     "papers/trace-verifier-brittleness/README.md",
@@ -142,6 +144,7 @@ def ids(raw):
 def before_paper_result_overview(root, path, raw):
     if path not in PATHS:
         return raw
+    raw = before_overlap(root, path, raw)
     record = records(root)[path]
     revisions = [record]
     if 'later' in record:
@@ -175,4 +178,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         followup = record['score_followup']
         assert followup['before'] == latest['after'], path
         latest = followup
-    return latest['after'][algorithm]
+    return overlap_hash(root, path, latest['after'][algorithm], algorithm)
