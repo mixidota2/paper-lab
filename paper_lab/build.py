@@ -240,6 +240,21 @@ def paper_sections(lab: Lab) -> list[dict[str, Any]]:
     return rendered
 
 
+
+def reader_guide_download(lab: Lab, sections: list[dict[str, Any]]) -> str | None:
+    """Only add a guide link when a public article doesn't already render one."""
+    if lab.status != "published" or not (lab.source_dir / "README.md").is_file():
+        return None
+    url = f"../downloads/{lab.id}/README.md"
+    if any(
+        f'href="{url}"' in section.get(field, "")
+        for section in sections
+        for field in ("html", "author_claim_html", "interpretation_html")
+    ):
+        return None
+    return url
+
+
 def jinja_env() -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
@@ -507,12 +522,14 @@ def _render_site(root: Path, papers: Path, site: Path, labs: list[Lab]) -> None:
             local_experiment_files += ["interactive.html", "test.cjs", "evidence.md"]
         if lab.id == "featurearc-inherited-defects-chain-gates":
             local_experiment_files += ["render.py", "interactive.js"]
+        sections = paper_sections(lab)
         html = paper_template.render(
             lab=lab,
             shelf_guide=shelf_available and lab.id in shelf_ids,
             explorer_axes=explorer_axes(lab.id),
             explorer_display=explorer_view(lab.id, (lab.results or {}).get("explorer")),
-            sections=paper_sections(lab),
+            sections=sections,
+            reader_guide=reader_guide_download(lab, sections),
             verification_keys=VERIFICATION_KEYS,
             verification_labels=VERIFICATION_LABELS,
             verification_status_labels=VERIFICATION_STATUS_LABELS,
