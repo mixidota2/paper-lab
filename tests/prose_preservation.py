@@ -1,4 +1,5 @@
 """Translate only exact old identities of the listed prose revisions."""
+from music_experiment_overlap import before_overlap, overlap_hash
 from bridging_summary_scope import before_summary as before_bridging_summary, summary_hash as bridging_summary_hash
 
 import hashlib
@@ -3167,17 +3168,22 @@ def gryphonv2_full_prose_row(root, path):
 
 
 def gryphonv2_full_prose_hash(root, path, expected, algorithm='sha256'):
+    if not path.startswith('papers/gryphon-v2-cascade/'):
+        return expected
     row = gryphonv2_full_prose_row(root, path)
     if row is None:
-        return expected
+        return overlap_hash(root, path, expected, algorithm)
     assert expected == row['before'][algorithm], path
     if 'later' in row:
         assert row['later']['before'] == row['after'], path
-        return row['later']['after'][algorithm]
-    return row['after'][algorithm]
+        return overlap_hash(root, path, row['later']['after'][algorithm], algorithm)
+    return overlap_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_gryphonv2_full_prose(root, path, current):
+    if not path.startswith('papers/gryphon-v2-cascade/'):
+        return current
+    current = before_overlap(root, path, current)
     row = gryphonv2_full_prose_row(root, path)
     if row is None:
         return current
