@@ -26,7 +26,9 @@ def test_article_conditions_and_downloads(tmp_path):
     a,b=map(yaml.safe_load,(before_article(ROOT,p,raw),raw))
     before,after=(x.pop('sections') for x in (a,b))
     assert a==b
-    assert {k for k in before if before[k]!=after[k]} == {'overview','problem','executable_understanding'}
+    assert {k for k in before if before[k]!=after[k]} == {'overview','problem','executable_understanding','implementation'}
+    link = f'[論文の概要と再実行の手順をダウンロード](../downloads/{SLUG}/README.md)'
+    assert after['implementation'] == before['implementation'] + '\n\n' + link
     assert all(x in after['overview'] for x in ('1,586件','9件','4.7%','8.5%','3.82%','5.03%','誤採択率ではありません'))
     assert 'Lab' not in after['overview']
     build(root=ROOT,site_dir=tmp_path)

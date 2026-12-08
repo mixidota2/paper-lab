@@ -88,6 +88,8 @@ sections:
     今回の追加条件だけで長期間の誤採択を防げるとは言えません。実運用では、どの版の校正記録を使うか、保護指標をいつ確認するか、確認した変更をどう確定し、必要なら元に戻すかも決める必要があります。
   implementation: |-
     リポジトリのルートでは `uv run papers/autolr-dashen/run.py` を実行します。配布ファイルだけを使うなら、保存先で `python run.py` を実行します。Pythonの標準ライブラリだけで動き、結果を同じフォルダの `results.json` に保存します。乱数シードは固定しています。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/autolr-dashen/README.md)
   mapping: mapping.md
 figures:
 - path: figures/authority.svg
