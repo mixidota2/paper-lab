@@ -75,6 +75,8 @@ sections:
     `run.py` は `_toy_common.py` にある `apollo()` を使います。配布物だけで動かす場合は、`_toy_common.py` と同じ場所に `apollopfn` フォルダを作り、その中に `run.py` を置いて実行します。標準ライブラリだけで動き、同じフォルダに `results.json` ができます。初期条件の表と販促予定をずらした9条件を同じ関数で計算します。
 
     PFNの事前学習、人工時系列を作るグラフ、Transformerの処理、M5での評価は実装していません。
+
+    [論文の概要と再実行の手順をダウンロード](../downloads/apollopfn/README.md)
   mapping: |-
     | 原論文の箇所 | Labで説明または計算したこと | Labで再現していないこと |
     | --- | --- | --- |
