@@ -184,7 +184,19 @@
           120,
           "    8アイテムに3桁の固定SIDと正の生成確率を与える。外部順位は別に用意した学習遷移表の頻度から求める。9件の評価targetは順位作成にもdecode関数にも渡さない。通常beam、生成後の並べ替えだけ、prefix支援だけ、両段階、意図的な逆順位支援を同じbeam幅で比較する。\n\n\n    幅1・2・4・8で、各桁の残存target率とtoy NDCG@2を計算する。評価は各例に関連アイテム1つ、残れば1/log₂(rank+1)、上位2件に入らなければ0。残存率の母集団は9例すべてで、論文の外部ranker\n    top-kに条件付けたKℓとは異なる。'\n  results: beam幅2では最終残存率が通常beamの3/9から両段階の5/9へ増え、toy NDCG@2は0.292326から0.473540となった。逆順位の支援では0に下がる。幅8で全アイテムを残すとprefix支援は残存率を改善できず、並べ替えの効果だけが残る。これらは手で定めた小さな確率表の結果である。\n  what_we_verified: Mechanism PARTIAL。累積生成確率によるbeam探索、式(15)–(17)の順位融合、候補脱落後の復帰不能を有限の木で確認した。外部順位が誤る条件と、全葉が残る条件も実行した。\n  what_we_did_not_verify: Performance / Scaling / Production applicabilityはNOT TESTED。encoder、量子化学習、同事実の並べ替え、SASRec\n    / UniSRec、TIGER / LIGERの学習、Amazonでの精度、実サービスの負荷は未検証。衝突解決suffixもtoyにはない。\n  implementation: run.pyのSIDSとPROBSがカタログと固定decoder、TRAINが外部順位の学習データ、TESTが評価例である。decodeは各段の全beam拡張を累積確率で順位付けし、支援を加えてから削減する。最終候補だけを再順位付けし、未生成アイテムは追加しない。results.jsonには各prefixの確率・融合値・残存集合も残す。\n"
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "25ad2c640c2a43f77bb6ac4221ec50df0dd55d76a03eb1a91b17546e5713e2c9",
+          "blob": "d92f329fa0847960093395fd8b9095c85d4c28c8"
+        },
+        "after": {
+          "sha256": "2e31cfcdbf1dedeefac923baa1d6c29de75704a0e54752b77b541073dbaa7781",
+          "blob": "0b8b2e5c5dc37fa91544715aa18059ba2cb61f38"
+        },
+        "old": "  implementation: '`SIDS` と `PROBS` が商品のIDと固定の生成確率、`TRAIN` が順位を作る人工の遷移表、`TEST` が評価例だ。`decode()` は各段で前のビームから伸ばせる全候補を順位付けし、支援点を足した後に上位を残す。最後は生成した商品だけを並べ替える。`results.json`\n    には各候補の累積確率、融合点、最後まで残る集合を保存する。'",
+        "new": "  implementation: |-\n    `SIDS` と `PROBS` が商品のIDと固定の生成確率、`TRAIN` が順位を作る人工の遷移表、`TEST` が評価例だ。`decode()` は各段で前のビームから伸ばせる全候補を順位付けし、支援点を足した後に上位を残す。最後は生成した商品だけを並べ替える。`results.json` には各候補の累積確率、融合点、最後まで残る集合を保存する。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/understanding-sids-isd/README.md)"
+      }
     },
     "papers/understanding-sids-isd/mapping.md": {
       "before": {

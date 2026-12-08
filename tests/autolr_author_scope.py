@@ -21,6 +21,13 @@ def before_article(root, path, raw):
     if path not in PATHS:
         return raw
     record = row(root,path)
+    later = record.get('later')
+    if later is not None:
+        assert later['before'] == record['after'], path
+        assert ids(raw) == later['after'], path
+        new = later['new'].encode()
+        assert raw.count(new) == 1, path
+        raw = raw.replace(new, later['old'].encode(), 1)
     assert ids(raw) == record['after'], path
     old = record['original'].encode()
     assert ids(old) == record['before'], path
@@ -32,4 +39,8 @@ def article_hash(root, path, expected, algorithm):
         return expected
     record = row(root,path)
     assert expected == record['before'][algorithm], path
-    return record['after'][algorithm]
+    later = record.get('later')
+    if later is None:
+        return record['after'][algorithm]
+    assert later['before'] == record['after'], path
+    return later['after'][algorithm]
