@@ -45,7 +45,18 @@
           21,
           "仕組み全体の検証はPARTIALです。人工例で確かめた条件だけをCONFIRMEDとします。実運用での性能、件数を増やしたときの性能、導入の可否は未検証（NOT TESTED）です。\n"
         ]
-      ]
+      ],
+      "later": {
+        "commit": "8298ca2308eb382e1fb03a607a274f6fa24d41de",
+        "before": {
+          "sha256": "6a7998ea888e2982a957a1390d0b0b7a3d4aac3ab1f8e6ce70ef06bd8ad35ebb",
+          "blob": "c235aee1f6973d3dc9886a4a77ddfa335e77a9bc"
+        },
+        "after": {
+          "sha256": "da4757cf038d5f9867fca60aa4585f17316db8a8788cc82206fd320959560774",
+          "blob": "e86aba6f4476d77f8eb46f97984c65577a775a1c"
+        }
+      }
     },
     "papers/unique-baidu-unified-retrieval-ranking/lab.yaml": {
       "before": {
@@ -187,7 +198,18 @@
           159,
           "  rationale: Table 3で、UNIQUEと各要素を一つずつ外した条件を比べる。\n"
         ]
-      ]
+      ],
+      "later": {
+        "commit": "8298ca2308eb382e1fb03a607a274f6fa24d41de",
+        "before": {
+          "sha256": "72397433e2350d260ad6fcdd9d62d295baa905715d709d7671c88713bee86020",
+          "blob": "86989eb1af1f334adb767cd34872a6dec7965afc"
+        },
+        "after": {
+          "sha256": "9aca097b993fc9ee4fa4b3d7db978a81b1a83d4263ab2b724ef23d224c0ebad6",
+          "blob": "8e227e72bd4fc4fb3c75d58b82178e0eb2d1a566"
+        }
+      }
     },
     "papers/unique-baidu-unified-retrieval-ranking/mapping.md": {
       "before": {
@@ -224,7 +246,18 @@
           17,
           "確認した一次PDFとarXivの書誌からは、この方式を再現する公式リポジトリを特定できませんでした。コードが非公開だと確認したわけではありません。\n"
         ]
-      ]
+      ],
+      "later": {
+        "commit": "8298ca2308eb382e1fb03a607a274f6fa24d41de",
+        "before": {
+          "sha256": "ed29bf6a8cd9eac9e27599892b9dc7b2f58436238b249c4dbc8ba8efd9c1e49b",
+          "blob": "2f828810950ba7e3861cf5d4225d52672e73a2a4"
+        },
+        "after": {
+          "sha256": "bcf1074d799bdab89fadce394444f58a37ee567138dbc90f14a86f277ab647ac",
+          "blob": "5464a5c28f0325955f49fedbe3e42f572042a054"
+        }
+      }
     },
     "papers/unique-baidu-unified-retrieval-ranking/method.md": {
       "before": {
@@ -286,7 +319,18 @@
           21,
           "商品埋め込みは毎時同期します。新規商品は初めて表示されてから5分以内に学習用データに入り、1時間以内にコードが付くと著者は報告しています。結果を使い回す時間は昼15秒、夜30秒で、キャッシュのヒット率はそれぞれ37%、60%でした。99パーセンタイルの89 msを読むときは、コードの更新頻度、モデルの版、キャッシュ条件も確認します。\n"
         ]
-      ]
+      ],
+      "later": {
+        "commit": "8298ca2308eb382e1fb03a607a274f6fa24d41de",
+        "before": {
+          "sha256": "d1de37518e70daf9c5bcd71eb8b5da249494d6f15abaa73383550b1557103811",
+          "blob": "456f2882dd1ddba48061f773b615a963457dbd2f"
+        },
+        "after": {
+          "sha256": "1a0267c8a107f898bf0ccb4ef7e6252415b8d788a911fc42abd3fe29e9205126",
+          "blob": "f0e5d2f7d63d86842537d9a97b892ad17801924d"
+        }
+      }
     },
     "papers/unique-baidu-unified-retrieval-ranking/results.json": {
       "before": {
