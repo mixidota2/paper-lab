@@ -4114,13 +4114,24 @@ def execution_state_unlearning_full_prose_hash(root,path,expected,algorithm='sha
     if row is None:
         return expected
     assert expected==row['before'][algorithm],path
-    return row['after'][algorithm]
+    later = row.get('later')
+    if later is None:
+        return row['after'][algorithm]
+    assert later['before'] == row['after'], path
+    return later['after'][algorithm]
 
 def before_execution_state_unlearning_full_prose(root,path,current):
     import base64,zlib
     row=execution_state_unlearning_full_prose_for_path(root,path)
     if row is None:
         return current
+    later = row.get('later')
+    if later is not None:
+        assert later['before'] == row['after'], path
+        assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+        new = later['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, later['old'].encode(), 1)
     assert hashlib.sha256(current).hexdigest()==row['after']['sha256'],path
     prior=zlib.decompress(base64.b64decode(row['prior_zlib_b64'],validate=True))
     assert hashlib.sha256(prior).hexdigest()==row['before']['sha256'],path
@@ -5016,7 +5027,11 @@ def revise_reader_assets_hash(root, path, expected, algorithm='sha256'):
     if row is None or not row['prior_spans']:
         return expected
     assert expected == row['before_' + algorithm], path
-    return row['after_' + algorithm]
+    later = row.get('later')
+    if later is None:
+        return row['after_' + algorithm]
+    assert later['before'] == {k: row['after_' + k] for k in ('sha256', 'blob')}, path
+    return later['after'][algorithm]
 
 
 def before_revise_reader_assets(root, path, current):
@@ -5025,6 +5040,13 @@ def before_revise_reader_assets(root, path, current):
     row = revise_reader_assets_rows(root).get(path)
     if row is None:
         return current
+    later = row.get('later')
+    if later is not None:
+        assert later['before'] == {k: row['after_' + k] for k in ('sha256', 'blob')}, path
+        assert hashlib.sha256(current).hexdigest() == later['after']['sha256'], path
+        new = later['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, later['old'].encode(), 1)
     assert hashlib.sha256(current).hexdigest() == row['after_sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, old in reversed(row['prior_spans']):

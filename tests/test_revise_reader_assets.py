@@ -30,10 +30,11 @@ def test_revise_reader_assets_require_exact_transition():
         path=P+name
         row=rows[path]
         for which,data in (('before',before),('after',after)):
-            assert hashlib.sha256(data).hexdigest()==row[which+'_sha256']
-            assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==row[which+'_blob']
+            receipt=row.get('later',{}).get('after') if which=='after' else None
+            assert hashlib.sha256(data).hexdigest()==(receipt['sha256'] if receipt else row[which+'_sha256'])
+            assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==(receipt['blob'] if receipt else row[which+'_blob'])
         for alg in ('sha256','blob'):
-            assert revise_reader_assets_hash(ROOT,path,row['before_'+alg],alg)==row['after_'+alg]
+            assert revise_reader_assets_hash(ROOT,path,row['before_'+alg],alg)==row.get('later',{}).get('after',{}).get(alg,row['after_'+alg])
             if row['prior_spans']:
                 with pytest.raises(AssertionError): revise_reader_assets_hash(ROOT,path,'0'*len(row['before_'+alg]),alg)
         with pytest.raises(AssertionError): before_revise_reader_assets(ROOT,path,after+b'\n')
@@ -66,7 +67,9 @@ def test_revise_invariants(tmp_path):
         assert (tmp_path/'results.json').read_bytes()==contents('results.json')[1]
     old,new=map(yaml.safe_load,contents('lab.yaml'))
     assert {k for k in old if old[k]!=new[k]}=={'sections'}
-    assert {k for k in old['sections'] if old['sections'][k]!=new['sections'][k]}=={'overview','evidence'}
+    assert {k for k in old['sections'] if old['sections'][k]!=new['sections'][k]}=={'overview','evidence','implementation'}
+    link = '[論文の概要と再実行の手順をダウンロード](../downloads/revise-recovery/README.md)'
+    assert new['sections']['implementation']==old['sections']['implementation']+'\n\n'+link
     overview=new['sections']['overview']
     for clue in ('分岐条件','完了済みなら結果を再利用','15,939回','同じ依存関係の情報','43.6%','5.9%','分散環境での障害復旧'):
         assert clue in overview
@@ -104,11 +107,11 @@ def test_exact_overview_and_earlier_full_rewrite_compose_with_new_stage():
             if p in ov:
                 assert arxiv_versioned_overview_hash(ROOT,p,ov[p][before],alg)==start
                 start=ov[p][before]
-            assert reading_prose_hash(ROOT,p,start,alg)==end[after]
+            assert reading_prose_hash(ROOT,p,start,alg)==end.get('later',{}).get('after',{}).get(alg,end[after])
             if p in yom:
-                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==end[after]
+                assert yomiyasu_hash(ROOT,p,yom[p][before],alg)==end.get('later',{}).get('after',{}).get(alg,end[after])
             if p in orig:
-                assert revised_hash(ROOT,p,orig[p][before],alg)==end[after]
+                assert revised_hash(ROOT,p,orig[p][before],alg)==end.get('later',{}).get('after',{}).get(alg,end[after])
             if end['prior_spans']:
                 with pytest.raises(AssertionError):
                     reading_prose_hash(ROOT,p,'0'*len(start),alg)

@@ -36,7 +36,19 @@
           70,
           ""
         ]
-      ]
+      ],
+      "later": {
+        "before": {
+          "sha256": "566294767b0405132072df7ab332d353d1d4ad8b500aa94ef93c75e8b6cb5508",
+          "blob": "874d40d7ca0ab29bfe09a00eae77aba32511a872"
+        },
+        "after": {
+          "sha256": "a0f8fafe8825f7432d43161c4d5fe83b0abd6fe2cc3b180b2a03c43c7c3c15a5",
+          "blob": "eeee7a9c2cc15f85c91cedb0331a9f905bd532e9"
+        },
+        "old": "  implementation: '`affected()` は、変更された値を読む処理を見つけ、その処理の出力に依存する後続処理をたどる。`execute()` は保存済みの結果を使い、影響を受けた処理だけを計算し直す。`commit_valid()` は結果の確定条件を、外部を変更しない関数で表す。Labのコードは、論文の§3が扱う範囲を説明するための合成モデルで、標準ライブラリだけを使う。REVISEの実行システムそのものではない。'",
+        "new": "  implementation: |-\n    `affected()` は、変更された値を読む処理を見つけ、その処理の出力に依存する後続処理をたどる。`execute()` は保存済みの結果を使い、影響を受けた処理だけを計算し直す。`commit_valid()` は結果の確定条件を、外部を変更しない関数で表す。Labのコードは、論文の§3が扱う範囲を説明するための合成モデルで、標準ライブラリだけを使う。REVISEの実行システムそのものではない。\n\n    [論文の概要と再実行の手順をダウンロード](../downloads/revise-recovery/README.md)"
+      }
     },
     "papers/revise-recovery/method.md": {
       "before_sha256": "c49feb729baa7bccbfd92a54f4e33f168107ea00e0e2c988de82f9ecfdaac126",
