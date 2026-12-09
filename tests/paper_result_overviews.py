@@ -3,6 +3,7 @@ from hashlib import sha1, sha256
 import json
 
 from music_experiment_overlap import before_overlap, overlap_hash
+from dcdn_author_overview import before_dcdn_author_overview, dcdn_author_overview_hash
 
 ONERANKER_PATHS = {f"papers/oneranker-ads/{name}" for name in ("lab.yaml", "README.md")}
 
@@ -198,6 +199,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_dcdn_author_overview(root, path, raw)
     raw = before_bitemporal_author_overview(root, path, raw)
     raw = before_forecast_critic_reader_09(root, path, raw)
     if path not in PATHS:
@@ -229,7 +231,8 @@ def before_paper_result_overview(root, path, raw):
 
 def paper_result_overview_hash(root, path, expected, algorithm):
     if path not in PATHS:
-        return bitemporal_author_overview_hash(root, path, expected, algorithm)
+        expected = bitemporal_author_overview_hash(root, path, expected, algorithm)
+        return dcdn_author_overview_hash(root, path, expected, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
