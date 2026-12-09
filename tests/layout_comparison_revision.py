@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from shelf_reader_followup import before_shelf_reader_followup, shelf_reader_followup_hash
+from shelf_core_kim_case import before_shelf_core_kim_case, shelf_core_kim_hash
 
 PATHS={'guides/shelf-decisions.md','guides/store-layout-fixed-counts.md'}
 
@@ -23,13 +24,14 @@ def layout_comparison_hash(root,path,expected,algorithm):
     middle=row['after'][algorithm]
     extension=observation(root,path)
     if extension is None:
-        return middle
+        return shelf_core_kim_hash(root,path,middle,algorithm)
     assert middle==extension['before'][algorithm],path
     return shelf_reader_followup_hash(root,path,extension['after'][algorithm],algorithm)
 
 def before_layout_comparison(root,path,current):
     if path not in PATHS:
         return current
+    current=before_shelf_core_kim_case(root,path,current)
     row=comparisons(root)[path]
     extension=observation(root,path)
     if extension is not None:
