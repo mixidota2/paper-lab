@@ -16,7 +16,11 @@ def test_orpr_distinguishes_simulated_cost_and_the_two_operational_comparisons(t
     data = yaml.safe_load(papers['lab.yaml'])
     old = yaml.safe_load(before_orpr_author_overview(ROOT, PREFIX + 'lab.yaml', papers['lab.yaml']))
     overview = data['sections']['overview']
+    toy = data['sections']['executable_understanding']
+    assert toy in papers['README.md'].decode()
+    assert 'ほかの候補の平均報酬を引きます' in toy and 'すべての報酬に同じ定数' in toy
     data['sections']['overview'] = old['sections']['overview']
+    data['sections']['executable_understanding'] = old['sections']['executable_understanding']
     assert data == old
     _, offline, same_month, previous_year = overview.split('\n\n')
     assert all(s in offline for s in ('5,319商品', '需要予測をそろえて', '3,491', '3,153', '3,000', '手本にした方式より高く'))

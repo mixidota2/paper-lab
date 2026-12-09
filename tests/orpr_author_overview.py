@@ -21,6 +21,10 @@ def before_orpr_author_overview(root, path, data):
         return data
     row = _row(root, path)
     assert identities(data) == row['after'], path
+    if 'S2' in row:
+        second = row['S2']['new'].encode()
+        assert data.count(second) == 1, path
+        data = data.replace(second, row['S2']['old'].encode(), 1)
     new = row['new'].encode()
     assert data.count(new) == 1, path
     prior = data.replace(new, row['old'].encode(), 1)
