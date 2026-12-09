@@ -7,6 +7,7 @@ import yaml
 
 from paper_lab.build import _metrics_table
 from prose_preservation import before_grace_full_prose, before_uvr_full_prose
+from uvr_author_overview import before_uvr_author_overview
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,15 +48,19 @@ def test_uvr_rendered_labels_keep_metrics_and_other_articles_unchanged():
 def test_uvr_overview_is_paper_summary_and_mirrored():
     path = PREFIX + 'lab.yaml'
     now = (ROOT / path).read_bytes()
-    original = yaml.safe_load(before_uvr_full_prose(ROOT, path, now))
+    reviewed = before_uvr_author_overview(ROOT, path, now)
+    original = yaml.safe_load(before_uvr_full_prose(ROOT, path, reviewed))
     overview = yaml.safe_load(now)['sections']['overview']
     readme = (ROOT / (PREFIX + 'README.md')).read_text()
     assert original['sections']['overview'] != overview
     assert '6カ国中5カ国' in overview
     assert '0.45%' in overview
     assert '1.31%' in overview and '共有した効果だけを測った結果ではありません' in overview
-    assert '広告売上は統計的に有意に減りました' in overview
+    _, v1, v2, v3 = overview.split('\n\n')
+    assert '統計的に有意な減少' in v1 and '何%減ったかは示していません' in v1
+    assert '実際に再注文した回数が減ったという結果ではありません' in v2
     assert 'V1とV3の両方で広告売上が統計的に有意に減った' in readme
-    assert '0.43%' not in overview  # Reported for V3, not V1.
+    assert '0.43%' not in v1 and '0.43%' not in v2
+    assert '広告売上は0.43%下がりました' in v3  # Reported for V3, not V1.
     assert overview in readme
     assert '合成' not in overview
