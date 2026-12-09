@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from paper_lab.build import build
+from deepstock_traffic_author_overviews import before_deepstock_traffic_author_overview
 from music_experiment_overlap import before_overlap
 from forecast_critic_reader_09 import before_forecast_critic_reader_09
 from paper_result_overviews import (PATHS, READER_SUMMARY_PAPERS, before_paper_result_overview,
@@ -18,10 +19,10 @@ EXPECT = {
         '前半の計算は入っていません', '棚の高さや店内での置き場所は決めず', '実店舗で棚を変えた後の売上や利益を報告していません',
     ),
     'deepstock-policy-regularized-inventory-drl': (
-        '手元の在庫と入荷予定の合計', '商品別履歴5万件', '5,000件', '学習設定を10回ずつ',
-        '発注量を直接出すモデル', '10.10ポイント低く', '6.13日短く',
-        '2025年4月', '海外商品で約1日', '国内商品で約2日', '欠品率にははっきりした差がありませんでした',
-        '両方式を無作為に割り付けて測った結果ではありません',
+        '手元の在庫と入荷予定の合計', '商品ごとの履歴5万件', '5,000件', '学習設定を各方式で10通り',
+        '発注量を直接出す方式', '10.10ポイント低く', '6.13日短く',
+        '2025年4月', '海外商品で約1日', '国内商品で約2日', '欠品率の差は明確ではありませんでした',
+        '実際の運用で新旧の方式を同時に試した結果ではありません',
     ),
     'dream-taobao-agentic-control': (
         '推薦モデルを置き換えず', '既定の設定に戻ります', '推薦経由の商品詳細ページへの訪問数',
@@ -184,7 +185,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        archived = before_reader_summary(ROOT, path, raw)
+        latest_before = before_deepstock_traffic_author_overview(ROOT, path, raw)
+        archived = before_reader_summary(ROOT, path, latest_before)
         archived = before_forecast_critic_reader_09(ROOT, path, archived)
         after, before = map(yaml.safe_load, (before_overlap(ROOT, path, archived), prior))
         overview = after['sections'].pop('overview')
@@ -203,7 +205,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
@@ -244,7 +246,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
                 assert f'href="{url}"' in section
             rendered = unescape(re.sub(r'<[^>]+>', '', section))
             assert all(re.sub(r'\[([^]]+)\]\(https://[^)]+\)', r'\1', paragraph) in rendered
-                       for paragraph in overview.split('\n\n'))
+                       for paragraph in published_overview.split('\n\n'))
         else:
             assert all(escape(p, quote=False) in section for p in published_overview.split('\n\n'))
         if slug == 'evaluation-choices-forecasting-leaderboard':
