@@ -52,3 +52,19 @@ def test_generated_theme_and_reciprocal_links(tmp_path):
         '実店舗での計算時間や売上効果を比べた結果ではない',
     ):
         assert text in target.read_text()
+
+
+def test_store_transformation_is_not_a_fixed_count_experiment(tmp_path):
+    page = (ROOT / 'guides' / f'{SLUG}.md').read_text()
+    start = '### 店舗を改装したら、手を加えなかったカテゴリの売上はどうなったか'
+    study = page.split(start, 1)[1].split('\n### ', 1)[0]
+    assert all(word in study for word in (
+        '比較店を1店', '改装前54週と再開後71週', '会員の購入記録',
+        '120カテゴリは18%増え', '65カテゴリは4%減り', '47カテゴリも6%減り',
+        '改装の前後とも会員だった客に絞った別の分析', '棚の本数を固定して置き場所だけを変えた効果',
+    ))
+    site = tmp_path / 'site'
+    build(root=ROOT, site_dir=site)
+    html = (site / 'guides' / f'{SLUG}.html').read_text()
+    assert '47カテゴリも6%減りました' in html
+    assert 'https://doi.org/10.1016/j.jretai.2026.03.005' in Document(html).links
