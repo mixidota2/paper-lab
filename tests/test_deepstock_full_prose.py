@@ -45,8 +45,8 @@ def test_deepstock_april_does_not_export_an_invented_zero_stockout_difference():
     before, after = map(yaml.safe_load, (previous(y), before_paper_result_overview(ROOT, y, raw)))
     assert before['sections']['overview'] == after['sections']['overview']
     active = yaml.safe_load(raw)['sections']['overview']
-    assert '欠品率にははっきりした差がありませんでした' in active
-    assert '従来方式の値は試算' in active
+    assert '欠品率の差は明確ではありませんでした' in active
+    assert '従来方式の数値は試算' in active
     r = f'{FOLDER}/results.json'
     base, now = [json.loads(s) for s in (previous(r), (ROOT / r).read_bytes())]
     for key in ('checks', 'frames', 'offline', 'turnover_by_class', 'verification'):
