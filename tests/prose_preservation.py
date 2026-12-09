@@ -5112,6 +5112,33 @@ def before_dcdn_reader_assets(root, path, current):
     return prior
 
 
+def revise_summary_followup_row(root, path):
+    if path not in ('papers/revise-recovery/lab.yaml', 'papers/revise-recovery/README.md'):
+        return None
+    return json.loads((root / 'tests/revise_summary_followup.json').read_text())[path]
+
+
+def before_revise_summary_followup(root, path, current):
+    row = revise_summary_followup_row(root, path)
+    if row is None:
+        return current
+    assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
+    for change in reversed(row['changes']):
+        new = change['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, change['old'].encode(), 1)
+    assert hashlib.sha256(current).hexdigest() == row['before']['sha256'], path
+    return current
+
+
+def revise_summary_followup_hash(root, path, expected, algorithm):
+    row = revise_summary_followup_row(root, path)
+    if row is None:
+        return expected
+    assert row['before'][algorithm] == expected, path
+    return row['after'][algorithm]
+
+
 def revise_reader_assets_rows(root):
     return json.loads((root / 'tests/revise_reader_assets_hashes.json').read_text())['files']
 
@@ -5125,9 +5152,9 @@ def revise_reader_assets_hash(root, path, expected, algorithm='sha256'):
     assert expected == row['before_' + algorithm], path
     later = row.get('later')
     if later is None:
-        return row['after_' + algorithm]
+        return revise_summary_followup_hash(root, path, row['after_' + algorithm], algorithm)
     assert later['before'] == {k: row['after_' + k] for k in ('sha256', 'blob')}, path
-    return later['after'][algorithm]
+    return revise_summary_followup_hash(root, path, later['after'][algorithm], algorithm)
 
 
 def before_revise_reader_assets(root, path, current):
@@ -5136,6 +5163,7 @@ def before_revise_reader_assets(root, path, current):
     row = revise_reader_assets_rows(root).get(path)
     if row is None:
         return current
+    current = before_revise_summary_followup(root, path, current)
     later = row.get('later')
     if later is not None:
         assert later['before'] == {k: row['after_' + k] for k in ('sha256', 'blob')}, path
