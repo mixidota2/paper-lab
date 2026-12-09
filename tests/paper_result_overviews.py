@@ -4,7 +4,9 @@ import json
 
 from music_experiment_overlap import before_overlap, overlap_hash
 
-PATHS = {
+ONERANKER_PATHS = {f"papers/oneranker-ads/{name}" for name in ("lab.yaml", "README.md")}
+
+PATHS = ONERANKER_PATHS | {
     "papers/retailbench-long-horizon-store-agents/method.md",
     "papers/trace-verifier-brittleness/README.md",
     "papers/walmart-demand-transfer/lab.yaml",
@@ -132,8 +134,10 @@ PATHS = {
 
 def records(root):
     result = json.loads((root / 'tests/paper_result_overviews.json').read_text())
-    assert result.keys() == PATHS
-    return result
+    assert result.keys() == PATHS - ONERANKER_PATHS
+    oneranker = json.loads((root / 'tests/oneranker_author_overview.json').read_text())
+    assert oneranker.keys() == ONERANKER_PATHS
+    return {**result, **oneranker}
 
 
 def ids(raw):
