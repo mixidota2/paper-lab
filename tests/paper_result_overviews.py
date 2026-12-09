@@ -12,6 +12,7 @@ from unirec_author_overview import before_unirec_author_overview, unirec_author_
 from trial_trace_author_overview import before_trial_trace_author_overview, trial_trace_author_overview_hash
 from ogr_author_overview import before_ogr_author_overview, ogr_author_overview_hash
 from uvr_author_overview import before_uvr_author_overview, uvr_author_overview_hash
+from linkedin_author_overview import before_linkedin_author_overview, linkedin_author_overview_hash
 from orpr_author_overview import before_orpr_author_overview, orpr_author_overview_hash
 
 ONERANKER_PATHS = {f"papers/oneranker-ads/{name}" for name in ("lab.yaml", "README.md")}
@@ -208,6 +209,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_linkedin_author_overview(root, path, raw)
     raw = before_orpr_author_overview(root, path, raw)
     raw = before_deepstock_traffic_author_overview(root, path, raw)
     raw = before_uvr_author_overview(root, path, raw)
@@ -254,7 +256,8 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         expected = trial_trace_author_overview_hash(root, path, expected, algorithm)
         expected = ogr_author_overview_hash(root, path, expected, algorithm)
         expected = uvr_author_overview_hash(root, path, expected, algorithm)
-        return deepstock_traffic_author_overview_hash(root, path, expected, algorithm)
+        expected = deepstock_traffic_author_overview_hash(root, path, expected, algorithm)
+        return linkedin_author_overview_hash(root, path, expected, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)

@@ -280,7 +280,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'vn2-stockout-catboost': ('計3つ学習', '6回発注', '総合1位', '第3〜8週の599組', '4,334ユーロ', '3,763ユーロ', '13.2%'),
         'zalando-sales-event-pricing-forecast-optimize': ('12市場', '23件', '無作為に割り付け', '6.00%', '0.79〜11.03%', '従来の運用と同等だったとは言えません', '計算にかかる時間は数時間から数分', '2.23%', '0.56%', '需要予測モデルだけを変えたときの効果ではありません'),
         'sim2real-policy-conditioned-inbound-forecast': ('同じ構造', '新ルール導入後の入荷実績', '15.2%から13.2%', '28.1%から9.4%'),
-        'linkedin-prediction-to-incrementality': ('8週間', '無作為', '7.20%', '0.31〜14.09%', 'Transformer単体'),
+        'linkedin-prediction-to-incrementality': ('8週間', '無作為', '7.20%', '0.31〜14.09%', '配信方式全体', '0.46ドル', '0.39ドル'),
         'pinterest-causal-retrieval-shopping': ('しきい値', '約40%', '0.26%', '1.10%', '85%減らしたのは別の群'),
         'otto-gbdt-vs-dnn-ltr': ('8週間', '1.86%', '0.56%', '1.48%', 'A/Bテストには含まれていません'),
         'uvr-wolt-trial-reorder': ('10カ国', '2週間', '5.5%', '0.16%', '6カ国中5カ国'),
@@ -366,7 +366,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         text = ''.join(parsed.parts)
         assert '概要' in text
         live_overview = (yaml.safe_load((ROOT / path).read_bytes())['sections']['overview']
-                         if path in exact_later_revisions or slug in {'intervention-paradox', 'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
+                         if path in exact_later_revisions or slug in {'linkedin-prediction-to-incrementality', 'intervention-paradox', 'otto-gbdt-vs-dnn-ltr', 'ra-dfl-risk-aware-decision-focused-inventory', 'evopilot-verify-dont-trust-autoresearch', 'orpr-or-guided-pretrain-reinforce-inventory', 'angle-tencent-one-step-retrieval', 'glide-spotify-sid', 'exaone-demand-routed-tsfm', 'youtube-music-llm-rationales-discovery',
                                          'isomorph-supply-chain-digital-twin',
                                          'onetrans-v2-cascade-unification',
                                          'bridging-forecast-accuracy-inventory-kpis',
