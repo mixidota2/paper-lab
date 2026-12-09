@@ -3,12 +3,14 @@ from pathlib import Path
 from html.parser import HTMLParser
 import json,subprocess,sys,yaml
 from prose_preservation import before_trial_trace_all_full_prose
+from trial_trace_author_overview import before_trial_trace_author_overview
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/trial-by-trace-evidence-boundaries/'
 def versions(n):
     path=P+n
     b=(ROOT/path).read_bytes()
-    return before_trial_trace_all_full_prose(ROOT,path,b),b
+    prior=before_trial_trace_author_overview(ROOT,path,b)
+    return before_trial_trace_all_full_prose(ROOT,path,prior),b
 
 class Tags(HTMLParser):
     def __init__(self,s):super().__init__();self.shape=[];self.feed(s)
@@ -34,7 +36,7 @@ def test_paper_overview_preserves_denominators_and_uncertainty():
     assert [r['formula'] for r in a['teaching_figures'][1]['steps']]==[r['formula'] for r in b['teaching_figures'][1]['steps']]
     s=b['sections']['overview']
     assert len(s.split('\n\n'))==2
-    for n in ('4種類','9種類','95課題','3,420回','1,351回','286回','1,065回','31.1%','証拠が見つからない'):
+    for n in ('4種類','9種類','95課題','3,420件','1,351件','286件','1,065件','31.1%','判定に必要な記録','欠陥の件数とは限りません','繰り返し実行したときに結果がそろうかは測っていません'):
         assert n in s
     assert not any(t in s for t in ('Lab','教材','64条件','<figure','チェック欄'))
     assert 1351-286==1065 and round(1065/3420*100,1)==31.1
