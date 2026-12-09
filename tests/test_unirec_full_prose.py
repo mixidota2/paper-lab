@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from prose_preservation import before_unirec_full_prose
+from unirec_author_overview import before_unirec_author_overview
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'unirec-chain-of-attribute'
@@ -21,12 +22,14 @@ PREFIX = f'papers/{SLUG}/'
 def test_unirec_paper_summary_keeps_lab_analysis_in_method():
     path = PREFIX + 'lab.yaml'
     raw = (ROOT / path).read_bytes()
-    old = yaml.safe_load(before_unirec_full_prose(ROOT, path, raw))
+    prior = before_unirec_author_overview(ROOT, path, raw)
+    old = yaml.safe_load(before_unirec_full_prose(ROOT, path, prior))
     new = yaml.safe_load(raw)
     overview = new['sections']['overview']
     before_overview, removed = old['sections']['overview'].split('論文は、生成モデル', 1)
     assert '商品ごとに違えば' in removed
-    assert overview == before_overview
+    assert yaml.safe_load(prior)['sections']['overview'] == before_overview
+    assert overview != before_overview
     assert new['sections']['overview'] in (ROOT / PREFIX / 'README.md').read_text()
     assert new['sections']['method'] == old['sections']['method']
     assert new['verification'] == old['verification']
@@ -86,7 +89,8 @@ def test_unirec_figure_values_preserved():
     method = (ROOT / PREFIX / 'method.md').read_bytes()
     curr = figures(yaml.safe_load(lab), method.decode())
     orig = figures(
-        yaml.safe_load(before_unirec_full_prose(ROOT, PREFIX + 'lab.yaml', lab)),
+        yaml.safe_load(before_unirec_full_prose(ROOT, PREFIX + 'lab.yaml',
+                                            before_unirec_author_overview(ROOT, PREFIX + 'lab.yaml', lab))),
         before_unirec_full_prose(ROOT, PREFIX + 'method.md', method).decode(),
     )
     assert curr == orig
