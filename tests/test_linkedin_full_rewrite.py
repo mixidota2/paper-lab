@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from linkedin_author_overview import linkedin_author_overview_hash
 from prose_preservation import linkedin_full_rewrite_hash, paper_overview_rewrite_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,8 @@ def test_linkedin_source_guards_match_exact_reviewed_bytes(path, algorithm):
     actual = (hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
               if algorithm == 'blob' else hashlib.sha256(raw).hexdigest())
     assert digest == row['after_' + algorithm]
-    assert actual == paper_overview_rewrite_hash(ROOT, path, digest, algorithm)
+    overview = paper_overview_rewrite_hash(ROOT, path, digest, algorithm)
+    assert actual == linkedin_author_overview_hash(ROOT, path, overview, algorithm)
     with pytest.raises(AssertionError):
         linkedin_full_rewrite_hash(ROOT, path, row['after_' + algorithm], algorithm)
     with pytest.raises(AssertionError):
