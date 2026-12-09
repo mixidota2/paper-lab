@@ -6,7 +6,9 @@ import yaml
 
 from paper_lab.build import build
 from music_experiment_overlap import before_overlap
-from paper_result_overviews import PATHS, before_paper_result_overview, records
+from forecast_critic_reader_09 import before_forecast_critic_reader_09
+from paper_result_overviews import (PATHS, READER_SUMMARY_PAPERS, before_paper_result_overview,
+                                    before_reader_summary, records)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
@@ -137,9 +139,9 @@ EXPECT = {
         '4.82ドル', '4.01ドル', '8.93ドル', '9.56ドル', '約2割', '17〜25%', 'Favorita',
     ),
     'forecast-critic': (
-        '半分ずつ', '0.88', '専門家1人が0.97', '次の販促日の予測では増えていない',
-        '過去120日間', '今後28日間', '1,000件のうち89件', '0.3417', '0.2624',
-        '少なくとも10%', '予測を修正した場合の効果までは測っていません',
+        '半分ずつ', '0.88', '専門家1人が0.97', '次の販促日の予測には増加がない',
+        '過去120日間', '次の28日間', '同じ1,000件', '89件', '393件', '0.3417', '0.2624',
+        '少なくとも10%', '予測を修正すると精度が上がるかまでは調べていません',
     ),
     'beyond-scalar-dsi-watchtime': (
         '9種類の手法', '1.9〜8.5%', '同じ予測モデルを固定', '27個の要約値',
@@ -182,9 +184,26 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        after, before = map(yaml.safe_load, (before_overlap(ROOT, path, raw), prior))
+        archived = before_reader_summary(ROOT, path, raw)
+        archived = before_forecast_critic_reader_09(ROOT, path, archived)
+        after, before = map(yaml.safe_load, (before_overlap(ROOT, path, archived), prior))
         overview = after['sections'].pop('overview')
-        assert overview == yaml.safe_load(raw)['sections']['overview']
+        assert overview == yaml.safe_load(archived)['sections']['overview']
+        published_overview = yaml.safe_load(raw)['sections']['overview']
+        if slug in READER_SUMMARY_PAPERS:
+            current = yaml.safe_load(raw)
+            previous = yaml.safe_load(archived)
+            assert current['summary'] != previous['summary']
+            assert current['summary'] in (tmp_path / 'index.html').read_text()
+            current['summary'] = previous['summary']
+            current['sections']['overview'] = previous['sections']['overview']
+            assert current == previous
+            readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
+            assert published_overview in readme
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic'}:
+            assert overview != published_overview
+        else:
+            assert overview == published_overview
         assert overview != before['sections'].pop('overview')
         if slug == 'univa-commercial-sid-gar':
             revised_evidence = after['sections'].pop('evidence')
@@ -224,8 +243,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert all(re.sub(r'\[([^]]+)\]\(https://[^)]+\)', r'\1', paragraph) in rendered
                        for paragraph in overview.split('\n\n'))
         else:
-            assert all(escape(p, quote=False) in section for p in overview.split('\n\n'))
-        assert all(token in overview for token in tokens)
+            assert all(escape(p, quote=False) in section for p in published_overview.split('\n\n'))
+        assert all(token in published_overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
     slug = 'storewide-shelf-decomposition'

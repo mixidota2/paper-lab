@@ -302,7 +302,9 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = common_threshold_author_hash(root, path, expected, algorithm)
     from paper_result_overviews import paper_result_overview_hash
     expected = paper_result_overview_hash(root, path, expected, algorithm)
-    return readme_catalog_122_hash(root, path, expected, algorithm)
+    from forecast_critic_reader_09 import forecast_critic_reader_09_hash
+    expected = readme_catalog_122_hash(root, path, expected, algorithm)
+    return forecast_critic_reader_09_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
@@ -3288,11 +3290,33 @@ def snaplgr_full_prose_row(root, path):
     return rows.get(path)
 
 
+def snaplgr_overview_revision(root, path):
+    if path not in {'papers/snaplgr-snapchat/lab.yaml', 'papers/snaplgr-snapchat/README.md'}:
+        return None
+    return json.loads((root / 'tests/snaplgr_overview_recovery_receipt.json').read_text())[path]
+
+
+def before_snaplgr_overview_revision(root, path, current):
+    revision = snaplgr_overview_revision(root, path)
+    if revision is None:
+        return current
+    assert hashlib.sha256(current).hexdigest() == revision['after']['sha256'], path
+    new = revision['new'].encode()
+    assert current.count(new) == 1, path
+    previous = current.replace(new, revision['old'].encode(), 1)
+    assert hashlib.sha256(previous).hexdigest() == revision['before']['sha256'], path
+    return previous
+
+
 def snaplgr_full_prose_hash(root, path, expected, algorithm='sha256'):
     row = snaplgr_full_prose_row(root, path)
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
+    revision = snaplgr_overview_revision(root, path)
+    if revision is not None:
+        assert revision['before'][algorithm] == row['after'][algorithm], path
+        return revision['after'][algorithm]
     return row['after'][algorithm]
 
 
@@ -3300,6 +3324,7 @@ def before_snaplgr_full_prose(root, path, current):
     row = snaplgr_full_prose_row(root, path)
     if row is None:
         return current
+    current = before_snaplgr_overview_revision(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):

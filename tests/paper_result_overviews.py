@@ -141,9 +141,30 @@ def ids(raw):
             'blob': sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
 
 
+READER_SUMMARY_PAPERS = frozenset(('stockout-data-debt', 'zalando-sales-event-pricing-forecast-optimize'))
+
+def before_reader_summary(root, path, raw):
+    if path not in {f'papers/{slug}/{name}' for slug in READER_SUMMARY_PAPERS
+                    for name in ('README.md', 'lab.yaml')}:
+        return raw
+    record = records(root)[path]
+    followup = record['reader_followup']
+    assert followup['before'] == record.get('later', record)['after'], path
+    assert ids(raw) == followup['after'], path
+    for change in reversed(followup['changes']):
+        new = change['new'].encode()
+        assert raw.count(new) == 1, path
+        raw = raw.replace(new, change['old'].encode(), 1)
+    assert ids(raw) == followup['before'], path
+    return raw
+
+
 def before_paper_result_overview(root, path, raw):
+    from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_forecast_critic_reader_09(root, path, raw)
     if path not in PATHS:
         return raw
+    raw = before_reader_summary(root, path, raw)
     raw = before_overlap(root, path, raw)
     record = records(root)[path]
     revisions = [record]
@@ -178,4 +199,7 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         followup = record['score_followup']
         assert followup['before'] == latest['after'], path
         latest = followup
+    if 'reader_followup' in record:
+        assert record['reader_followup']['before'] == latest['after'], path
+        latest = record['reader_followup']
     return overlap_hash(root, path, latest['after'][algorithm], algorithm)
