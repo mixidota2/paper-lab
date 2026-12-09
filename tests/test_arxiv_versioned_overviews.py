@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from catalog_summary_revision import before_catalog_summary
+from paper_result_overviews import before_paper_result_overview
 from prose_preservation import before_tagr_reader_assets
 from prose_preservation import before_revise_reader_assets
 import re
@@ -26,7 +27,11 @@ def test_only_labeled_overviews_and_reference_links_changed():
     files = json.loads((ROOT / 'tests/arxiv_versioned_overview_hashes.json').read_text())['files']
     assert files.keys() == {f'papers/{s}/{n}' for s in VERSIONS for n in ('lab.yaml', 'method.md')}
     for path, row in files.items():
-        last = before_tagr_all_full_prose(ROOT, path, before_tagr_reader_assets(ROOT,path,before_catalog_summary(ROOT,path,(ROOT/path).read_bytes())))
+        latest = (ROOT / path).read_bytes()
+        latest = before_paper_result_overview(ROOT, path, latest)
+        latest = before_catalog_summary(ROOT, path, latest)
+        latest = before_tagr_reader_assets(ROOT, path, latest)
+        last = before_tagr_all_full_prose(ROOT, path, latest)
         current = before_oneranker_full_prose(ROOT, path, last)
         current = before_revise_reader_assets(ROOT, path, current)
         restored = before_revise_full_rewrite(ROOT, path, current)
@@ -46,8 +51,9 @@ def test_only_labeled_overviews_and_reference_links_changed():
                 arxiv_versioned_overview_hash(ROOT, path, hash_(restored + b'\n'), form)
 
 @pytest.mark.parametrize('slug,fragments', [
-    ('oneranker-ads', ('後段の精密ランキングは変えていません', '1.3427%', '0.7190%', '2%増',
-                      '別の比較', 'arxiv.org/html/2603.02999v4#S4.SS4')),
+    ('oneranker-ads', ('その後の精密順位付けは変えませんでした', '1.3427%', '0.7190%',
+                      '配信の5%を従来方式に戻す別の試験', 'GMV-Normalが2%高かった',
+                      'この差の信頼区間は示していません', 'arxiv.org/html/2603.02999v4#S4.SS4')),
     ('revise-recovery', ('15,939回', '分岐条件', '43.6%', '5.9%', '分散環境での障害復旧')),
     ('tagr-live-sid', ('毎分', 'DLRM', '16.1%', '4,000万人', 'IDの更新だけを試した結果ではありません')),
 ])
