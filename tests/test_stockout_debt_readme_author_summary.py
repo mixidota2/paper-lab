@@ -15,7 +15,7 @@ def test_stockout_debt_readme_separates_assumptions_author_experiment_and_replay
     assert "この教材では" in before_paper_result_overview(ROOT, REL, raw).decode()
     summary, example = raw.decode().split("## 画面で何を比べるか", 1)
     for term in ("0.1225", "0.07248", "30組", "27通り", "9設定", "18設定",
-                 "6設定で下がり", "3設定で上がりました", "実店舗で発注方法を変えた効果は測っていません"):
+                 "6設定で縮み", "3設定で上がりました", "実店舗で発注を変えた効果は測っていません"):
         assert term in summary
     assert "run.py" not in summary
     assert "0.25〜0.75" in example
