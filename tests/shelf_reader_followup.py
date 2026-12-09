@@ -32,7 +32,9 @@ def shelf_reader_followup_hash(root, path, expected, algorithm):
         assert sequence['after'][algorithm] == greedy['before'][algorithm], path
         distance = _distance(root)
         assert greedy['after'][algorithm] == distance['before'][algorithm], path
-        return distance['after'][algorithm]
+        study = _transform_study(root)
+        assert distance['after'][algorithm] == study['before'][algorithm], path
+        return study['after'][algorithm]
     return result
 
 
@@ -84,7 +86,24 @@ def _distance(root):
 
 
 def before_shelf_distance(root, raw):
+    raw = before_shelf_transform_study(root, raw)
     row = _distance(root)
+    assert identities(raw) == row['after']
+    insertion = row['insertion'].encode()
+    assert raw.count(insertion) == 1
+    prior = raw.replace(insertion, b'', 1)
+    assert identities(prior) == row['before']
+    return prior
+
+
+def _transform_study(root):
+    receipt = json.loads((root / 'tests/shelf_transform_study_receipt.json').read_text())
+    assert receipt['path'] == LAYOUT
+    return receipt
+
+
+def before_shelf_transform_study(root, raw):
+    row = _transform_study(root)
     assert identities(raw) == row['after']
     insertion = row['insertion'].encode()
     assert raw.count(insertion) == 1
