@@ -3,6 +3,9 @@ from hashlib import sha1, sha256
 import json
 
 from music_experiment_overlap import before_overlap, overlap_hash
+from deepstock_traffic_author_overviews import (
+    before_deepstock_traffic_author_overview, deepstock_traffic_author_overview_hash,
+)
 from dcdn_author_overview import before_dcdn_author_overview, dcdn_author_overview_hash
 from ahe_author_overview import before_ahe_author_overview, ahe_author_overview_hash
 from unirec_author_overview import before_unirec_author_overview, unirec_author_overview_hash
@@ -204,6 +207,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_deepstock_traffic_author_overview(root, path, raw)
     raw = before_uvr_author_overview(root, path, raw)
     raw = before_ogr_author_overview(root, path, raw)
     raw = before_trial_trace_author_overview(root, path, raw)
@@ -247,7 +251,8 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         expected = unirec_author_overview_hash(root, path, expected, algorithm)
         expected = trial_trace_author_overview_hash(root, path, expected, algorithm)
         expected = ogr_author_overview_hash(root, path, expected, algorithm)
-        return uvr_author_overview_hash(root, path, expected, algorithm)
+        expected = uvr_author_overview_hash(root, path, expected, algorithm)
+        return deepstock_traffic_author_overview_hash(root, path, expected, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
@@ -259,4 +264,5 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         assert record['reader_followup']['before'] == latest['after'], path
         latest = record['reader_followup']
     reviewed = overlap_hash(root, path, latest['after'][algorithm], algorithm)
-    return bitemporal_author_overview_hash(root, path, reviewed, algorithm)
+    expected = bitemporal_author_overview_hash(root, path, reviewed, algorithm)
+    return deepstock_traffic_author_overview_hash(root, path, expected, algorithm)

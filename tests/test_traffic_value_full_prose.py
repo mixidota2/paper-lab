@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from deepstock_traffic_author_overviews import before_deepstock_traffic_author_overview
+
 from prose_preservation import before_sim2real_all_full_prose, before_grace_full_prose, before_uvr_full_prose, before_hear_full_prose, before_autolr_full_prose, before_traffic_value_full_prose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,14 +26,17 @@ def test_traffic_value_source_receipt_and_fixed_numbers():
     }
     before = {}
     for p, row in files.items():
-        latest = before_sim2real_all_full_prose(ROOT, p, (ROOT / p).read_bytes())
+        article = before_deepstock_traffic_author_overview(ROOT, p, (ROOT / p).read_bytes())
+        latest = before_sim2real_all_full_prose(ROOT, p, article)
         cur = before_autolr_full_prose(ROOT, p, before_hear_full_prose(ROOT, p, before_uvr_full_prose(ROOT, p, before_grace_full_prose(ROOT, p, latest))))
         assert sha256(cur).hexdigest() == row['after']['sha256']
         before[p] = before_traffic_value_full_prose(ROOT, p, cur)
         assert sha256(before[p]).hexdigest() == row['before']['sha256']
         with pytest.raises(AssertionError):
             before_traffic_value_full_prose(ROOT, p, cur + b'\n')
-    prior, current = (yaml.safe_load(blob) for blob in (before[f'papers/{SLUG}/lab.yaml'], (PAPER / 'lab.yaml').read_bytes()))
+    path = f'papers/{SLUG}/lab.yaml'
+    article = before_deepstock_traffic_author_overview(ROOT, path, (ROOT / path).read_bytes())
+    prior, current = map(yaml.safe_load, (before[path], article))
     assert current['sections']['overview'] == prior['sections']['overview']
     assert current['source_review'] == prior['source_review']
     old, new = (json.loads(blob) for blob in (before[f'papers/{SLUG}/results.json'], (PAPER / 'results.json').read_bytes()))

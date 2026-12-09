@@ -250,7 +250,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'orpr-or-guided-pretrain-reinforce-inventory': ('331商品', '5.27日', '29.95%', '無作為には振り分けず'),
         'spotify-incremental-recommendation-causal': ('2日以内', '7.1%', '0.37%', '統計的に有意な差はありません'),
         'constrained-deep-inventory-fbsde': ('50商品', '0.001%未満', '81.5%'),
-        'deepstock-policy-regularized-inventory-drl': ('2025年4月', '海外商品で約1日', '国内商品で約2日', '従来方式の試算'),
+        'deepstock-policy-regularized-inventory-drl': ('2025年4月', '海外商品で約1日', '国内商品で約2日', '従来方式の数値は試算'),
         'exaone-demand-routed-tsfm': ('22のデータセット', '1.0667', '1.0742', '1.0818'),
         'reasoncast-agentic-demand-forecasting': ('33.10%', '32.63%', '7.91%', '9.59%'),
         'apollopfn': ('モデルの重みは更新しません', '約5.7%', 'TabPFN-TS'),
@@ -276,7 +276,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'beyond-scalar-dsi-watchtime': ('こうした確率や予測のばらつき', '1.9〜8.5%', '公開データ3種類'),
         'onetrans-v2-cascade-unification': ('3段階', '利用者を無作為', '9.74%', '共有だけ'),
         'retailbench-long-horizon-store-agents': ('7つのモデル', '180日', '24,350.98', '131,510.42', '平均や実店舗の成績ではありません'),
-        'traffic-forecast-to-decision-value': ('29日分', '4.03%', '3.92%', '9交差点のうち2地点', '6.09%', '3.39%', '3.78%', 'すべて0をまたぎました'),
+        'traffic-forecast-to-decision-value': ('29日分', '4.03%', '3.92%', '9カ所のうち2カ所', '6.09%', '3.39%', '3.78%', '95%信頼区間も差がゼロの場合を含みます'),
         'vn2-stockout-catboost': ('計3つ学習', '6回発注', '総合1位', '第3〜8週の599組', '4,334ユーロ', '3,763ユーロ', '13.2%'),
         'zalando-sales-event-pricing-forecast-optimize': ('12市場', '23件', '無作為に割り付け', '6.00%', '0.79〜11.03%', '従来の運用と同等だったとは言えません', '計算にかかる時間は数時間から数分', '2.23%', '0.56%', '需要予測モデルだけを変えたときの効果ではありません'),
         'sim2real-policy-conditioned-inbound-forecast': ('同じ構造', '新ルール導入後の入荷実績', '15.2%から13.2%', '28.1%から9.4%'),
@@ -333,7 +333,9 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'pilot-experiment-lifecycle': ('五つの実験グループ','1.00%','1.40%','ROAMの53.3%からPILOTの93.3%','別々の時期'),
         'recevolve-autonomous-rec': ('41件','0.4796から0.5751','3.77%','変更を取り消し','算出方法や試験期間を示していません'),
     }
-    from paper_result_overviews import PATHS as exact_later_revisions
+    from deepstock_traffic_author_overviews import PATHS as followup_revisions
+    from paper_result_overviews import PATHS as paper_result_revisions
+    exact_later_revisions = paper_result_revisions | followup_revisions
 
     revised = json.loads((ROOT / 'tests/shelf_comparison_overview_receipt.json').read_text())
     assert set(revised) == {'papers/whole-foods-shelf/lab.yaml', 'papers/storewide-shelf-decomposition/lab.yaml'}
