@@ -433,6 +433,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'discounted-perishables-forecast',
                                      'trace-verifier-brittleness',
                                      'trial-by-trace-evidence-boundaries',
+                                     'ogr-once-generated-ranked',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
                                      'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar'} else overview)
