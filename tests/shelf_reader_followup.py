@@ -2,6 +2,7 @@
 from hashlib import sha1, sha256
 import json
 from subprocess import check_output
+from shelf_joint_exposure import before_shelf_joint_exposure, shelf_joint_exposure_hash
 
 LAYOUT = 'guides/store-layout-fixed-counts.md'
 BASE = '2a63f549bf709241c670a509ce73a23aa7654d16'
@@ -36,7 +37,7 @@ def shelf_reader_followup_hash(root, path, expected, algorithm):
         assert distance['after'][algorithm] == study['before'][algorithm], path
         wrapped = _wrapped_implementation(root)
         assert study['after'][algorithm] == wrapped['before'][algorithm], path
-        return wrapped['after'][algorithm]
+        return shelf_joint_exposure_hash(root,path,wrapped['after'][algorithm],algorithm)
     return result
 
 
@@ -122,6 +123,7 @@ def _wrapped_implementation(root):
 
 
 def before_shelf_wrapped_implementation(root, raw):
+    raw = before_shelf_joint_exposure(root, LAYOUT, raw)
     row = _wrapped_implementation(root)
     assert identities(raw) == row['after'], LAYOUT
     insertion = row['insertion'].encode()
