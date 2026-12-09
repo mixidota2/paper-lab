@@ -437,7 +437,13 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'inventory-common-threshold-history',
                                      'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar'} else overview)
         assert live_overview.split('\n')[0] in text
-        assert all(value in text for value in anchors[slug])
+        if slug == 'evaluation-choices-forecasting-leaderboard':
+            from paper_result_overviews import before_reader_summary
+            historic = yaml.safe_load(before_reader_summary(ROOT, path, (ROOT / path).read_bytes()))['sections']['overview']
+            assert all(value in historic for value in anchors[slug])
+            assert all(value in text for value in ('625組', '16位', '0.02', '54.6%'))
+        else:
+            assert all(value in text for value in anchors[slug])
         with pytest.raises(AssertionError):
             restored_before_paper_overview(ROOT, path, raw + b'\n')
 

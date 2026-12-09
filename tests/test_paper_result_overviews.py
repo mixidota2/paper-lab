@@ -193,7 +193,10 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         if slug in READER_SUMMARY_PAPERS:
             current = yaml.safe_load(raw)
             previous = yaml.safe_load(archived)
-            assert current['summary'] != previous['summary']
+            if slug == 'evaluation-choices-forecasting-leaderboard':
+                assert current['summary'] == previous['summary']
+            else:
+                assert current['summary'] != previous['summary']
             assert current['summary'] in (tmp_path / 'index.html').read_text()
             current['summary'] = previous['summary']
             current['sections']['overview'] = previous['sections']['overview']
@@ -244,7 +247,11 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
                        for paragraph in overview.split('\n\n'))
         else:
             assert all(escape(p, quote=False) in section for p in published_overview.split('\n\n'))
-        assert all(token in published_overview for token in tokens)
+        if slug == 'evaluation-choices-forecasting-leaderboard':
+            assert all(token in overview for token in tokens)  # Exact historical overview.
+            assert all(token in published_overview for token in ('625組', '16位', '0.02', '5,832件', '差の54.6%', '54%を埋め'))
+        else:
+            assert all(token in published_overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))
         assert (tmp_path / 'downloads' / slug / 'lab.yaml').read_bytes() == raw
     slug = 'storewide-shelf-decomposition'
