@@ -239,7 +239,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'switch-hurdle-intermittent-demand': ('WRMSSE', '0.6307', '0.6403'),
         'trace-verifier-brittleness': ('25件', '0.250', '15〜36%'),
         'trajectory-deletion-prefix-cost': ('42条件', '9,400回', '26評価', '19評価'),
-        'trial-by-trace-evidence-boundaries': ('95課題', '3,420回', '31.1%'),
+        'trial-by-trace-evidence-boundaries': ('95課題', '3,420件', '31.1%'),
         'tsfm-sparse-event-ranking': ('5つ', '最大0.031', '30組中29組', '検証用データ', 'AmazonとM5'),
         'unipinrec': ('0.95%', '0.91%', '11.1%', '63.6%', 'PinRec', '後段の精密な順位付けは変えていません'),
         'walmart-demand-transfer': ('50カテゴリ', '代表5拠点', '予測誤差（WMAPE）が小さくなった'),
