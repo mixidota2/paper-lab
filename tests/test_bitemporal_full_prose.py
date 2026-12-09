@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+import pytest
 import yaml
 
 from prose_preservation import before_bitemporal_full_prose
@@ -20,14 +21,24 @@ def test_author_results_and_unchanged_inventory_cases():
     prior=yaml.safe_load(before('lab.yaml'))
     for k in ('id','arxiv_id','authors','title','urls','verification','source_review','status'):
         assert now[k]==prior[k]
+    from paper_result_overviews import before_bitemporal_author_overview
+    archived = yaml.safe_load(before_bitemporal_author_overview(ROOT, REL+'lab.yaml', (P/'lab.yaml').read_bytes()))
+    old = archived['sections']['overview']
+    assert len(old.split('\n\n'))==2
+    assert all(x in old for x in ('36,672件','56.8%','86.5%','94.8%','選択済みの報告','開始時の在庫'))
     ov=now['sections']['overview']
-    assert len(ov.split('\n\n'))==2
-    assert all(x in ov for x in ('36,672件','56.8%','86.5%','94.8%','選択済みの報告','開始時の在庫'))
+    assert len(ov.split('\n\n'))==4
     assert all(x not in ov for x in ('2日目','3日目','Lab','人工例','<figure','<table'))
     reader = (P/'README.md').read_text()
     summary, demo = reader.split('## 論文の概要\n\n', 1)[1].split('## Labでは', 1)
-    assert '36,672件' in summary and '192件ずつ' in summary
-    assert all(x in summary for x in ('56.8%', '86.5%', '94.8%', '開始時の在庫を訂正しません'))
+    assert summary.rstrip() == ov
+    task, comparisons, interface, limitations = ov.split('\n\n')
+    assert all(x in task for x in ('受領の締切','発生順','12通り','36,672件'))
+    assert all(x in comparisons for x in ('192件ずつ','56.8%','86.5%','94.8%','98.4%','開始時の在庫を訂正しません'))
+    assert '回答用の関数を必ず' in interface and '76.0%から34.9%' in interface
+    assert 'ツールの選択をモデルに任せた場合' in interface and '86.5%から93.2%' in interface
+    assert '計算量をそろえた比較ではありません' in interface
+    assert all(x in limitations for x in ('需要量だけ','需要予測の精度','発注を変えた効果は測っていません','2611.14671v1#S3'))
     assert '0個、3個、5個' not in summary
     assert '0個、3個、5個' in demo and 'python run.py' in demo
     assert '2日目、4日目、6日目' in demo
@@ -61,3 +72,17 @@ def test_mapping_explains_temporal_selection_and_excludes_model_results():
     }.items():
         row, = (line for line in mapping.splitlines() if line.startswith(f'| {loc} |'))
         assert all(phrase in row for phrase in phrases)
+
+
+@pytest.mark.parametrize('name', ['lab.yaml', 'README.md'])
+def test_new_reader_summary_preserves_the_exact_previous_revision(name):
+    from paper_result_overviews import before_bitemporal_author_overview, bitemporal_author_overview_hash, ids
+    path = REL + name
+    current = (P / name).read_bytes()
+    preceding = before_bitemporal_author_overview(ROOT, path, current)
+    for algorithm in ('sha256', 'blob'):
+        assert bitemporal_author_overview_hash(ROOT, path, ids(preceding)[algorithm], algorithm) == ids(current)[algorithm]
+        with pytest.raises(AssertionError):
+            bitemporal_author_overview_hash(ROOT, path, ids(current)[algorithm], algorithm)
+    with pytest.raises(AssertionError):
+        before_bitemporal_author_overview(ROOT, path, current + b'\n')

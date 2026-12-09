@@ -164,8 +164,41 @@ def before_reader_summary(root, path, raw):
     return raw
 
 
+
+BITEMPORAL_AUTHOR_PATHS = frozenset(
+    f'papers/bitemporal-inventory-replay/{name}' for name in ('README.md', 'lab.yaml')
+)
+
+
+def bitemporal_author_record(root, path):
+    rows = json.loads((root / 'tests/bitemporal_author_overview.json').read_text())
+    assert rows.keys() == BITEMPORAL_AUTHOR_PATHS
+    return rows[path]
+
+
+def before_bitemporal_author_overview(root, path, raw):
+    if path not in BITEMPORAL_AUTHOR_PATHS:
+        return raw
+    row = bitemporal_author_record(root, path)
+    assert ids(raw) == row['after'], path
+    new = row['new'].encode()
+    assert raw.count(new) == 1, path
+    raw = raw.replace(new, row['old'].encode(), 1)
+    assert ids(raw) == row['before'], path
+    return raw
+
+
+def bitemporal_author_overview_hash(root, path, expected, algorithm):
+    if path not in BITEMPORAL_AUTHOR_PATHS:
+        return expected
+    row = bitemporal_author_record(root, path)
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_bitemporal_author_overview(root, path, raw)
     raw = before_forecast_critic_reader_09(root, path, raw)
     if path not in PATHS:
         return raw
@@ -196,7 +229,7 @@ def before_paper_result_overview(root, path, raw):
 
 def paper_result_overview_hash(root, path, expected, algorithm):
     if path not in PATHS:
-        return expected
+        return bitemporal_author_overview_hash(root, path, expected, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
@@ -207,4 +240,5 @@ def paper_result_overview_hash(root, path, expected, algorithm):
     if 'reader_followup' in record:
         assert record['reader_followup']['before'] == latest['after'], path
         latest = record['reader_followup']
-    return overlap_hash(root, path, latest['after'][algorithm], algorithm)
+    reviewed = overlap_hash(root, path, latest['after'][algorithm], algorithm)
+    return bitemporal_author_overview_hash(root, path, reviewed, algorithm)
