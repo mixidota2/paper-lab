@@ -145,7 +145,8 @@ def ids(raw):
             'blob': sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
 
 
-READER_SUMMARY_PAPERS = frozenset(('stockout-data-debt', 'zalando-sales-event-pricing-forecast-optimize'))
+READER_SUMMARY_PAPERS = frozenset(('stockout-data-debt', 'zalando-sales-event-pricing-forecast-optimize',
+                                  'evaluation-choices-forecasting-leaderboard'))
 
 def before_reader_summary(root, path, raw):
     if path not in {f'papers/{slug}/{name}' for slug in READER_SUMMARY_PAPERS
