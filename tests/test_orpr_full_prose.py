@@ -52,9 +52,9 @@ def test_orpr_math_data_and_canonical_overview_did_not_change():
     b['sections'].pop('overview')
     assert b == prior
     readme = (ROOT/PREFIX/'README.md').read_text()
-    assert readme.split('\n\n## 補充量',1)[0].split('\n\n',1)[1] == overview
-    for term in ('カテゴリごと', '手本からのずれ', '5,319商品', '9.68%', '3,000',
-                 '331商品', '無作為には振り分けず', '売り逃した分の損失は測っていません'):
+    assert readme.split('## 論文の概要\n\n',1)[1].split('\n\n## 補充量',1)[0] == overview
+    for term in ('カテゴリごと', '手本との差', '5,319商品', '9.68%', '3,000',
+                 '331商品', '無作為には振り分けず', '売り逃しの損失を測っていません'):
         assert term in overview
     b['sections']['overview'] = overview
     assert a['sections'].keys()==b['sections'].keys()
