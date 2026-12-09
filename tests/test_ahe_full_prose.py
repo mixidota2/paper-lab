@@ -7,6 +7,7 @@ import re
 
 import pytest
 import yaml
+from ahe_author_overview import before_ahe_author_overview
 from prose_preservation import (
     ahe_full_prose_hash, ahe_paper_summary_hash, before_ahe_full_prose, before_ahe_paper_summary,
 )
@@ -24,7 +25,7 @@ def test_exact_ahe_prose_mapping_and_mutation_guard():
     snapshots=json.loads((ROOT/'tests/ahe_full_prose_hashes.json').read_text())['files']
     assert set(snapshots)=={P+name for name in NAMES}
     for path,row in snapshots.items():
-        after=(ROOT/path).read_bytes()
+        after=before_ahe_author_overview(ROOT,path,(ROOT/path).read_bytes())
         before=before_ahe_full_prose(ROOT,path,after)
         for alg in ('blob','sha256'):
             a,b=identities(before)[alg],identities(after)[alg]
@@ -43,7 +44,7 @@ def test_exact_ahe_prose_mapping_and_mutation_guard():
 def test_overview_and_binary_conditions_unchanged():
     def pair(name):
         path=P+name
-        after=(ROOT/path).read_bytes()
+        after=before_ahe_author_overview(ROOT,path,(ROOT/path).read_bytes())
         return before_ahe_full_prose(ROOT,path,after),after
     initial, latest = pair('lab.yaml')
     old = yaml.safe_load(initial)
@@ -73,7 +74,7 @@ def test_overview_and_binary_conditions_unchanged():
 
 def test_new_ahe_summary_keeps_the_experiment_and_counts_separate():
     path = P + 'lab.yaml'
-    latest = (ROOT/path).read_bytes()
+    latest = before_ahe_author_overview(ROOT,path,(ROOT/path).read_bytes())
     old = yaml.safe_load(before_ahe_paper_summary(ROOT, path, latest))
     new = yaml.safe_load(latest)
     prior, current = old['sections'].pop('overview'), new['sections'].pop('overview')
