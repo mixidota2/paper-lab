@@ -50,14 +50,14 @@ def test_orpr_math_data_and_canonical_overview_did_not_change():
     overview = b['sections']['overview']
     assert a['sections']['overview'] == prior['sections'].pop('overview')
     b['sections'].pop('overview')
+    assert b['sections'].pop('executable_understanding') != prior['sections'].pop('executable_understanding')
     assert b == prior
     readme = (ROOT/PREFIX/'README.md').read_text()
-    assert readme.split('\n\n## 補充量',1)[0].split('\n\n',1)[1] == overview
-    for term in ('カテゴリごと', '手本からのずれ', '5,319商品', '9.68%', '3,000',
-                 '331商品', '無作為には振り分けず', '売り逃した分の損失は測っていません'):
+    assert readme.split('## 論文の概要\n\n',1)[1].split('\n\n## 補充量',1)[0] == overview
+    for term in ('カテゴリごと', '手本との差', '5,319商品', '9.68%', '3,000',
+                 '331商品', '無作為には振り分けず', '売り逃しの損失を測っていません'):
         assert term in overview
-    b['sections']['overview'] = overview
-    assert a['sections'].keys()==b['sections'].keys()
+    assert (a['sections'].keys() - {'overview','executable_understanding'}) == b['sections'].keys()
     for fig,new in zip(a['teaching_figures'],b['teaching_figures'],strict=True):
         assert all(fig[k]==new[k] for k in ('id','kind','after','source'))
         assert [s['formula'] for s in fig.get('steps',())]==[s['formula'] for s in new.get('steps',())]

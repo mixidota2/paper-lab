@@ -46,7 +46,7 @@ def test_orpr_model_size_is_parameter_count():
         assert "約93万パラメータのモデル" in text
         assert "約0.93Mの補充方策を事前学習する" not in text
     for text in (doc["sections"]["overview"], readme):
-        assert text.index("約93万パラメータのモデルを学習") < text.index("強化学習で調整")
+        assert text.index("約93万パラメータのモデルを学習") < text.index("強化学習でモデルを調整")
 
 
 def test_display_names_preserve_raw_keys_and_numeric_values():

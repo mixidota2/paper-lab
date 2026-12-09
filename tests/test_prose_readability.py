@@ -160,8 +160,8 @@ def test_inventory_learning_explanations_keep_conditions_and_download_mirrors():
     assert '出力は計算上の商品表現であり、学習した発注量ではありません' in ort['sections']['results']
     assert 'Labは学習していない自己注意を使い' in ort['sections']['executable_understanding']
     orpr = labs['orpr-or-guided-pretrain-reinforce-inventory']['sections']
-    assert '自分以外の報酬平均を引いた差' in orpr['executable_understanding']
-    assert '全報酬に同じ定数' in orpr['executable_understanding']
+    assert 'ほかの候補の平均報酬を引きます' in orpr['executable_understanding']
+    assert 'すべての報酬に同じ定数' in orpr['executable_understanding']
     risk = ROOT / 'papers/ra-dfl-risk-aware-decision-focused-inventory/method.md'
     assert '境界に同じ費用が並ぶ場合も、その確率幅に合う重み' in risk.read_text()
     assert '予測モデルが出す `w_i`' in risk.read_text()
