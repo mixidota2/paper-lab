@@ -53,20 +53,20 @@ def score(use_history, filter_training, scope):
 
 def results():
     frames = []
-    scopes = [('unflagged', 'フラグなし'), ('all', '記録売上すべて'),
-              ('flagged', 'フラグあり')]
+    scopes = [('unflagged', '欠品の記録がない日'), ('all', '全日'),
+              ('flagged', '欠品の記録がある日')]
     for use_history in (False, True):
         history = '欠品履歴あり' if use_history else '欠品履歴なし'
         for scope, label in scopes:
             scores = [score(use_history, x, scope) for x in (False, True)]
             bars = [{'label': name, 'value': round(float(F(data['wis'])), 4)}
-                    for name, data in zip(('すべての売上で学習', 'フラグなしで学習'), scores, strict=True)]
+                    for name, data in zip(('全日で学習', '欠品の記録がない日だけで学習'), scores, strict=True)]
             a, b = scores
             frames.append({'value': len(frames) + 1, 'bars': bars, 'details': scores,
-                           'note': f'{history}・採点は{label}の{a["count"]}日。'
-                                   f'80%区間に入ったのは全件学習で{a["covered"]}日、'
-                                   f'除外ありで{b["covered"]}日。'
-                                   f'平均幅は順に{a["width"]}点と{b["width"]}点です。'})
+                           'note': f'{history}。採点したのは「{label}」に当たる{a["count"]}日です。'
+                                   f'実際の販売個数が80%予測区間に入ったのは、全日で学んだ予測で{a["covered"]}日、'
+                                   f'欠品の記録がない日だけで学んだ予測で{b["covered"]}日でした。'
+                                   f'区間の平均幅は順に{a["width"]}個、{b["width"]}個です。'})
     assert len(frames) == 6
     assert F(frames[3]['details'][1]['wis']) < F(frames[3]['details'][0]['wis'])
     assert F(frames[4]['details'][1]['wis']) > F(frames[4]['details'][0]['wis'])
