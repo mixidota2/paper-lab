@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 
+from gr4ad_author_overview import before_gr4ad_author_overview, gr4ad_author_overview_hash
 from oxygenrec_author_overview import before_oxygenrec_author_overview, oxygenrec_author_overview_hash
 from pinterest_author_overview import before_pinterest_author_overview, pinterest_author_overview_hash
 from hasterad_author_overview_revision import before_hasterad_author_overview
@@ -43,7 +44,8 @@ def catalog_summary_rows(root):
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
     if path not in PATHS:
         expected = pinterest_author_overview_hash(root, path, expected, algorithm)
-        return oxygenrec_author_overview_hash(root, path, expected, algorithm)
+        expected = oxygenrec_author_overview_hash(root, path, expected, algorithm)
+        return gr4ad_author_overview_hash(root, path, expected, algorithm)
     row = catalog_summary_rows(root)[path]
     assert expected == row['before'][algorithm], path
     if 'later' in row:
@@ -53,6 +55,7 @@ def catalog_summary_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_catalog_summary(root, path, current):
+    current = before_gr4ad_author_overview(root, path, current)
     current = before_oxygenrec_author_overview(root, path, current)
     current = before_pinterest_author_overview(root, path, current)
     current = before_common_threshold_author(root, path, current)

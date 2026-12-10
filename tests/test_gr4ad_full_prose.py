@@ -5,17 +5,20 @@ from random import Random
 import json, math, shutil, subprocess, sys
 from xml.etree import ElementTree as E
 import yaml
+from gr4ad_author_overview import before_gr4ad_author_overview, gr4ad_author_overview_hash
 from prose_preservation import before_gr4ad_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/gr4ad-ads-generative/'
 def both(name):
     now=(ROOT/(P+name)).read_bytes()
-    return now,before_gr4ad_full_prose(ROOT,P+name,now)
+    prior = before_gr4ad_author_overview(ROOT, P+name, now)
+    return now,before_gr4ad_full_prose(ROOT,P+name,prior)
 
 def test_gr4ad_overview_data_and_figure_values_are_unchanged(tmp_path):
     a,b=map(yaml.safe_load,both('lab.yaml'))
-    assert a['sections']['overview']==b['sections']['overview']
+    prior=yaml.safe_load(before_gr4ad_author_overview(ROOT, P+'lab.yaml', both('lab.yaml')[0]))
+    assert prior['sections']['overview']==b['sections']['overview']
     assert a['sections']['overview'] in (ROOT/(P+'README.md')).read_text()
     assert a['source_review']==b['source_review'] and a['verification']==b['verification']
     assert [x['path'] for x in a['figures']]==[x['path'] for x in b['figures']]
@@ -49,3 +52,33 @@ def test_gr4ad_local_precut_and_different_prefix_width_are_not_equivalent():
     assert D('1.07') < 1 + D('0.1826')
     signed=[math.log(.8/.2),math.log(.2/.8)]
     assert math.isclose(sum(signed)/2,0.) and sum(map(abs,signed))/2>1.
+
+def test_gr4ad_separates_revenue_and_serving_comparisons(tmp_path):
+    import pytest
+    from hashlib import sha256
+    from paper_lab.build import build
+
+    path=P+'lab.yaml'
+    raw=(ROOT/path).read_bytes()
+    prior=before_gr4ad_author_overview(ROOT, path, raw)
+    latest,old=map(yaml.safe_load, (raw,prior))
+    overview=latest['sections'].pop('overview')
+    old['sections'].pop('overview')
+    assert latest.pop('summary') != old.pop('summary')
+    assert latest==old
+    mechanism,final,variants=overview.split('\n\n')
+    assert all(phrase in mechanism for phrase in ('広告の価値','候補で共通する計算','候補の数'))
+    assert all(phrase in final for phrase in ('DLRMを使った配信方式より4.28%','OneRec-V2より117%','DLRMと直接比べていません','v3#S4.T1'))
+    assert all(phrase in variants for phrase in ('LazyARを加える前','4.32%','20%','4.28%','117%','比較試験の参加人数として示された数字ではありません'))
+    assert 'Lab' not in overview
+    for path in (P+'lab.yaml', P+'README.md'):
+        raw=(ROOT/path).read_bytes()
+        assert gr4ad_author_overview_hash(ROOT,path,sha256(before_gr4ad_author_overview(ROOT,path,raw)).hexdigest(),'sha256')==sha256(raw).hexdigest()
+        with pytest.raises(AssertionError):
+            before_gr4ad_author_overview(ROOT,path,raw+b'\n')
+    site=tmp_path/'site'
+    slug=P.split('/')[1]
+    assert len(build(root=ROOT,site_dir=site))==123
+    html=(site/'papers'/f'{slug}.html').read_text()
+    assert all(v in html for v in ('4.32%','4.28%','117%','id="overview"'))
+    assert (site/'downloads'/slug/'README.md').read_bytes()==(ROOT/P/'README.md').read_bytes()
