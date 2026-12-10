@@ -288,7 +288,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'tgr': ('CCFormer', '3.57%', 'BARGE', '0.60%', 'HiGR', '1.22%', 'TGR-Reason', '13.09%'),
         'sona-yandex-music': ('各群に15%', '7日間', '4.53%', '6.30%', 'Active Users', '教師を動かしません', '全利用者にはまだ展開していません'),
         'unir2-sequence-unify': ('5%', '2週間', '1.177%', '2.569%', 'OneLive', '推薦の全段階を置き換えた結果でもありません'),
-        'gatesid-coldstart-ranking': ('二つの表現', '2週間', '2.6%', '5.6%', '5ミリ秒未満'),
+        'gatesid-coldstart-ranking': ('二つの表現', '0.6297', '0.6306', '0.6516', '0.6541', '2週間', '2.6%', '5.6%', '5ミリ秒未満'),
         'icegr-baidu-intent-generative-retrieval': ('5億パラメータ', '最終結果に直接', '3.52%', '15.96%', '7.53%', '20%を対象', '商品表示1回あたり', '支払いの有無'),
         'ogr-once-generated-ranked': ('3%', '1週間', '1.120%', '本番の応答時間が約2.2倍速くなったという測定結果ではありません'),
         'sid-ope-hierarchy': ('KuaiRand', 'SNIPS', '0.155', '0.087', '同じ数のグループ'),
@@ -440,7 +440,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'ogr-once-generated-ranked',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar', 'pushdualgen-kuaishou'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar', 'pushdualgen-kuaishou', 'gatesid-coldstart-ranking'} else overview)
         assert live_overview.split('\n')[0] in text
         if slug == 'evaluation-choices-forecasting-leaderboard':
             from paper_result_overviews import before_reader_summary
