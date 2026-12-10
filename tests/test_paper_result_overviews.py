@@ -1,6 +1,7 @@
 """The article summaries report author evidence, not the Lab toy results."""
 from html import escape
 from pathlib import Path
+from igpo_author_overview import before_igpo_author_overview
 from apollo_author_overview import before_apollo_author_overview
 
 import yaml
@@ -174,6 +175,7 @@ EXPECT = {
     'igpo-huawei-inventory-grounded-search': (
         '14日間', '対照群', '各群500件ずつ', '計1,000件',
         '3.17%', '38.9%', '同時に加えた',
+        '4週間後', '3,000件', '30.6%から4.8%', '60.8%から15.2%', '49.4ミリ秒', '185.8ミリ秒',
     ),
 }
 
@@ -187,7 +189,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        latest_before = before_apollo_author_overview(ROOT, path, raw)
+        latest_before = before_igpo_author_overview(ROOT, path, raw)
+        latest_before = before_apollo_author_overview(ROOT, path, latest_before)
         latest_before = before_deepstock_traffic_author_overview(ROOT, path, latest_before)
         archived = before_reader_summary(ROOT, path, latest_before)
         archived = before_forecast_critic_reader_09(ROOT, path, archived)
@@ -208,7 +211,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
