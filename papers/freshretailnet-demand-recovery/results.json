@@ -1,0 +1,95 @@
+{
+  "kind": "synthetic",
+  "explorer": {
+    "default": 0,
+    "unit": "",
+    "label": "1は隠した時間、2は将来の比較、3は偏りの違い",
+    "metric": "絶対誤差を合計して実績の合計で割った割合（%）",
+    "frames": [
+      {
+        "value": 1,
+        "bars": [
+          {
+            "label": "隠した2時間の推定",
+            "value": 14.2857
+          }
+        ],
+        "note": "隠す前の販売が分かる2時間を採点しました。符号付きの誤差の割合は-14.29%です。"
+      },
+      {
+        "value": 2,
+        "bars": [
+          {
+            "label": "販売をそのまま使う",
+            "value": 47.2973
+          },
+          {
+            "label": "欠品した時間の値を補う",
+            "value": 5.4054
+          }
+        ],
+        "note": "翌日から7日先までのうち、架空の日中2点で欠品しなかった同じ6日を採点しました。"
+      },
+      {
+        "value": 3,
+        "bars": [
+          {
+            "label": "過大と過小が半々",
+            "value": 30.0
+          },
+          {
+            "label": "両方とも過小",
+            "value": 30.0
+          }
+        ],
+        "note": "2条件とも絶対誤差の割合は30%です。符号を残すと、一方は0%、もう一方は−30%です。"
+      }
+    ]
+  },
+  "mask_hidden_hours": [
+    0,
+    1
+  ],
+  "mask_observed_targets": [
+    8,
+    6
+  ],
+  "mask_wape_wpe": [
+    14.2857,
+    -14.2857
+  ],
+  "true_stockout_target": null,
+  "zero_at_available_kept": 0,
+  "estimate_at_stockout": 7,
+  "future_days": 7,
+  "future_days_scored": 6,
+  "scored_daily_targets": [
+    13,
+    13,
+    11,
+    12,
+    12,
+    13
+  ],
+  "raw_daily_forecast": 6.5,
+  "filled_daily_forecast": 12.0,
+  "raw_forecast_wape_wpe": [
+    47.2973,
+    -47.2973
+  ],
+  "filled_forecast_wape_wpe": [
+    5.4054,
+    -2.7027
+  ],
+  "same_wape_different_signs": [
+    [
+      30.0,
+      0.0
+    ],
+    [
+      30.0,
+      -30.0
+    ]
+  ],
+  "hours_per_day_in_example": 2
+}

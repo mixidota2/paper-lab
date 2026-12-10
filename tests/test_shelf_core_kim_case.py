@@ -18,7 +18,7 @@ def test_scoped_revision_reverses_exactly_and_preserves_claim_boundaries(tmp_pat
     with pytest.raises(AssertionError):
         before_shelf_core_kim_case(ROOT, PATH, raw + b'\n')
     assert shelf_core_kim_hash(ROOT, PATH, row['before']['blob'], 'blob') == row['after']['blob']
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 123
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
     html = (tmp_path / 'guides/shelf-decisions.html').read_text()
     assert html.count('id="core-kim-facing-transfer"') == 1
     assert 'href="#core-kim-facing-transfer"' in html
