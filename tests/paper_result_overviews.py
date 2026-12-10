@@ -2,6 +2,7 @@
 from hashlib import sha1, sha256
 import json
 
+from stockout_sales_units import before_stockout_sales_units, stockout_sales_units_hash
 from igpo_author_overview import before_igpo_author_overview, igpo_author_overview_hash
 from apollo_author_overview import before_apollo_author_overview, apollo_author_overview_hash
 from music_experiment_overlap import before_overlap, overlap_hash
@@ -211,6 +212,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_stockout_sales_units(root, path, raw)
     raw = before_igpo_author_overview(root, path, raw)
     raw = before_apollo_author_overview(root, path, raw)
     raw = before_linkedin_author_overview(root, path, raw)
@@ -262,7 +264,8 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         expected = uvr_author_overview_hash(root, path, expected, algorithm)
         expected = deepstock_traffic_author_overview_hash(root, path, expected, algorithm)
         reviewed = linkedin_author_overview_hash(root, path, expected, algorithm)
-        return apollo_author_overview_hash(root, path, reviewed, algorithm)
+        reviewed = apollo_author_overview_hash(root, path, reviewed, algorithm)
+        return stockout_sales_units_hash(root, path, reviewed, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
@@ -277,4 +280,5 @@ def paper_result_overview_hash(root, path, expected, algorithm):
     reviewed = bitemporal_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = orpr_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = deepstock_traffic_author_overview_hash(root, path, reviewed, algorithm)
-    return igpo_author_overview_hash(root, path, apollo_author_overview_hash(root, path, reviewed, algorithm), algorithm)
+    reviewed = igpo_author_overview_hash(root, path, apollo_author_overview_hash(root, path, reviewed, algorithm), algorithm)
+    return stockout_sales_units_hash(root, path, reviewed, algorithm)
