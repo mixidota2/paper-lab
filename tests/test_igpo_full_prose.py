@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from paper_lab.build import build
+from igpo_author_overview import before_igpo_author_overview, igpo_author_overview_hash
 from prose_preservation import before_grace_full_prose, before_uvr_full_prose, before_autolr_full_prose, before_traffic_value_full_prose, before_igpo_full_prose, igpo_full_prose_hash
 
 
@@ -58,12 +59,28 @@ def test_overview_only_changes_the_two_catalog_references(tmp_path):
     assert prior == old.replace('確認した在庫に該当候補が見つからない',
                              '検索で確認できた商品情報からは該当候補が見つからない').replace(
                              '検索時に在庫を調べる', '検索時に商品カタログを調べる')
-    assert new in (SOURCE / 'README.md').read_text()
+    updated = yaml.safe_load(raw)
+    preceding = yaml.safe_load(before_igpo_author_overview(ROOT, path, raw))
+    assert preceding['sections'].pop('overview') != updated['sections'].pop('overview')
+    assert preceding.pop('summary') != updated.pop('summary')
+    assert preceding == updated
+    readme_path = f'papers/{SLUG}/README.md'
+    readme = (ROOT / readme_path).read_bytes()
+    old_readme = before_igpo_author_overview(ROOT, readme_path, readme)
+    assert readme.decode().split('## 概要\n\n', 1)[1].split('\n\n## ', 1)[0] == new
+    assert readme.split(b'## ', 2)[2] == old_readme.split(b'## ', 2)[2]
+    for f, content in ((path, raw), (readme_path, readme)):
+        previous = before_igpo_author_overview(ROOT, f, content)
+        assert igpo_author_overview_hash(ROOT, f, hashlib.sha256(previous).hexdigest(), 'sha256') == hashlib.sha256(content).hexdigest()
+        with pytest.raises(AssertionError):
+            before_igpo_author_overview(ROOT, f, content + b'\n')
     build(ROOT, site_dir=tmp_path)
     html = (tmp_path / 'papers' / f'{SLUG}.html').read_text()
     section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
     assert all(p in section for p in new.split('\n\n'))
     assert 'Lab' not in new and '在庫' not in new
+    assert (tmp_path / 'downloads' / SLUG / 'README.md').read_bytes() == readme
+    assert yaml.safe_load(raw)['summary'] in (tmp_path / 'index.html').read_text()
 
 
 def test_wrong_selected_item_can_evade_both_error_rates(monkeypatch):

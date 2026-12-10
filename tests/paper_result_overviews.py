@@ -2,6 +2,7 @@
 from hashlib import sha1, sha256
 import json
 
+from igpo_author_overview import before_igpo_author_overview, igpo_author_overview_hash
 from apollo_author_overview import before_apollo_author_overview, apollo_author_overview_hash
 from music_experiment_overlap import before_overlap, overlap_hash
 from deepstock_traffic_author_overviews import (
@@ -210,6 +211,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_igpo_author_overview(root, path, raw)
     raw = before_apollo_author_overview(root, path, raw)
     raw = before_linkedin_author_overview(root, path, raw)
     raw = before_orpr_author_overview(root, path, raw)
@@ -275,4 +277,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
     reviewed = bitemporal_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = orpr_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = deepstock_traffic_author_overview_hash(root, path, reviewed, algorithm)
-    return apollo_author_overview_hash(root, path, reviewed, algorithm)
+    return igpo_author_overview_hash(root, path, apollo_author_overview_hash(root, path, reviewed, algorithm), algorithm)
