@@ -41,7 +41,7 @@ def catalog_summary_rows(root):
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
     if path not in PATHS:
-        return expected
+        return pinterest_author_overview_hash(root, path, expected, algorithm)
     row = catalog_summary_rows(root)[path]
     assert expected == row['before'][algorithm], path
     if 'later' in row:
