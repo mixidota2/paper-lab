@@ -21,7 +21,9 @@ def test_full_article_keeps_the_reviewed_overview_and_working_example():
     assert new['source_review']['pdf_version']==prior['source_review']['pdf_version']=='v2'
     assert new['source_review']['pdf_sha256']==prior['source_review']['pdf_sha256']
     assert [s['formula'] for s in new['teaching_figures'][1]['steps']]==[s['formula'] for s in prior['teaching_figures'][1]['steps']]
-    readme=before_pinterest_reader_full_prose(ROOT,P+'README.md',(ROOT/(P+'README.md')).read_bytes()).decode()
+    readme_path = P+'README.md'
+    readme = before_pinterest_reader_full_prose(ROOT, readme_path, before_catalog_summary(
+        ROOT, readme_path, (ROOT/readme_path).read_bytes())).decode()
     assert readme.count(new['sections']['overview'])==1
     for k,v in new['sections'].items():
         if k not in ('method','mapping','executable_understanding'):

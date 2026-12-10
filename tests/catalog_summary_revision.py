@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 
+from pinterest_author_overview import before_pinterest_author_overview, pinterest_author_overview_hash
 from hasterad_author_overview_revision import before_hasterad_author_overview
 from common_threshold_author_scope import before_common_threshold_author
 
@@ -40,16 +41,17 @@ def catalog_summary_rows(root):
 
 def catalog_summary_hash(root, path, expected, algorithm='sha256'):
     if path not in PATHS:
-        return expected
+        return pinterest_author_overview_hash(root, path, expected, algorithm)
     row = catalog_summary_rows(root)[path]
     assert expected == row['before'][algorithm], path
     if 'later' in row:
         assert row['later']['before'] == row['after'], path
-        return row['later']['after'][algorithm]
-    return row['after'][algorithm]
+        return pinterest_author_overview_hash(root, path, row['later']['after'][algorithm], algorithm)
+    return pinterest_author_overview_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_catalog_summary(root, path, current):
+    current = before_pinterest_author_overview(root, path, current)
     current = before_common_threshold_author(root, path, current)
     current = before_hasterad_author_overview(root, path, current)
     if path not in PATHS:

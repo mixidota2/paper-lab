@@ -48,7 +48,9 @@ def test_pinterest_exact_editorial_transition_leaves_numerical_output(tmp_path):
 
 def test_pinterest_article_keeps_the_two_controls_and_outcomes_separate():
     sec=yaml.safe_load((R/(P+'lab.yaml')).read_bytes())['sections']
-    assert all(s in sec['overview'] for s in ('無作為','しきい値','約40%','1.10%','85%減らしたのは別の群'))
+    assert all(s in sec['overview'] for s in ('それぞれ50%の確率','一部','無作為','しきい値','記録上の割り付けが一致','約40%','1.10%','85%減らしたのは別の群'))
+    assert '予測の差で判断する方式とは別' in sec['overview']
+    assert '保存件数が1.10%' in sec['overview']
     assert '0.43%' not in sec['overview'] and 'Lab' not in sec['overview']
     assert all(s in sec['evidence'] for s in ('64.4%','64.6%','1.10%','0.43%','件数（Volume）','分母が何かは載っていない','統計的に明確な差が出ていない'))
     assert (R/(P+'README.md')).read_text().count(sec['overview'])==1
