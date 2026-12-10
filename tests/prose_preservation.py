@@ -3881,17 +3881,52 @@ def t0_context_all_full_prose_hash(root,path,expected,algorithm='sha256'):
     if row is None:
         return expected
     assert expected==row['before'][algorithm],path
-    return row['after'][algorithm]
+    reviewed = t0_author_overview_row(root, path)
+    if reviewed is None:
+        return row['after'][algorithm]
+    assert reviewed['before'] == row['after'], path
+    return reviewed['after'][algorithm]
 
 def before_t0_context_all_full_prose(root,path,current):
     import base64,zlib
     row=t0_context_all_full_prose_for_path(root,path)
     if row is None:
         return current
+    current = before_t0_author_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest()==row['after']['sha256'],path
     prior=zlib.decompress(base64.b64decode(row['prior_zlib_b64'],validate=True))
     assert hashlib.sha256(prior).hexdigest()==row['before']['sha256'],path
     return prior
+
+
+
+T0_AUTHOR_OVERVIEW_PATHS = frozenset(
+    'papers/t0-tsfm-forecasting-with-context/' + name for name in ('README.md', 'lab.yaml')
+)
+
+
+def t0_author_overview_row(root, path):
+    if path not in T0_AUTHOR_OVERVIEW_PATHS:
+        return None
+    rows = json.loads((root/'tests/t0_author_overview_receipt.json').read_text())
+    assert rows.keys() == T0_AUTHOR_OVERVIEW_PATHS
+    return rows[path]
+
+
+def before_t0_author_overview(root, path, current):
+    row = t0_author_overview_row(root, path)
+    if row is None:
+        return current
+    def identity(raw):
+        return {'sha256': hashlib.sha256(raw).hexdigest(),
+                'blob': hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
+    assert identity(current) == row['after'], path
+    for change in reversed(row['changes']):
+        new = change['new'].encode()
+        assert current.count(new) == 1, path
+        current = current.replace(new, change['old'].encode(), 1)
+    assert identity(current) == row['before'], path
+    return current
 
 
 def flashvector_all_full_prose_for_path(root,path):
