@@ -21,6 +21,12 @@ def before_orpr_author_overview(root, path, data):
         return data
     row = _row(root, path)
     assert identities(data) == row['after'], path
+    if (review := row.get('source_review')) is not None:
+        assert identities(data) == review['after'], path
+        stamp = review['new'].encode()
+        assert data.count(stamp) == 1, path
+        data = data.replace(stamp, review['old'].encode(), 1)
+        assert identities(data) == review['before'], path
     if 'S2' in row:
         second = row['S2']['new'].encode()
         assert data.count(second) == 1, path

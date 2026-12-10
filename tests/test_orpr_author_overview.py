@@ -21,6 +21,12 @@ def test_orpr_distinguishes_simulated_cost_and_the_two_operational_comparisons(t
     assert 'ほかの候補の平均報酬を引きます' in toy and 'すべての報酬に同じ定数' in toy
     data['sections']['overview'] = old['sections']['overview']
     data['sections']['executable_understanding'] = old['sections']['executable_understanding']
+    review = data['source_review'].copy()
+    assert review['checked'] == '2026-12-10' and review['review_version'] == 'v2'
+    assert review['review_url'] == 'https://arxiv.org/html/2512.19001v2'
+    for key in ('checked', 'scope', 'review_url', 'review_version'):
+        data['source_review'].pop(key)
+    assert '著者の実験を再現したわけではありません' in review['scope']
     assert data == old
     _, offline, same_month, previous_year = overview.split('\n\n')
     assert all(s in offline for s in ('5,319商品', '需要予測をそろえて', '3,491', '3,153', '3,000', '手本にした方式より高く'))
@@ -32,6 +38,7 @@ def test_orpr_distinguishes_simulated_cost_and_the_two_operational_comparisons(t
     site = tmp_path / 'site'
     build(root=ROOT, site_dir=site)
     html = (site / 'papers' / f'{SLUG}.html').read_text()
+    assert '一次資料の確認：2026-12-10' in html and review['scope'] in html
     assert all(s in html for s in ('18.35ポイント', '29.95%', '手本にした方式より高く'))
     for name, raw in papers.items():
         assert (site / 'downloads' / SLUG / name).read_bytes() == raw
