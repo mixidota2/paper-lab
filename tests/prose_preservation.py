@@ -1,3 +1,4 @@
+from gatesid_author_overview import before_gatesid_author_overview, gatesid_author_overview_hash
 """Translate only exact old identities of the listed prose revisions."""
 from pushdualgen_author_overview import before_pushdualgen_author_overview, pushdualgen_author_overview_hash
 from hgenpush_author_overview import before_hgenpush_author_overview, hgenpush_author_overview_hash
@@ -2529,13 +2530,14 @@ def gatesid_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return gatesid_author_overview_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_gatesid_full_prose(root, path, current):
     row = gatesid_full_prose_row(root, path)
     if row is None:
         return current
+    current = before_gatesid_author_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):
