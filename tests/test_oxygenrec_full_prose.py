@@ -7,17 +7,21 @@ import sys
 import xml.etree.ElementTree as ET
 import yaml
 from overview_predicate_revisions import before_overview_predicate_revision
+from oxygenrec_author_overview import before_oxygenrec_author_overview, oxygenrec_author_overview_hash
 from prose_preservation import before_oxygenrec_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
 P='papers/oxygenrec-v2-idgr/'
 def files(name):
     current=(ROOT/(P+name)).read_bytes()
-    return current,before_oxygenrec_full_prose(ROOT,P+name,current)
+    prior = before_oxygenrec_author_overview(ROOT, P+name, current)
+    return current,before_oxygenrec_full_prose(ROOT,P+name,prior)
 
 def test_oxygenrec_primary_overview_and_reported_figures_preserved():
     new,old=map(yaml.safe_load,files('lab.yaml'))
-    earlier = yaml.safe_load(before_overview_predicate_revision(ROOT, P+'lab.yaml', files('lab.yaml')[0]))
+    path = P+'lab.yaml'
+    prior = before_oxygenrec_author_overview(ROOT, path, files('lab.yaml')[0])
+    earlier = yaml.safe_load(before_overview_predicate_revision(ROOT, path, prior))
     assert earlier['sections']['overview']==old['sections']['overview']
     assert new['sections']['overview'] in (ROOT/P/'README.md').read_text()
     for key in ('source_review','verification','urls'):
@@ -71,3 +75,33 @@ def test_oxygenrec_teacher_figure_fits_and_describes_no_inference_future():
     for node in data.findall('.//'+ns+'text'):
         width=sum(1 if ord(c)>255 else .59 for c in node.text)*int(node.get('font-size'))
         assert int(node.get('x'))+width<440
+
+def test_latest_oxygenrec_overview_separates_offline_and_online(tmp_path):
+    import pytest
+    from hashlib import sha256
+    from paper_lab.build import build
+
+    raw=(ROOT/P/'lab.yaml').read_bytes()
+    prior=before_oxygenrec_author_overview(ROOT,P+'lab.yaml',raw)
+    new,old=map(yaml.safe_load,(raw,prior))
+    overview=new['sections'].pop('overview')
+    old['sections'].pop('overview')
+    assert new.pop('summary') != old.pop('summary')
+    assert new==old
+    mechanism, logged, online=overview.split('\n\n')
+    assert '後の行動をモデルに渡しません' in mechanism
+    assert all(word in logged for word in ('1か月分','翌日','4.62%','5.54%','5.64%','33.76%','33.89%','下回りました'))
+    assert all(word in online for word in ('6つの配信面','当時使っていたモデル','5〜8日間','1.61〜4.44%','4.25%','2.34%','p=0.23','当てはめることはできません'))
+    assert 'Lab' not in overview
+    for path in (P+'lab.yaml',P+'README.md'):
+        current=(ROOT/path).read_bytes()
+        before=before_oxygenrec_author_overview(ROOT,path,current)
+        assert oxygenrec_author_overview_hash(ROOT,path,sha256(before).hexdigest(),'sha256')==sha256(current).hexdigest()
+        with pytest.raises(AssertionError):
+            before_oxygenrec_author_overview(ROOT,path,current+b'\n')
+    site=tmp_path/'site'
+    slug=P.split('/')[1]
+    assert len(build(root=ROOT,site_dir=site))==123
+    article=(site/'papers'/f'{slug}.html').read_text()
+    assert all(phrase in article for phrase in ('OxygenREC-v2で5.64%','取引総額が4.25%増え','p=0.23','id="overview"'))
+    assert (site/'downloads'/slug/'README.md').read_bytes()==(ROOT/P/'README.md').read_bytes()

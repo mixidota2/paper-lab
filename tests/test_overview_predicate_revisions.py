@@ -52,7 +52,7 @@ def test_only_overview_changed_and_readme_shows_same_paper_summary(prefix):
     earlier, overview = (d['sections'].pop('overview') for d in (old, new))
     assert old == new
     readme = prefix+'README.md'
-    assert before_paper_result_overview(ROOT, readme, (ROOT/readme).read_bytes()).decode().count(overview)==1
+    assert before_catalog_summary(ROOT, readme, before_paper_result_overview(ROOT, readme, (ROOT/readme).read_bytes())).decode().count(overview)==1
 
     def values(s):
         # OxygenREC-v2 is a model name rather than a measurement.
