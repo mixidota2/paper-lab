@@ -307,7 +307,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'hgenpush-kuaishou-heterogeneous-push-gr': ('投稿者の動画を探します','予備の順位付けを経ず','39.15%','0.181%','5%水準で有意な差がありませんでした'),
         'lige-gr-meta-listwise': ('7日間','1.14%','0.72%','0.52%減','別々の比較です'),
         'oxygenrec-v2-idgr': ('将来の行動を入力しません','6つの配信面','1.61〜4.44%','4.25%','配信時の他の推薦処理まで取り除いたわけではありません'),
-        'pushdualgen-kuaishou': ('14日間','15%を二群に等分','64.46%から69.94%','0.053%から0.033%','文面生成だけの効果ではありません'),
+        'pushdualgen-kuaishou': ('14日間','15%を二群に等分','64.46%から69.94%','0.053%から0.033%','42.2%','36.6%','説明文を通知に表示することだけの効果も、この比較からは分かりません'),
         'agenttether-repair': ('最初に失敗した83件','39件','49件','失敗した課題も3件','全課題に対する成功率ではありません'),
         'scaffold-effects-gaia': ('5つのモデル','3回の試行','最大28ポイント','全モデルの平均ではない'),
         'harness-bench': ('初版の表2','106課題と8モデル','76.2点','52.4点','23.8ポイント'),
@@ -440,7 +440,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'ogr-once-generated-ranked',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar', 'pushdualgen-kuaishou'} else overview)
         assert live_overview.split('\n')[0] in text
         if slug == 'evaluation-choices-forecasting-leaderboard':
             from paper_result_overviews import before_reader_summary

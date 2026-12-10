@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import yaml
+from pushdualgen_author_overview import before_pushdualgen_author_overview
 from prose_preservation import before_pushdualgen_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,8 +15,10 @@ def data(n):
     return current,before_pushdualgen_full_prose(ROOT,P+n,current)
 
 def test_pushdualgen_paper_summary_boundary_and_values():
-    new,old=map(yaml.safe_load,data('lab.yaml'))
-    assert new['sections']['overview']==old['sections']['overview']
+    raw, historical = data('lab.yaml')
+    prior = before_pushdualgen_author_overview(ROOT, P + 'lab.yaml', raw)
+    new, old = yaml.safe_load(raw), yaml.safe_load(historical)
+    assert yaml.safe_load(prior)['sections']['overview'] == old['sections']['overview']
     assert new['sections']['overview'] in (ROOT/P/'README.md').read_text()
     assert new['source_review']==old['source_review']
     assert new['verification']==old['verification']
