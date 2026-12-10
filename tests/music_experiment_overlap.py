@@ -2,6 +2,8 @@
 import hashlib
 import json
 
+from gryphon_author_overview import before_gryphon_author_overview, gryphon_author_overview_hash
+
 
 def identities(raw):
     return {
@@ -17,6 +19,7 @@ def row_for(root, path):
 
 
 def before_overlap(root, path, raw):
+    raw = before_gryphon_author_overview(root, path, raw)
     row = row_for(root, path)
     if row is None:
         return raw
@@ -33,4 +36,4 @@ def overlap_hash(root, path, expected, algorithm):
     if row is None:
         return expected
     assert expected == row["before"][algorithm], path
-    return row["after"][algorithm]
+    return gryphon_author_overview_hash(root, path, row["after"][algorithm], algorithm)

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 import yaml
 
+from commerce_author_overview import before_commerce_author_overview
 from prose_preservation import before_varg_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,7 +18,10 @@ def files(name):
 
 def test_varg_primary_overview_formulas_and_scopes():
     new,old=map(yaml.safe_load,files('lab.yaml'))
-    assert new['sections']['overview']==old['sections']['overview']
+    path=P+'lab.yaml'
+    prior=yaml.safe_load(before_commerce_author_overview(ROOT,path,(ROOT/path).read_bytes()))
+    assert old['sections']['overview']==prior['sections']['overview']
+    assert new['sections']['overview']!=prior['sections']['overview']
     assert new['sections']['overview'] in (ROOT/P/'README.md').read_text()
     assert new['source_review']==old['source_review']
     assert new['verification']==old['verification']

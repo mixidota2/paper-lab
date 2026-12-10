@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import yaml
+from commerce_author_overview import before_commerce_author_overview
 from prose_preservation import before_spotify_causal_full_prose
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX='papers/spotify-incremental-recommendation-causal/'
@@ -14,7 +15,10 @@ def pair(name):
 
 def test_overview_and_figure_layout_stay_separate_and_intact():
     old,new=map(yaml.safe_load,pair('lab.yaml'))
-    assert old['sections']['overview']==new['sections']['overview']
+    path=PREFIX+'lab.yaml'
+    prior=yaml.safe_load(before_commerce_author_overview(ROOT,path,(ROOT/path).read_bytes()))
+    assert old['sections']['overview']==prior['sections']['overview']
+    assert new['sections']['overview']!=prior['sections']['overview']
     assert pair('README.md')[1].count(new['sections']['overview'].encode())==1
     assert old['verification']==new['verification']
     for a,b in zip(old['teaching_figures'],new['teaching_figures'],strict=True):
