@@ -1,4 +1,5 @@
 """Translate only exact old identities of the listed prose revisions."""
+from hgenpush_author_overview import before_hgenpush_author_overview, hgenpush_author_overview_hash
 from commerce_author_overview import before_commerce_author_overview, commerce_author_overview_hash
 from music_experiment_overlap import before_overlap, overlap_hash
 from bridging_summary_scope import before_summary as before_bridging_summary, summary_hash as bridging_summary_hash
@@ -2697,13 +2698,14 @@ def hgenpush_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    return hgenpush_author_overview_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_hgenpush_full_prose(root, path, current):
     row = hgenpush_full_prose_row(root, path)
     if row is None:
         return current
+    current = before_hgenpush_author_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)
     for start, stop, prior in reversed(row['prior_spans']):

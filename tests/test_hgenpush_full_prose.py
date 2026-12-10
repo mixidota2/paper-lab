@@ -7,6 +7,7 @@ import sys
 
 import yaml
 
+from hgenpush_author_overview import before_hgenpush_author_overview
 from prose_preservation import before_hgenpush_full_prose
 
 
@@ -17,7 +18,7 @@ PREFIX = 'papers/hgenpush-kuaishou-heterogeneous-push-gr/'
 def pair(name):
     path = PREFIX + name
     raw = (ROOT / path).read_bytes()
-    return before_hgenpush_full_prose(ROOT, path, raw), raw
+    return before_hgenpush_full_prose(ROOT, path, raw), before_hgenpush_author_overview(ROOT, path, raw)
 
 
 def test_hgenpush_paper_overview_keeps_the_original_summary():

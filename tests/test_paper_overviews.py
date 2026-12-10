@@ -304,7 +304,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'sidscope-diagnostics': ('0.976','0.900','0.083','−0.564から0.205','本番でのA/Bテストはありません','NDCG@20','6.4%','3.4%','探索記録が分母'),
         'understanding-sids-isd': ('32.2%','0.0295','0.0387','31.2%','IDを作り直す方法ではありません'),
         'varg-tmall-value-generative-retrieval': ('予備順位付けを通さず','20%','14日間','1.45%','0.22%','6.39%から6.44%','30.88%から36.35%'),
-        'hgenpush-kuaishou-heterogeneous-push-gr': ('投稿者の動画を探す','予備の順位付けを経ず','0.181%','統計的に有意ではありませんでした'),
+        'hgenpush-kuaishou-heterogeneous-push-gr': ('投稿者の動画を探します','予備の順位付けを経ず','39.15%','0.181%','5%水準で有意な差がありませんでした'),
         'lige-gr-meta-listwise': ('7日間','1.14%','0.72%','0.52%減','別々の比較です'),
         'oxygenrec-v2-idgr': ('将来の行動を入力しません','6つの配信面','1.61〜4.44%','4.25%','配信時の他の推薦処理まで取り除いたわけではありません'),
         'pushdualgen-kuaishou': ('14日間','15%を二群に等分','64.46%から69.94%','0.053%から0.033%','文面生成だけの効果ではありません'),
@@ -335,7 +335,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
     }
     from deepstock_traffic_author_overviews import PATHS as followup_revisions
     from paper_result_overviews import PATHS as paper_result_revisions
-    exact_later_revisions = paper_result_revisions | followup_revisions
+    from hgenpush_author_overview import PATHS as hgenpush_revisions
+    exact_later_revisions = paper_result_revisions | followup_revisions | hgenpush_revisions
 
     revised = json.loads((ROOT / 'tests/shelf_comparison_overview_receipt.json').read_text())
     assert set(revised) == {'papers/whole-foods-shelf/lab.yaml', 'papers/storewide-shelf-decomposition/lab.yaml'}
