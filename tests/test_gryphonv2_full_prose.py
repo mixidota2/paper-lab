@@ -4,6 +4,7 @@ from pathlib import Path
 import json, shutil, subprocess, sys
 from xml.etree import ElementTree as E
 import yaml
+from gryphon_author_overview import before_gryphon_author_overview
 from prose_preservation import before_gryphonv2_full_prose
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,7 +16,10 @@ def raw(n):
 
 def test_gryphonv2_preserves_author_overview_figure_values_and_toy(tmp_path):
     a,b=map(yaml.safe_load,raw('lab.yaml'))
-    assert a['sections']['overview']==b['sections']['overview']
+    path=P+'lab.yaml'
+    prior=yaml.safe_load(before_gryphon_author_overview(ROOT,path,(ROOT/path).read_bytes()))
+    assert prior['sections']['overview']==b['sections']['overview']
+    assert a['sections']['overview']!=prior['sections']['overview']
     assert a['source_review']==b['source_review'] and a['verification']==b['verification']
     assert [x['path'] for x in a['figures']]==[x['path'] for x in b['figures']]
     for n in [x['path'] for x in a['figures']]:

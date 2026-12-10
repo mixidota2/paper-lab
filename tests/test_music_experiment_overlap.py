@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from gryphon_author_overview import before_gryphon_author_overview
 from music_experiment_overlap import before_overlap, identities, overlap_hash
 
 
@@ -24,7 +25,8 @@ def test_experiment_overlap_changes_only_evidence_and_its_reader_copy():
         with pytest.raises(AssertionError):
             before_overlap(ROOT, path, data + b"\n")
         if path.endswith("lab.yaml"):
-            old, new = (yaml.safe_load(raw) for raw in (prior, data))
+            overlap_stage = before_gryphon_author_overview(ROOT, path, data)
+            old, new = map(yaml.safe_load, (prior, overlap_stage))
             assert old["sections"].pop("evidence") != new["sections"].pop("evidence")
             assert old == new
 
