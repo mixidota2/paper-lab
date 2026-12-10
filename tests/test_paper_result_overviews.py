@@ -1,6 +1,7 @@
 """The article summaries report author evidence, not the Lab toy results."""
 from html import escape
 from pathlib import Path
+from apollo_author_overview import before_apollo_author_overview
 
 import yaml
 
@@ -133,7 +134,8 @@ EXPECT = {
     ),
     'apollopfn': (
         'モデルの重みは更新しません', '12条件中11条件', '約5.7%', 'TabPFN-TS',
-        '2.088', '2.599', '1.275と1.251', '発注に使うと在庫が改善するかは調べていません',
+        '2.088', '2.599', '1.275', '1.251', '10条件のうち3条件', '0.110から0.106',
+        '0.135から0.126', '販促による増収や発注費用の削減ではありません',
     ),
     'contextual-deconvolution': (
         '在庫シミュレーション', '同じ販促予定', '補充にかかる時間は7日', '1個10ドル',
@@ -185,7 +187,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        latest_before = before_deepstock_traffic_author_overview(ROOT, path, raw)
+        latest_before = before_apollo_author_overview(ROOT, path, raw)
+        latest_before = before_deepstock_traffic_author_overview(ROOT, path, latest_before)
         archived = before_reader_summary(ROOT, path, latest_before)
         archived = before_forecast_critic_reader_09(ROOT, path, archived)
         after, before = map(yaml.safe_load, (before_overlap(ROOT, path, archived), prior))
@@ -205,7 +208,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
