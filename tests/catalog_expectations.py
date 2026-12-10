@@ -27,6 +27,6 @@ assert TRACE not in EXISTING
 
 def assert_catalog(ids):
     actual = list(ids)
-    assert len(actual) == len(set(actual)) == 123
+    assert len(actual) == len(set(actual)) == 124
     assert set(CURRENT['ids']) == EXISTING | {TRACE}
-    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales'}, 'Existing main Labs must remain; EpiSEM and deletion-cost Labs coexist'
+    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery'}, 'Existing main Labs must remain; EpiSEM and deletion-cost Labs coexist'

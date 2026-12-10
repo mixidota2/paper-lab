@@ -50,7 +50,7 @@ def test_downloads_distinguish_actual_results_and_the_teaching_example():
 def test_downloads_reachable_on_rendered_site(tmp_path):
     from paper_lab.build import build
     slug = 'switch-hurdle-intermittent-demand'
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 123
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
     assert f'href="papers/{slug}.html"' in (tmp_path / 'index.html').read_text()
     article = (tmp_path / 'papers' / f'{slug}.html').read_text()
     for phrase in ('0.6307','0.6403','1個以上の各数量の確率','各割合の分母は、その数量区分に入った入力数'):

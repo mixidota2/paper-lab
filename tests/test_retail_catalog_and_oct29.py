@@ -24,7 +24,7 @@ def previous(path):
 
 def test_retail_summaries_change_exactly_the_top_level_summary(tmp_path):
     site = tmp_path/'site'
-    assert len(build(root=ROOT, site_dir=site)) == 123
+    assert len(build(root=ROOT, site_dir=site)) == 124
     index = (site/'index.html').read_text()
     numbers = (
         ('最適方策の2倍から約1.58倍','累積需要の確率'),

@@ -33,7 +33,7 @@ def test_guide_retains_fixed_counts_and_labels_non_field_evidence(tmp_path):
     assert shelf_joint_exposure_hash(ROOT, PATH, receipt_['before']['blob'], 'blob') == receipt_['after']['blob']
     with pytest.raises(AssertionError):
         before_shelf_joint_exposure(ROOT, PATH, data + b'\n')
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 123
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
     html = (tmp_path / 'guides/store-layout-fixed-counts.html').read_text()
     assert 'href="#substitute-joint-exposure"' in html
     section = re.search(r'<span id="substitute-joint-exposure"></span>(.*?)どの条件を守るかで、比べる解法を変える', html, re.S)[1]

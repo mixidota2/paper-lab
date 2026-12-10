@@ -40,7 +40,7 @@ def test_only_public_author_overview_and_readme_lead(tmp_path):
     marker = '## 配布ファイル'.encode()
     assert before_article(ROOT,path,readme).split(marker,1)[1] == before_remaining(ROOT,path,readme).split(marker,1)[1]
     site = tmp_path / 'site'
-    assert len(build(root=ROOT,site_dir=site)) == 123
+    assert len(build(root=ROOT,site_dir=site)) == 124
     assert f'href="papers/{SLUG}.html"' in (site/'index.html').read_text()
     page = (site/'papers'/f'{SLUG}.html').read_text()
     assert '不合格だった後続段階の72.9%' in page

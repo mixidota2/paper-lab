@@ -101,7 +101,7 @@ def test_latest_oxygenrec_overview_separates_offline_and_online(tmp_path):
             before_oxygenrec_author_overview(ROOT,path,current+b'\n')
     site=tmp_path/'site'
     slug=P.split('/')[1]
-    assert len(build(root=ROOT,site_dir=site))==123
+    assert len(build(root=ROOT,site_dir=site))==124
     article=(site/'papers'/f'{slug}.html').read_text()
     assert all(phrase in article for phrase in ('OxygenREC-v2で5.64%','取引総額が4.25%増え','p=0.23','id="overview"'))
     assert (site/'downloads'/slug/'README.md').read_bytes()==(ROOT/P/'README.md').read_bytes()
