@@ -51,6 +51,9 @@ def test_orpr_math_data_and_canonical_overview_did_not_change():
     assert a['sections']['overview'] == prior['sections'].pop('overview')
     b['sections'].pop('overview')
     assert b['sections'].pop('executable_understanding') != prior['sections'].pop('executable_understanding')
+    for key in ('checked', 'scope', 'review_url', 'review_version'):
+        assert key not in prior['source_review']
+        b['source_review'].pop(key)
     assert b == prior
     readme = (ROOT/PREFIX/'README.md').read_text()
     assert readme.split('## 論文の概要\n\n',1)[1].split('\n\n## 補充量',1)[0] == overview
