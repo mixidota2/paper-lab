@@ -24,7 +24,10 @@ def joint_price_replenishment_hash(root, path, expected, algorithm):
     after = row['after'][algorithm]
     extension = kraft_heinz_receipt(root)
     assert after == extension['before'][algorithm], path
-    return extension['after'][algorithm]
+    after = extension['after'][algorithm]
+    cutoff = order_time_inventory_receipt(root)
+    assert after == cutoff['before'][algorithm], path
+    return cutoff['after'][algorithm]
 
 
 def before_joint_price_replenishment(root, path, raw):
@@ -49,7 +52,26 @@ def kraft_heinz_receipt(root):
 def before_kraft_heinz_pilot(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_order_time_inventory(root, path, raw)
     row = kraft_heinz_receipt(root)
+    assert ids(raw) == row['after'], path
+    block = row['insertion'].encode()
+    assert raw.count(block) == 1, path
+    prior = raw.replace(block, b'', 1)
+    assert ids(prior) == row['before'], path
+    return prior
+
+
+def order_time_inventory_receipt(root):
+    row = json.loads((root / 'tests/order_time_inventory_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_order_time_inventory(root, path, raw):
+    if path != PATH:
+        return raw
+    row = order_time_inventory_receipt(root)
     assert ids(raw) == row['after'], path
     block = row['insertion'].encode()
     assert raw.count(block) == 1, path
