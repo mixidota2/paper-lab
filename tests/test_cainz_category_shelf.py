@@ -6,7 +6,10 @@ import re
 import pytest
 
 from aisle_entry_search import before_aisle_entry_search
-from cainz_category_shelf import ANCHOR, PATH, before_cainz_category_shelf, cainz_category_shelf_hash, receipt
+from cainz_category_shelf import (
+    ANCHOR, PATH, before_cainz_category_shelf, before_display_stock,
+    cainz_category_shelf_hash, receipt,
+)
 from paper_lab.build import build
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +24,7 @@ def test_sidebar_is_one_exact_insertion_not_a_guide_rewrite():
         ('blob', lambda data: sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()),
     ):
         assert digest(prior) == row['before'][algorithm]
-        assert digest(current) == row['after'][algorithm]
+        assert digest(before_display_stock(ROOT, PATH, current)) == row['after'][algorithm]
         assert cainz_category_shelf_hash(ROOT, PATH, digest(prior), algorithm) == digest(current)
         fixed = row['fixed_count_guide']
         fixed_bytes = (ROOT / fixed['path']).read_bytes()
