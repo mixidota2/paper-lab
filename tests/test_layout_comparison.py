@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from cainz_category_shelf import before_cainz_category_shelf
 from layout_comparison_revision import PATHS, before_layout_comparison, comparisons, layout_comparison_hash
 from paper_lab.build import build
 
@@ -14,7 +15,7 @@ def test_reading_additions_reconstruct_the_reviewed_old_files():
     rows=comparisons(ROOT)
     assert rows.keys()==PATHS
     for path in PATHS:
-        current=(ROOT/path).read_bytes()
+        current=before_cainz_category_shelf(ROOT, path, (ROOT/path).read_bytes())
         prior=before_layout_comparison(ROOT,path,current)
         assert layout_comparison_hash(ROOT,path,sha256(prior).hexdigest(),'sha256')==sha256(current).hexdigest()
         with pytest.raises(AssertionError):

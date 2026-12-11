@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from cainz_category_shelf import before_cainz_category_shelf
 from layout_comparison_revision import before_layout_comparison
 from field_reading_revision import before_field_reading
 from prose_preservation import (
@@ -29,7 +30,7 @@ def test_exact_after_and_reverse_preserve_historical_bytes(path):
     current=(ROOT/path).read_bytes()
     previous=before_lab_public_guide(ROOT,path,current)
     prior_current = before_replenishment_benchmark_guide(ROOT, path, current)
-    prior_copy = before_layout_comparison(ROOT, path, before_readme_catalog_122(ROOT, path, prior_current))
+    prior_copy = before_layout_comparison(ROOT, path, before_readme_catalog_122(ROOT, path, before_cainz_category_shelf(ROOT, path, prior_current)))
     previous_guide = before_field_reading(ROOT, path, prior_copy)
     before_akella = before_store_layout_akella(ROOT, path, previous_guide)
     assert identities(before_shelf_prelaunch_revision(ROOT,path,before_akella))==rows[path]['after']
