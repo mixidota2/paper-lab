@@ -273,6 +273,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = t0_context_all_full_prose_hash(root, path, expected, algorithm)
     expected = placement_and_vn2_asset_prose_hash(root, path, expected, algorithm)
     expected = flashvector_all_full_prose_hash(root, path, expected, algorithm)
+    from flashvector_author_overview import flashvector_author_overview_hash
+    expected = flashvector_author_overview_hash(root, path, expected, algorithm)
     expected = ono_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = sparse_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = sparse_inspection_full_prose_hash(root, path, expected, algorithm)
@@ -3960,6 +3962,8 @@ def before_flashvector_all_full_prose(root,path,current):
     row=flashvector_all_full_prose_for_path(root,path)
     if row is None:
         return current
+    from flashvector_author_overview import before_flashvector_author_overview
+    current = before_flashvector_author_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest()==row['after']['sha256'],path
     prior=zlib.decompress(base64.b64decode(row['prior_zlib_b64'],validate=True))
     assert hashlib.sha256(prior).hexdigest()==row['before']['sha256'],path
