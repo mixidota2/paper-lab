@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 import pytest
+from cainz_category_shelf import before_cainz_category_shelf
 from layout_comparison_revision import before_layout_comparison
 from field_reading_revision import before_field_reading
 
@@ -15,7 +16,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def test_exact_insertion_has_unchanged_evidence_and_known_identity():
     row=receipt(ROOT)
-    prior_copy=before_layout_comparison(ROOT,PATH,(ROOT/PATH).read_bytes())
+    prior_copy=before_layout_comparison(ROOT,PATH,before_cainz_category_shelf(ROOT, PATH, (ROOT/PATH).read_bytes()))
     actual=before_field_reading(ROOT,PATH,prior_copy)
     prior=before_shelf_prelaunch_revision(ROOT,PATH,actual)
     def identity(data):

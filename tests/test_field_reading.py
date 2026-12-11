@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 
 import pytest
+from cainz_category_shelf import before_cainz_category_shelf
 from layout_comparison_revision import before_layout_comparison
 import yaml
 
@@ -18,7 +19,7 @@ def test_field_reading_reconstructs_exact_previous_files():
     rows = receipts(ROOT)
     assert rows.keys() == PATHS
     for path in PATHS:
-        current = before_layout_comparison(ROOT,path,(ROOT/path).read_bytes())
+        current = before_layout_comparison(ROOT,path,before_cainz_category_shelf(ROOT, path, (ROOT/path).read_bytes()))
         old = before_field_reading(ROOT,path,current)
         assert old == subprocess.check_output(['git','show',f'{BASE}:{path}'],cwd=ROOT)
         for alg, calc in (('sha256',lambda b:sha256(b).hexdigest()),
