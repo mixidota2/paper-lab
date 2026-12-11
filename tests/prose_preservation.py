@@ -313,7 +313,9 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = paper_result_overview_hash(root, path, expected, algorithm)
     from forecast_critic_reader_09 import forecast_critic_reader_09_hash
     expected = readme_catalog_122_hash(root, path, expected, algorithm)
-    return forecast_critic_reader_09_hash(root, path, expected, algorithm)
+    from exaone_retail_reader import exaone_retail_reader_hash
+    expected = forecast_critic_reader_09_hash(root, path, expected, algorithm)
+    return exaone_retail_reader_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):
