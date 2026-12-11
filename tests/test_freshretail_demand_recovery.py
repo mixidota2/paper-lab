@@ -58,7 +58,13 @@ class Recovery(unittest.TestCase):
         assert 'Lab' not in overview and '人工例' not in overview
         assert [x['id'] for x in lab.teaching_figures]==['two-tasks','tft-figure']
         method=(root/'method.md').read_text()
-        for text in ('2024年6月26日','予測期間の販売を入力から外し','時までの欠品時間数','863品目','865品目','再現するかは検証していません'):
+        for text in ('2024年6月26日','予測期間の販売を入力から外し','時までの欠品時間数','863品目','865品目','再現できるかは検証していません'):
+            assert text in method
+        for text in ('hours_stock_status` が1の時間の販売値を欠損',
+                     '1を欠品、0を在庫あり','論文の式とは1と0の意味が逆',
+                     '6時台から21時台までの16時間で、22時台は含みません',
+                     'この処理で論文の表2を計算したかは確認していません',
+                     '/latent_demand_recovery/exp/data/generate_data.py#L58-L74'):
             assert text in method
         assert 'GPVAE' in lab.sections['evidence'] and '56.08%' in lab.sections['evidence'] and '55.36%' in lab.sections['evidence']
 
