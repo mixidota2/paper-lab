@@ -308,6 +308,17 @@ Vogelほか（2021）は英国Iceland Foodsで介入3店と対照3店を選び�
 
 著者は売上だけでなく、予告なしの売場確認と店員への聞き取りで、冷蔵ケースの空きや、部門をまたぐ補充の難しさも調べました。同様の試験を行うなら、担当者は店ごとの陳列場所、実際に売場へ出した期間、欠品した時間を販売数と別に記録します。施策を予定どおり実施できたかと、販売数が変わったかを分けて判断できます。
 
+<span id="reynolds-aisle-order"></span>
+### Walmartでは、使い捨て食器の棚を店ごとに並べ替えた
+
+[Walmart Data Venturesの事例](https://www.walmartdataventures.com/content/walmartdataventures/en_us/insights/articles/reynolds-aisle-trajectory-change.html)では、ReynoldsとWalmartの担当者が使い捨て食器の売上の落ち込みを調べました。担当者は購入記録を使って、同じ会計で買われやすい商品群や、代わりに買われる商品を調べています。客への調査では、どんな場面で買うかと、品ぞろえや買い物で困ることを聞きました。商品群ごとの売れ方を比べると、パーティー用のカップはこのカテゴリのほかの商品群より振るわず、前年を下回る年が続いていました。
+
+そこでReynoldsは、一緒に買われやすい商品群を近くに置くよう提案しました。棚がどちらから始まるかは店ごとに異なるため、店舗別の棚のデータで主通路からの向きを調べ、パーティー用のカップなどを主通路に近い側に置く案を作りました。Walmartは棚の並べ方を変更した後、パーティー用のカップの売上が変更後26週で前年同期より21%増えたと報告しています。[Walmartの結果図](https://www.walmartdataventures.com/content/dam/walmartdataventures/images/inspire/25/casestudies/reynolds/reynolds-partycups.png)には、別の52週の集計では前年比10%増とあります。26週と52週は集計の長さが違います。前年比を引き算しても、棚の変更だけの効果は求められません。
+
+この21%はカップの売上の前年比です。店舗全体の売上や粗利が21%増えたわけではありません。当事者の資料は対象店舗数、集計の具体的な日付、変更しなかった比較店、価格や販促をそろえたかを示していません。主通路への近さや隣接商品だけで売上が何%変わるかは分かりません。棚の本数を固定した試験かどうかも確認できません。
+
+自店で試すなら、同じ会計に入る商品から隣り合わせの候補を作れます。ただし、一緒に買われていたという記録は、近くに置くと購入が増える証拠ではありません。店ごとに入口からの向きを確かめ、並べ替えた店と並べ替えなかった店を同じ期間で比べます。動かした商品の売上だけでなく、カテゴリ全体と店全体の売上や粗利も分けて測ります。
+
 <span id="streicher-aisle-evaluation"></span>
 
 ### 通路の売上構成比が上がっても、売上額は増えたとは限らない
@@ -419,6 +430,7 @@ LabはVogelほかの2021年試験を2026年10月30日（JST）に追記しまし
 | [Hermansほか、2026](https://doi.org/10.1016/j.jretai.2026.03.005) | 出版社の要旨と、共著者が公開した本文の§3、§4.1–4.2、表3・4・5・6、§5.3を確認。元データ、補足資料の本文、事前の効果見積もりは未確認 | ドイツの改装店1店と未改装の比較店1店の週次売上。品ぞろえと店舗全体を同時に変えており、棚の位置だけの効果と粗利は分からない。[比較方法と結果](#german-store-category-effects) |
 | [筑波大学・関彰商事、2026](https://casebank.sk-tsukuba.university/case/10454) | ケースバンクの「事前分析・準備」「結果」「今後の展開」「後記」を確認。図7の集計は未確認 | コンビニ1店で飲料の段を入れ替えた。売上の比較対象はモデル予測で、店全体の売上や粗利への効果は分からない。[実施手順と評価](#tsukuba-sekisho-shelf-evaluation) |
 | [Alexanderほか、2026](https://link.springer.com/article/10.1186/s40100-026-00492-9) | 出版社の刊行版で、試験設計、販売数の分析、店員への聞き取り、結果と限界を確認 | 陳列を変えた10店と比較対象10店。対象4品の販売数に有意な差はなく、棚の位置だけの効果や粗利は分からない。[実施手順と評価](#alexander-complement-placement) |
+| [Walmart Data Ventures、2026](https://www.walmartdataventures.com/content/walmartdataventures/en_us/insights/articles/reynolds-aisle-trajectory-change.html) | 2026年5月15日の公表本文と結果図を確認。変更後26週のカップの売上は前年同期比21%増。対象店数、価格・販促の変更、比較店は記載なし | 会計の組合せと店ごとの主通路を使って陳列を見直した事例。売上が棚だけで何%変わったかや粗利は分からない。[比較の条件](#reynolds-aisle-order) |
 | [Streicher、2026](https://doi.org/10.1371/journal.pone.0346492) | PLOS掲載HTMLの実店舗調査1の方法・結果、図3の説明、限界を確認。全文・補足・元データは未確認 | 単一店舗の前後比較。売上構成比を報告しており、売上額や粗利、棚の位置だけの効果は確認できない。[評価の詳細](#streicher-aisle-evaluation) |
 | [Uludag、2024（博士論文）](https://etd.auburn.edu/handle/10415/9302) | 公開PDFの§1.3、§4.3と表4.9・4.10、第6章と表6.1の該当箇所を読んだ | Yunusの実データを使った販促台の配置計算。著者は1店での実施も報告したが、22.2%はモデル同士の差。[売上の比較](#uludag-temporary-display) |
 | [Schmit・Kaiser・Chung、2004：The Dairy Case Management Program: Does It Mooove More Milk?](https://publications.dyson.cornell.edu/research/researchpdf/rb/2004/Cornell_Dyson_rb0402.pdf) | Cornellの機関研究報告（NICPRE 04-01 / R.B. 2004-02）のp.3〜5・15・47〜55と表5.2を抽出本文で確認。表画像は未確認 | 複合施策を導入した後、回帰で評価した。別の2007年論文とは区別する。[指標・比較条件・導入前検証との違い](#dcmp-evaluation) |
