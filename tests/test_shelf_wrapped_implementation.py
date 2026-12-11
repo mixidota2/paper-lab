@@ -6,6 +6,7 @@ import pytest
 
 from paper_lab.build import markdown_to_html
 from shelf_reader_followup import LAYOUT, before_shelf_wrapped_implementation, identities
+from aisle_entry_search import before_aisle_entry_search
 from shelf_joint_exposure import before_shelf_joint_exposure
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ def test_wrapped_insertion_preserves_every_existing_section():
     receipt = json.loads((ROOT / 'tests/shelf_wrapped_implementation_receipt.json').read_text())
     prior = before_shelf_wrapped_implementation(ROOT, raw)
     assert identities(prior) == receipt['before']
-    wrapped_only = before_shelf_joint_exposure(ROOT, LAYOUT, raw)
+    wrapped_only = before_shelf_joint_exposure(ROOT, LAYOUT, before_aisle_entry_search(ROOT, LAYOUT, raw))
     assert identities(wrapped_only) == receipt['after']
     rendered = markdown_to_html(wrapped_only.decode())
     section = markdown_to_html(receipt['insertion'])
