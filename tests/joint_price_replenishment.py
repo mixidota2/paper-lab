@@ -29,7 +29,9 @@ def joint_price_replenishment_hash(root, path, expected, algorithm):
     assert after == cutoff['before'][algorithm], path
     prefix = observed_order_prefix_receipt(root)
     assert cutoff['after'][algorithm] == prefix['before'][algorithm], path
-    return prefix['after'][algorithm]
+    promotion = promotion_plan_cutoff_receipt(root)
+    assert prefix['after'][algorithm] == promotion['before'][algorithm], path
+    return promotion['after'][algorithm]
 
 
 def before_joint_price_replenishment(root, path, raw):
@@ -91,7 +93,25 @@ def observed_order_prefix_receipt(root):
 def before_observed_order_prefix(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_promotion_plan_cutoff(root, path, raw)
     row = observed_order_prefix_receipt(root)
+    block = row['insertion'].encode()
+    assert ids(raw) == row['after'] and raw.count(block) == 1, path
+    prior = raw.replace(block, b'', 1)
+    assert ids(prior) == row['before'], path
+    return prior
+
+
+def promotion_plan_cutoff_receipt(root):
+    row = json.loads((root / 'tests/promotion_plan_cutoff_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_promotion_plan_cutoff(root, path, raw):
+    if path != PATH:
+        return raw
+    row = promotion_plan_cutoff_receipt(root)
     block = row['insertion'].encode()
     assert ids(raw) == row['after'] and raw.count(block) == 1, path
     prior = raw.replace(block, b'', 1)
