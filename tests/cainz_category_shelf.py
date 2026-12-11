@@ -1,5 +1,5 @@
 """Reverse the reviewed sidebar before verifying any previous guide revision."""
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 
 PATH = 'guides/shelf-decisions.md'
@@ -17,12 +17,16 @@ def cainz_category_shelf_hash(root, path, expected, algorithm):
         return expected
     row = receipt(root)
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    after = row['after'][algorithm]
+    display = display_stock_receipt(root)
+    assert after == display['before'][algorithm], path
+    return display['after'][algorithm]
 
 
 def before_cainz_category_shelf(root, path, current):
     if path != PATH:
         return current
+    current = before_display_stock(root, path, current)
     row = receipt(root)
     assert sha256(current).hexdigest() == row['after']['sha256'], path
     marker = row['marker'].encode()
@@ -32,4 +36,27 @@ def before_cainz_category_shelf(root, path, current):
     assert start < stop and sha256(current[start:stop]).hexdigest() == row['insertion_sha256'], path
     previous = current[:start] + current[stop:]
     assert sha256(previous).hexdigest() == row['before']['sha256'], path
+    return previous
+
+
+def display_stock_receipt(root):
+    row = json.loads((root / 'tests/display_stock_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def read_ids(raw):
+    return {'sha256': sha256(raw).hexdigest(),
+            'blob': sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
+
+
+def before_display_stock(root, path, raw):
+    if path != PATH:
+        return raw
+    row = display_stock_receipt(root)
+    assert read_ids(raw) == row['after'], path
+    section = row['insertion'].encode()
+    assert raw.count(section) == 1, path
+    previous = raw.replace(section, b'', 1)
+    assert read_ids(previous) == row['before'], path
     return previous
