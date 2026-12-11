@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from aisle_entry_search import before_aisle_entry_search
 from cainz_category_shelf import ANCHOR, PATH, before_cainz_category_shelf, cainz_category_shelf_hash, receipt
 from paper_lab.build import build
 
@@ -24,6 +25,7 @@ def test_sidebar_is_one_exact_insertion_not_a_guide_rewrite():
         assert cainz_category_shelf_hash(ROOT, PATH, digest(prior), algorithm) == digest(current)
         fixed = row['fixed_count_guide']
         fixed_bytes = (ROOT / fixed['path']).read_bytes()
+        fixed_bytes = before_aisle_entry_search(ROOT, fixed["path"], fixed_bytes)
         assert digest(fixed_bytes) == fixed[algorithm]
         assert cainz_category_shelf_hash(ROOT, fixed['path'], digest(fixed_bytes), algorithm) == fixed[algorithm]
     for changed in (prior, current+b'\n', current.replace(b'10%', b'11%', 1)):

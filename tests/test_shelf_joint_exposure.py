@@ -5,6 +5,7 @@ import re
 import pytest
 
 from paper_lab.build import build
+from aisle_entry_search import before_aisle_entry_search
 from shelf_joint_exposure import PATH, before_shelf_joint_exposure, receipt, shelf_joint_exposure_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,6 +29,7 @@ def test_same_per_rack_exposure_can_have_different_category_demand():
 def test_guide_retains_fixed_counts_and_labels_non_field_evidence(tmp_path):
     receipt_ = receipt(ROOT)
     data = (ROOT / PATH).read_bytes()
+    data = before_aisle_entry_search(ROOT, PATH, data)
     prior = before_shelf_joint_exposure(ROOT, PATH, data)
     assert b'id="substitute-joint-exposure"' not in prior
     assert shelf_joint_exposure_hash(ROOT, PATH, receipt_['before']['blob'], 'blob') == receipt_['after']['blob']
