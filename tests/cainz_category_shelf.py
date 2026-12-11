@@ -24,7 +24,9 @@ def cainz_category_shelf_hash(root, path, expected, algorithm):
     assert display['after'][algorithm] == hermans['before'][algorithm], path
     reynolds = reynolds_receipt(root)
     assert hermans['after'][algorithm] == reynolds['before'][algorithm], path
-    return reynolds['after'][algorithm]
+    study = shelf_cart_touch_receipt(root)
+    assert reynolds['after'][algorithm] == study['before'][algorithm], path
+    return study['after'][algorithm]
 
 
 def before_cainz_category_shelf(root, path, current):
@@ -94,11 +96,31 @@ def reynolds_receipt(root):
 def before_reynolds(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_shelf_cart_touch(root, path, raw)
     row = reynolds_receipt(root)
     assert read_ids(raw) == row['after'], path
     for text in row['insertions']:
         quoted = text.encode()
         assert raw.count(quoted) == 1, path
         raw = raw.replace(quoted, b'', 1)
+    assert read_ids(raw) == row['before'], path
+    return raw
+
+
+def shelf_cart_touch_receipt(root):
+    row = json.loads((root / 'tests/shelf_cart_touch_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_shelf_cart_touch(root, path, raw):
+    if path != PATH:
+        return raw
+    row = shelf_cart_touch_receipt(root)
+    assert read_ids(raw) == row['after'], path
+    for value in row['insertions']:
+        insertion = value.encode()
+        assert raw.count(insertion) == 1, path
+        raw = raw.replace(insertion, b'', 1)
     assert read_ids(raw) == row['before'], path
     return raw

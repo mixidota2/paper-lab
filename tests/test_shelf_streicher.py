@@ -32,7 +32,8 @@ def test_streicher_supplement_keeps_the_exact_guide_chain():
 
 
 def test_aisle_share_and_revenue_are_distinguished():
-    guide = (ROOT / GUIDE).read_text()
+    from cainz_category_shelf import before_shelf_cart_touch
+    guide = before_shelf_cart_touch(ROOT, GUIDE, (ROOT / GUIDE).read_bytes()).decode()
     section = guide.split('<span id="streicher-aisle-evaluation"></span>', 1)[1].split('<span id="dcmp-evaluation"></span>', 1)[0]
     for fragment in ('スーパー1店', '陳列台5台', '各6週間', '11カテゴリ', '4.33%から4.83%', '0.50ポイント',
                      '比較店を置いておらず', '売上・粗利が増えたかは判断できません', '架空例',
