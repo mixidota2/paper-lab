@@ -32,3 +32,25 @@ def test_genpage_homepage_latency_is_not_video_playback(tmp_path):
     build(ROOT, site_dir=tmp_path)
     assert LATENCY in (tmp_path / "papers" / f"{SLUG}.html").read_text()
     assert (tmp_path / "downloads" / SLUG / "README.md").read_text() == readme
+
+
+def test_genpage_keeps_live_exposure_separate_from_offline_reward():
+    doc = yaml.safe_load((ROOT / P / "lab.yaml").read_bytes())
+    readme = (ROOT / P / "README.md").read_text()
+    link = "https://arxiv.org/html/2606.31031v3#S8"
+    assert doc["source_review"]["version"] == "2606.31031v2"
+    for content, heading in (
+        (doc["sections"]["evidence"], "### 事前学習と強化学習は、別のログ比較で評価した"),
+        (readme.split("### 本番での比較", 1)[1], "### 配信前の比較"),
+    ):
+        online, offline = content.split(heading, 1)
+        assert "新作と既存作品、シリーズと映画" in online
+        assert "どちらがどれだけ増減したかを示していない" in online
+        assert link in online and link not in offline
+        assert "同じ報酬予測モデル" in offline
+        assert "新作と既存作品" not in offline
+    overview = doc["sections"]["overview"]
+    assert "試した5設定のうち最良の設定" in overview
+    assert "表示する作品の内訳が変わりました" in overview
+    assert "どちらがどれだけ増減したかは論文から分かりません" in overview
+    assert "強化学習を使う版も、従来の候補生成も置き換える構成も含まれていません" in overview
