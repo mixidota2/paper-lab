@@ -34,6 +34,7 @@ from common_threshold_author_scope import common_threshold_author_hash
 from catalog_summary_revision import catalog_summary_hash
 from field_reading_revision import before_field_reading, field_reading_hash
 from cainz_category_shelf import before_cainz_category_shelf, cainz_category_shelf_hash
+from joint_price_replenishment import before_joint_price_replenishment, joint_price_replenishment_hash
 from layout_comparison_revision import before_layout_comparison, layout_comparison_hash
 
 from shelf_prelaunch_revision import before_shelf_prelaunch_revision, shelf_prelaunch_hash
@@ -4912,12 +4913,13 @@ def lab_public_guide_hash(root,path,expected,algorithm='sha256'):
     if followup is None:
         return result
     assert followup['before'][algorithm] == result, path
-    return followup['after'][algorithm]
+    return joint_price_replenishment_hash(root, path, followup['after'][algorithm], algorithm)
 
 
 def before_replenishment_benchmark_guide(root, path, current):
     if path != 'guides/forecast-to-replenishment.md':
         return current
+    current = before_joint_price_replenishment(root, path, current)
     row = lab_public_guide_row(root, path)
     followup = row['benchmark_followup']
     assert followup['before'] == row['after'], path
