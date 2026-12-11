@@ -10,6 +10,7 @@ import sys
 import pytest
 import yaml
 
+from icegr_author_overview import before_icegr_author_overview, icegr_author_overview_hash
 from prose_preservation import before_icegr_reader_assets, icegr_reader_assets_rows, icegr_reader_assets_hash
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ P='papers/icegr-baidu-intent-generative-retrieval/'
 
 def contents(name):
     path=P+name
-    data=(ROOT/path).read_bytes()
+    data=before_icegr_author_overview(ROOT,path,(ROOT/path).read_bytes())
     return before_icegr_reader_assets(ROOT,path,data),data
 
 
@@ -101,6 +102,35 @@ def test_icegr_forward_chain_accepts_the_precise_historical_predecessor(name):
             assert paper_overview_rewrite_hash(ROOT,path,overview_row[key],alg)==rewritten[key]
             assert harness_icegr_full_rewrite_hash(ROOT,path,rewritten[key],alg)==current[key]
         start=(overview_row or current)[key]
-        assert reading_prose_hash(ROOT,path,start,alg)==expected
+        assert reading_prose_hash(ROOT,path,start,alg)==icegr_author_overview_hash(ROOT,path,expected,alg)
         with pytest.raises(AssertionError):
             reading_prose_hash(ROOT,path,'0'*len(start),alg)
+
+def test_latest_icegr_overview_separates_search_log_and_production(tmp_path):
+    from catalog_expectations import assert_catalog
+    from paper_lab.build import build
+
+    raw=(ROOT/(P+'lab.yaml')).read_bytes()
+    historical=before_icegr_author_overview(ROOT,P+'lab.yaml',raw)
+    new,old=map(yaml.safe_load,(raw,historical))
+    overview=new['sections'].pop('overview')
+    old['sections'].pop('overview')
+    assert new.pop('summary')!=old.pop('summary')
+    assert new==old
+    design,logged,production=overview.split('\n\n')
+    assert all(s in design for s in ('商品ID','学習に使う検索文','支払いの有無'))
+    assert all(s in logged for s in ('最後の1日','2万種類','実際にクリックされた商品','検索文ごと','42.47%','51.69%','注文が増えた割合ではありません','v3#S4.T2'))
+    assert all(s in production for s in ('20%を対象','2週間','最終結果に直接','既存の関連性検査と順位付け','3.52%','15.96%','7.53%','直接表示だけの効果は分かりません','v3#S4.T5'))
+    assert 'Lab' not in overview
+    for file in ('lab.yaml','README.md'):
+        path=P+file
+        now=(ROOT/path).read_bytes()
+        with pytest.raises(AssertionError):
+            before_icegr_author_overview(ROOT,path,now+b'\n')
+    site=tmp_path/'site'
+    build(root=ROOT,site_dir=site)
+    assert_catalog([x.stem for x in (site/'papers').glob('*.html')])
+    slug=P.split('/')[1]
+    html=(site/'papers'/f'{slug}.html').read_text()
+    assert 'id="overview"' in html and '42.47%' in html and '15.96%' in html
+    assert (site/'downloads'/slug/'README.md').read_bytes()==(ROOT/P/'README.md').read_bytes()
