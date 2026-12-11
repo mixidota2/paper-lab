@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+from cainz_category_shelf import before_cainz_category_shelf
 from paper_lab.build import build
 from shelf_core_kim_case import PATH, before_shelf_core_kim_case, receipt, shelf_core_kim_hash
 
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_scoped_revision_reverses_exactly_and_preserves_claim_boundaries(tmp_path):
-    raw = (ROOT / PATH).read_bytes()
+    raw = before_cainz_category_shelf(ROOT, PATH, (ROOT / PATH).read_bytes())
     row = receipt(ROOT)
     old = before_shelf_core_kim_case(ROOT, PATH, raw)
     assert len(row['insertions']) == 2
