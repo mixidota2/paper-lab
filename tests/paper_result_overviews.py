@@ -20,6 +20,9 @@ from linkedin_author_overview import before_linkedin_author_overview, linkedin_a
 from orpr_author_overview import before_orpr_author_overview, orpr_author_overview_hash
 
 ONERANKER_PATHS = {f"papers/oneranker-ads/{name}" for name in ("lab.yaml", "README.md")}
+SHELF_READER_PATHS = {
+    f"papers/shelf-placement-options/{name}" for name in ("lab.yaml", "README.md")
+}
 
 PATHS = ONERANKER_PATHS | {
     "papers/retailbench-long-horizon-store-agents/method.md",
@@ -160,6 +163,27 @@ def ids(raw):
             'blob': sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()}
 
 
+def shelf_reader_receipt(root, path):
+    rows = json.loads((root / 'tests/shelf_placement_reader_revision.json').read_text())
+    assert rows.keys() == SHELF_READER_PATHS
+    row = rows[path]
+    historical = records(root)[path]
+    assert row['before'] == historical.get('later', historical)['after'], path
+    return row
+
+
+def before_shelf_reader_revision(root, path, raw):
+    if path not in SHELF_READER_PATHS:
+        return raw
+    row = shelf_reader_receipt(root, path)
+    assert ids(raw) == row['after'], path
+    new = row['new'].encode()
+    assert raw.count(new) == 1, path
+    prior = raw.replace(new, row['old'].encode(), 1)
+    assert ids(prior) == row['before'], path
+    return prior
+
+
 READER_SUMMARY_PAPERS = frozenset(('stockout-data-debt', 'zalando-sales-event-pricing-forecast-optimize',
                                   'evaluation-choices-forecasting-leaderboard'))
 
@@ -213,6 +237,7 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 def before_paper_result_overview(root, path, raw):
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
+    raw = before_shelf_reader_revision(root, path, raw)
     raw = before_generation_author_overview(root, path, raw)
     raw = before_stockout_sales_units(root, path, raw)
     raw = before_igpo_author_overview(root, path, raw)
@@ -283,4 +308,11 @@ def paper_result_overview_hash(root, path, expected, algorithm):
     reviewed = orpr_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = deepstock_traffic_author_overview_hash(root, path, reviewed, algorithm)
     reviewed = igpo_author_overview_hash(root, path, apollo_author_overview_hash(root, path, reviewed, algorithm), algorithm)
-    return generation_author_overview_hash(root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm)
+    reviewed = generation_author_overview_hash(
+        root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm
+    )
+    if path in SHELF_READER_PATHS:
+        row = shelf_reader_receipt(root, path)
+        assert reviewed == row['before'][algorithm], path
+        return row['after'][algorithm]
+    return reviewed
