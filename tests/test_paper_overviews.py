@@ -336,7 +336,8 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
     from deepstock_traffic_author_overviews import PATHS as followup_revisions
     from paper_result_overviews import PATHS as paper_result_revisions
     from hgenpush_author_overview import PATHS as hgenpush_revisions
-    exact_later_revisions = paper_result_revisions | followup_revisions | hgenpush_revisions
+    from sam_author_review import PATHS as sam_author_review_paths
+    exact_later_revisions = paper_result_revisions | followup_revisions | hgenpush_revisions | sam_author_review_paths
 
     revised = json.loads((ROOT / 'tests/shelf_comparison_overview_receipt.json').read_text())
     assert set(revised) == {'papers/whole-foods-shelf/lab.yaml', 'papers/storewide-shelf-decomposition/lab.yaml'}
