@@ -23,7 +23,9 @@ def aisle_entry_search_hash(root, path, expected, algorithm):
     assert expected == row['before'][algorithm], path
     department = department_store_routes_receipt(root)
     assert row['after'][algorithm] == department['before'][algorithm], path
-    return department['after'][algorithm]
+    margin = store_layout_margin_receipt(root)
+    assert department['after'][algorithm] == margin['before'][algorithm], path
+    return margin['after'][algorithm]
 
 
 def before_aisle_entry_search(root, path, raw):
@@ -47,6 +49,7 @@ def department_store_routes_receipt(root):
 def before_department_store_routes(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_store_layout_margin(root, path, raw)
     row = department_store_routes_receipt(root)
     assert identities(raw) == row['after'], path
     for insertion in row['insertions']:
@@ -55,3 +58,21 @@ def before_department_store_routes(root, path, raw):
         raw = raw.replace(block, b'', 1)
     assert identities(raw) == row['before'], path
     return raw
+
+
+def store_layout_margin_receipt(root):
+    row = json.loads((root / 'tests/store_layout_margin_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_store_layout_margin(root, path, raw):
+    if path != PATH:
+        return raw
+    row = store_layout_margin_receipt(root)
+    assert identities(raw) == row['after'], path
+    inserted = row['insertion'].encode()
+    assert raw.count(inserted) == 1, path
+    previous = raw.replace(inserted, b'', 1)
+    assert identities(previous) == row['before'], path
+    return previous
