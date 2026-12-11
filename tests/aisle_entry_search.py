@@ -21,12 +21,15 @@ def aisle_entry_search_hash(root, path, expected, algorithm):
         return expected
     row = receipt(root)
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    department = department_store_routes_receipt(root)
+    assert row['after'][algorithm] == department['before'][algorithm], path
+    return department['after'][algorithm]
 
 
 def before_aisle_entry_search(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_department_store_routes(root, path, raw)
     row = receipt(root)
     assert identities(raw) == row['after'], path
     inserted = row['insertion'].encode()
@@ -34,3 +37,21 @@ def before_aisle_entry_search(root, path, raw):
     previous = raw.replace(inserted, b'', 1)
     assert identities(previous) == row['before'], path
     return previous
+
+def department_store_routes_receipt(root):
+    row = json.loads((root / 'tests/department_store_routes_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_department_store_routes(root, path, raw):
+    if path != PATH:
+        return raw
+    row = department_store_routes_receipt(root)
+    assert identities(raw) == row['after'], path
+    for insertion in row['insertions']:
+        block = insertion.encode()
+        assert raw.count(block) == 1, path
+        raw = raw.replace(block, b'', 1)
+    assert identities(raw) == row['before'], path
+    return raw
