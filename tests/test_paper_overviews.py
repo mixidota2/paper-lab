@@ -440,7 +440,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
                                      'ogr-once-generated-ranked',
                                      'invevolve-whitebox-inventory-evolution',
                                      'inventory-common-threshold-history',
-                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar', 'pushdualgen-kuaishou', 'gatesid-coldstart-ranking'} else overview)
+                                     'pilot-experiment-lifecycle', 'oxygenrec-v2-idgr', 'gr4ad-ads-generative', 'uvr-wolt-trial-reorder', 'agentx-kuaishou', 'lige-gr-meta-listwise', 'flashtrie-gpu-beam', 'univa-commercial-sid-gar', 'pushdualgen-kuaishou', 'gatesid-coldstart-ranking'} else overview)
         assert live_overview.split('\n')[0] in text
         if slug == 'evaluation-choices-forecasting-leaderboard':
             from paper_result_overviews import before_reader_summary
