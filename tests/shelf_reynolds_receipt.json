@@ -1,0 +1,15 @@
+{
+  "path": "guides/shelf-decisions.md",
+  "before": {
+    "sha256": "f2242375353058daea1c4354c1da93733ef0823c99eb55194b4ef9395fd2ba54",
+    "blob": "b9ca4b5274e441ab243b318b41bd73cbe31ecea7"
+  },
+  "after": {
+    "sha256": "8be7af1221d5f93445a8f5d0e22c2fddf5d6859c9b2a06a232503df326679895",
+    "blob": "c3fd731abcb4d7c15e640677957fad9600476fec"
+  },
+  "insertions": [
+    "<span id=\"reynolds-aisle-order\"></span>\n### Walmartでは、使い捨て食器の棚を店ごとに並べ替えた\n\n[Walmart Data Venturesの事例](https://www.walmartdataventures.com/content/walmartdataventures/en_us/insights/articles/reynolds-aisle-trajectory-change.html)では、ReynoldsとWalmartの担当者が使い捨て食器の売上の落ち込みを調べました。担当者は購入記録を使って、同じ会計で買われやすい商品群や、代わりに買われる商品を調べています。客への調査では、どんな場面で買うかと、品ぞろえや買い物で困ることを聞きました。商品群ごとの売れ方を比べると、パーティー用のカップはこのカテゴリのほかの商品群より振るわず、前年を下回る年が続いていました。\n\nそこでReynoldsは、一緒に買われやすい商品群を近くに置くよう提案しました。棚がどちらから始まるかは店ごとに異なるため、店舗別の棚のデータで主通路からの向きを調べ、パーティー用のカップなどを主通路に近い側に置く案を作りました。Walmartは棚の並べ方を変更した後、パーティー用のカップの売上が変更後26週で前年同期より21%増えたと報告しています。[Walmartの結果図](https://www.walmartdataventures.com/content/dam/walmartdataventures/images/inspire/25/casestudies/reynolds/reynolds-partycups.png)には、別の52週の集計では前年比10%増とあります。26週と52週は集計の長さが違います。前年比を引き算しても、棚の変更だけの効果は求められません。\n\nこの21%はカップの売上の前年比です。店舗全体の売上や粗利が21%増えたわけではありません。当事者の資料は対象店舗数、集計の具体的な日付、変更しなかった比較店、価格や販促をそろえたかを示していません。主通路への近さや隣接商品だけで売上が何%変わるかは分かりません。棚の本数を固定した試験かどうかも確認できません。\n\n自店で試すなら、同じ会計に入る商品から隣り合わせの候補を作れます。ただし、一緒に買われていたという記録は、近くに置くと購入が増える証拠ではありません。店ごとに入口からの向きを確かめ、並べ替えた店と並べ替えなかった店を同じ期間で比べます。動かした商品の売上だけでなく、カテゴリ全体と店全体の売上や粗利も分けて測ります。\n\n",
+    "| [Walmart Data Ventures、2026](https://www.walmartdataventures.com/content/walmartdataventures/en_us/insights/articles/reynolds-aisle-trajectory-change.html) | 2026年5月15日の公表本文と結果図を確認。変更後26週のカップの売上は前年同期比21%増。対象店数、価格・販促の変更、比較店は記載なし | 会計の組合せと店ごとの主通路を使って陳列を見直した事例。売上が棚だけで何%変わったかや粗利は分からない。[比較の条件](#reynolds-aisle-order) |\n"
+  ]
+}

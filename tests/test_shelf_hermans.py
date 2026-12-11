@@ -5,7 +5,7 @@ from pathlib import Path
 from prose_preservation import historical_lab_public_guide
 
 import pytest
-from cainz_category_shelf import before_hermans_transactions, display_stock_receipt, read_ids
+from cainz_category_shelf import before_hermans_transactions, before_reynolds, display_stock_receipt, read_ids
 
 from paper_lab.build import markdown_to_html
 from prose_preservation import shelf_hermans_hash
@@ -46,6 +46,7 @@ def test_case_guard_accepts_only_scoped_review():
 
 def test_hermans_transaction_scope_preserves_the_preceding_guide():
     raw = (ROOT / GUIDE).read_bytes()
+    raw = before_reynolds(ROOT, GUIDE, raw)
     prior = before_hermans_transactions(ROOT, GUIDE, raw)
     assert read_ids(prior) == display_stock_receipt(ROOT)['after']
     for a, b in [('±13%', '±31%'), ('表3・4・5・6', '表3・5・6'),
