@@ -3111,10 +3111,13 @@ def sam_full_prose_hash(root, path, expected, algorithm='sha256'):
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return row['after'][algorithm]
+    from sam_author_review import sam_author_review_hash
+    return sam_author_review_hash(root, path, row['after'][algorithm], algorithm)
 
 
 def before_sam_full_prose(root, path, current):
+    from sam_author_review import before_sam_author_review
+    current = before_sam_author_review(root, path, current)
     row = sam_full_prose_row(root, path)
     if row is None:
         return current
