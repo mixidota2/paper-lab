@@ -63,7 +63,7 @@ def test_incomplete_or_misdated_followup_rejected(tmp_path, change):
 
 def test_exact_revision_manifest_and_mutation_rejection():
     import hashlib, json
-    from prose_preservation import axial_ingredient_order_hash, issue21_hash, lab_public_guide_hash, replenishment_cards_followup_hash, replenishment_cards_rewrite_hash, replenishment_guide_rewrite_hash, stockout_example_hash, weather_cutoff_rewrite_hash
+    from prose_preservation import axial_ingredient_order_hash, issue21_hash, lab_public_guide_hash, layout_guide_card_hash, replenishment_cards_followup_hash, replenishment_cards_rewrite_hash, replenishment_guide_rewrite_hash, stockout_example_hash, weather_cutoff_rewrite_hash
     manifest = json.loads((ROOT/'tests/issue21_revision_hashes.json').read_text())
     assert manifest['base'] == BASE
     assert set(manifest['files']) == {'guides/forecast-to-replenishment.md', 'guides/replenishment-evidence.yaml', 'paper_lab/templates/guide.html'}
@@ -87,7 +87,14 @@ def test_exact_revision_manifest_and_mutation_rejection():
                 rewritten = replenishment_cards_rewrite_hash(ROOT, path, exact_after_issue21, algorithm)
                 expected_live = replenishment_cards_followup_hash(ROOT, path, rewritten, algorithm)
             else:
-                expected_live = exact_after_issue21
+                card = json.loads((ROOT/'tests/layout_guide_card_receipt.json').read_text())
+                assert card['path'] == path
+                before_line, after_line = card['old_line'].encode(), card['new_line'].encode()
+                assert new.count(after_line) == 1 and before_line not in new
+                restored = new.replace(after_line, before_line, 1)
+                assert digest(restored) == card['before'][algorithm] == exact_after_issue21
+                expected_live = layout_guide_card_hash(ROOT, path, exact_after_issue21, algorithm)
+                assert expected_live == card['after'][algorithm]
             assert digest(new) == issue21_hash(ROOT,path,digest(old),algorithm) == expected_live
             assert digest(new+b'\n') != expected_live
             with pytest.raises(AssertionError):

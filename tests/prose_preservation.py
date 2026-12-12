@@ -87,7 +87,17 @@ def issue21_hash(root, path, expected, algorithm='sha256'):
         row = revisions[path]
         assert expected == row['before_' + algorithm], path
         expected = row['after_' + algorithm]
+    expected = layout_guide_card_hash(root, path, expected, algorithm)
     return reading_prose_hash(root, path, expected, algorithm)
+
+
+def layout_guide_card_hash(root, path, expected, algorithm='sha256'):
+    if path != 'paper_lab/templates/guide.html':
+        return expected
+    row = json.loads((root / 'tests/layout_guide_card_receipt.json').read_text())
+    assert row['path'] == path
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
 
 
 def reading_prose_hash(root, path, expected, algorithm='sha256'):
