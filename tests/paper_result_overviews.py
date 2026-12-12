@@ -236,6 +236,8 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 
 def before_paper_result_overview(root, path, raw):
+    from contextual_accuracy_cost import before_contextual_accuracy_cost
+    raw = before_contextual_accuracy_cost(root, path, raw)
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
     from exaone_retail_reader import before_exaone_retail_reader
     from retail_grain_v3_decisions import before_retail_grain_v3
