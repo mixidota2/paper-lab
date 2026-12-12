@@ -34,7 +34,10 @@ def test_selection_note_preserves_previous_guide_and_labels_evidence():
     assert anchor not in prior.decode()
     rendered = markdown_to_html(raw.decode())
     assert rendered.count(anchor) == 1
-    section = rendered.split(anchor)[1].split("比較店でも、客が見る売場を確かめる")[0]
+    next_anchor = 'id="compare-catchments-not-neighboring-stores"'
+    assert rendered.count(next_anchor) == 1
+    section = rendered.split(anchor, 1)[1].split(next_anchor, 1)[0]
+    assert '比較店でも、客が見る売場を確かめる' not in section
     assert section.count("<table>") == 1
     for text in ("第2.4.1節", "第2.4.2.2節", "架空の例", "範囲に収まることを示すものではありません",
                  "なぜその日に変えたのか", "なぜその棚や商品を選んだのか", "くじで決め"):
