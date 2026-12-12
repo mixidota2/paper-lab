@@ -235,6 +235,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = series_reader_assets_hash(root, path, expected, algorithm)
     expected = uvr_full_prose_hash(root, path, expected, algorithm)
     expected = grace_full_prose_hash(root, path, expected, algorithm)
+    from grace_reader_06 import grace_reader_06_hash
+    expected = grace_reader_06_hash(root, path, expected, algorithm)
     expected = common_threshold_full_prose_hash(root, path, expected, algorithm)
     expected = gatesid_full_prose_hash(root, path, expected, algorithm)
     expected = dsi_full_prose_hash(root, path, expected, algorithm)
