@@ -3,6 +3,7 @@ import ast
 import hashlib
 import json
 from pathlib import Path
+from quasid_reader_04 import before_quasid_reader_04
 
 import pytest
 import yaml
@@ -15,7 +16,7 @@ P = 'papers/quasid-collision-qualified-sid/'
 
 def contents(name):
     path = P+name
-    now = (ROOT/path).read_bytes()
+    now = before_quasid_reader_04(ROOT,path,(ROOT/path).read_bytes())
     return before_quasid_reader_assets(ROOT,path,now),now
 
 

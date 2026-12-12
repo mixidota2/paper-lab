@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from quasid_reader_04 import before_quasid_reader_04
 from xml.etree import ElementTree
 
 import pytest
@@ -24,7 +25,7 @@ def test_receipt_only_accepts_exact_previous_and_current_source_bytes():
     rows = json.loads(ledger.read_text())['files']
     assert rows.keys() == {P+n for n in ('lab.yaml','README.md','mapping.md','method.md','figures/geometry.svg','figures/online.svg')}
     for path,row in rows.items():
-        current = before_quasid_reader_assets(ROOT,path,(ROOT/path).read_bytes())
+        current = before_quasid_reader_assets(ROOT,path,before_quasid_reader_04(ROOT,path,(ROOT/path).read_bytes()))
         prior = before_quasid_full_rewrite(ROOT,path,current)
         b,a = identity(prior),identity(current)
         for alg in b:
@@ -39,7 +40,7 @@ def test_receipt_only_accepts_exact_previous_and_current_source_bytes():
 
 def test_unchanged_overview_toy_and_figure_geometry():
     path = P+'lab.yaml'
-    recent = before_quasid_reader_assets(ROOT,path,(ROOT/path).read_bytes())
+    recent = before_quasid_reader_assets(ROOT,path,before_quasid_reader_04(ROOT,path,(ROOT/path).read_bytes()))
     old = before_quasid_full_rewrite(ROOT,path,recent)
     new,before = map(yaml.safe_load,(recent,old))
     assert new['sections']['overview'] == before['sections']['overview']
@@ -50,7 +51,7 @@ def test_unchanged_overview_toy_and_figure_geometry():
         assert n['id']==o['id'] and n['kind']==o['kind']
         assert [v['formula'] for v in n.get('steps',[])] == [v['formula'] for v in o.get('steps',[])]
     path=P+'figures/geometry.svg'
-    updated=(ROOT/path).read_bytes()
+    updated=before_quasid_reader_04(ROOT,path,(ROOT/path).read_bytes())
     prior=before_quasid_full_rewrite(ROOT,path,updated)
     shape=lambda s:[(node.tag, {k:v for k,v in node.attrib.items() if k not in {'aria-label'}}) for node in ElementTree.fromstring(s).iter()]
     assert shape(updated)==shape(prior)
