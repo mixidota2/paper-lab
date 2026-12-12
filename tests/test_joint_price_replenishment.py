@@ -24,7 +24,7 @@ def test_only_scope_checked_insertion_changes_replenishment_guide():
 
 
 def test_simulation_case_does_not_mix_with_field_evidence(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/forecast-to-replenishment.html').read_text()
     marker = f'<span id="{ANCHOR}"></span>'
     assert html.count(marker) == 1

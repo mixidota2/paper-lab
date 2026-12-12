@@ -16,7 +16,7 @@ BASE = '2de0b577e6b49e92abcb73b02e6a18b10d0ddaab'
 
 def test_demand_catalog_copy_reports_the_paper_and_keeps_the_exercises(tmp_path):
     site = tmp_path/'site'
-    assert len(build(root=ROOT, site_dir=site)) == 124
+    assert len(build(root=ROOT, site_dir=site)) == 125
     index = (site/'index.html').read_text()
     phrases = (
         ('4種類の補正', '22データセット', '1.0667', '1.0818', '実店舗で欠品中の需要'),

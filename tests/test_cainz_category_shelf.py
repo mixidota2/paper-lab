@@ -37,7 +37,7 @@ def test_sidebar_is_one_exact_insertion_not_a_guide_rewrite():
 
 
 def test_rendered_cainz_pilot_preserves_section_anchors_and_evidence_boundaries(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/shelf-decisions.html').read_text()
     assert html.count(f'id="{ANCHOR}"') == 1
     allocation = html.index('id="allocation"')

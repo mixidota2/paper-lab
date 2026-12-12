@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from prose_preservation import before_readme_catalog_124, before_readme_overview_fields, readme_overview_fields_hash
+from prose_preservation import before_readme_catalog_125, before_readme_catalog_124, before_readme_overview_fields, readme_overview_fields_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'README.md'
@@ -20,7 +20,15 @@ def identity(raw, alg):
 def test_exact_reviewed_section_keeps_previous_catalog_identity(alg):
     row = json.loads((ROOT/'tests/root_readme_overview_fields_hashes.json').read_text())
     previous_catalog = json.loads((ROOT/'tests/root_readme_catalog_123_hashes.json').read_text())
-    current = (ROOT/PATH).read_bytes()
+    latest = (ROOT/PATH).read_bytes()
+    added_receipt=json.loads((ROOT/'tests/root_readme_catalog_125_hashes.json').read_text())
+    current=before_readme_catalog_125(ROOT, PATH, latest)
+    assert identity(latest,alg)==added_receipt['after'][alg]
+    assert identity(current,alg)==added_receipt['before'][alg]
+    with pytest.raises(AssertionError):
+        before_readme_catalog_125(ROOT, PATH, latest+b'\n')
+    with pytest.raises(AssertionError):
+        before_readme_catalog_125(ROOT, PATH, current)
     count_receipt=json.loads((ROOT/'tests/root_readme_catalog_124_hashes.json').read_text())
     raw = before_readme_catalog_124(ROOT, PATH, current)
     assert identity(current,alg)==count_receipt['after'][alg]

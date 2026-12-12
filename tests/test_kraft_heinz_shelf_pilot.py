@@ -21,7 +21,7 @@ def test_kraft_heinz_insertion_retains_every_previous_byte():
 
 
 def test_pilot_output_keeps_workflow_and_company_claims_separate(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/forecast-to-replenishment.html').read_text()
     marker = f'<span id="{ANCHOR}"></span>'
     assert html.count(marker) == 1

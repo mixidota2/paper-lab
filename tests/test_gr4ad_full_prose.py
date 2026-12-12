@@ -78,7 +78,7 @@ def test_gr4ad_separates_revenue_and_serving_comparisons(tmp_path):
             before_gr4ad_author_overview(ROOT,path,raw+b'\n')
     site=tmp_path/'site'
     slug=P.split('/')[1]
-    assert len(build(root=ROOT,site_dir=site))==124
+    assert len(build(root=ROOT,site_dir=site))==125
     html=(site/'papers'/f'{slug}.html').read_text()
     assert all(v in html for v in ('4.32%','4.28%','117%','id="overview"'))
     assert (site/'downloads'/slug/'README.md').read_bytes()==(ROOT/P/'README.md').read_bytes()

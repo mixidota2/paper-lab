@@ -1,5 +1,6 @@
 """Exact source composition: preserve current main plus reviewed deletion checks."""
 import ast
+from catalog_expectations import update_review_runner_124_to_125
 from pathlib import Path
 import subprocess
 
@@ -79,7 +80,7 @@ def expected_runner():
     expected = replace_once(expected, '潜在需要 {sum(latent)} 個のうち、観測されなかった需要は {sum(latent)-sum(observed)} 個。', '潜在需要は{sum(latent)}個です。在庫が足りず、{sum(latent)-sum(observed)}個を売り逃しました。')
     # Traffic now describes the same oracle cost comparison in plain Japanese.
     expected = replace_once(expected, "'正の価値あり' if cases['oracle']['value_percent']>0 else '価値ゼロ'", "'平均費用が下がりました' if cases['oracle']['value_percent']>0 else '平均費用は変わりませんでした'")
-    return expected.replace("117", "124").replace("117件のLab", "124件のLab")
+    return update_review_runner_124_to_125(expected.replace("117", "124"))
 
 
 def test_whole_current_runner_matches_exact_composition():
