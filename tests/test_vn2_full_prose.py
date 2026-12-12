@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from paper_result_overviews import before_paper_result_overview
+from vn2_diagram_08 import before_vn2_diagram_08
 from prose_preservation import before_forecast_critic_all_full_prose, before_apollopfn_full_prose, before_vn2_full_prose, vn2_full_prose_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +62,8 @@ def test_vn2_restores_exact_archived_bytes_and_isolates_the_overview():
         '売り逃し1個当たり1ユーロ', '週末に残った在庫1個当たり0.2ユーロ',
         '3.5週間分に減らすと約3,900ユーロ', 'https://supchains.com/vn2-inventory-competition/',
     ))
+    before_diagrams = yaml.safe_load(before_vn2_diagram_08(ROOT, rel, (ROOT / rel).read_bytes()))
+    new['teaching_figures'] = before_diagrams['teaching_figures']
     assert prior == new
     assert '1週先と2週先の需要予測' in overview and 'すでに発注した商品の入荷予定' in overview
     assert '3週先の需要予測には欠品と保管の費用に応じた予備の数量' in overview

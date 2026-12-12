@@ -236,6 +236,8 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 
 def before_paper_result_overview(root, path, raw):
+    from vn2_diagram_08 import before_vn2_diagram_08
+    raw = before_vn2_diagram_08(root, path, raw)
     from stockout_reader_07 import before_stockout_reader_07
     raw = before_stockout_reader_07(root, path, raw)
     from ono_inventory_reader_03 import before_ono_inventory_reader_03
@@ -296,6 +298,7 @@ def paper_result_overview_hash(root, path, expected, algorithm):
     from scope_planning_reader import scope_planning_reader_hash
     from ono_inventory_reader_03 import ono_inventory_reader_03_hash
     from stockout_reader_07 import stockout_reader_07_hash
+    from vn2_diagram_08 import vn2_diagram_08_hash
     if path not in PATHS:
         expected = bitemporal_author_overview_hash(root, path, expected, algorithm)
         expected = dcdn_author_overview_hash(root, path, expected, algorithm)
@@ -308,7 +311,7 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         reviewed = linkedin_author_overview_hash(root, path, expected, algorithm)
         reviewed = apollo_author_overview_hash(root, path, reviewed, algorithm)
         reviewed = generation_author_overview_hash(root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm)
-        return stockout_reader_07_hash(root, path, ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm), algorithm)
+        return vn2_diagram_08_hash(root, path, stockout_reader_07_hash(root, path, ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm), algorithm), algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
@@ -331,4 +334,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         row = shelf_reader_receipt(root, path)
         assert reviewed == row['before'][algorithm], path
         return row['after'][algorithm]
-    return stockout_reader_07_hash(root, path, ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm), algorithm)
+    return vn2_diagram_08_hash(root, path, stockout_reader_07_hash(root, path, ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm), algorithm), algorithm)
