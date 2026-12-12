@@ -33,7 +33,9 @@ def joint_price_replenishment_hash(root, path, expected, algorithm):
     assert prefix['after'][algorithm] == promotion['before'][algorithm], path
     inspections = inspection_budget_receipt(root)
     assert promotion['after'][algorithm] == inspections['before'][algorithm], path
-    return inspections['after'][algorithm]
+    skip = inspection_skip_cost_receipt(root)
+    assert inspections['after'][algorithm] == skip['before'][algorithm], path
+    return skip['after'][algorithm]
 
 
 def before_joint_price_replenishment(root, path, raw):
@@ -131,7 +133,26 @@ def inspection_budget_receipt(root):
 def before_inspection_budget(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_inspection_skip_cost(root, path, raw)
     row = inspection_budget_receipt(root)
+    block = row['insertion'].encode()
+    assert ids(raw) == row['after'] and raw.count(block) == 1, path
+    prior = raw.replace(block, b'', 1)
+    assert ids(prior) == row['before'], path
+    return prior
+
+
+
+def inspection_skip_cost_receipt(root):
+    row = json.loads((root / 'tests/inspection_skip_cost_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_inspection_skip_cost(root, path, raw):
+    if path != PATH:
+        return raw
+    row = inspection_skip_cost_receipt(root)
     block = row['insertion'].encode()
     assert ids(raw) == row['after'] and raw.count(block) == 1, path
     prior = raw.replace(block, b'', 1)
