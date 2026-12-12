@@ -33,7 +33,9 @@ def aisle_entry_search_hash(root, path, expected, algorithm):
     assert scenario['after'][algorithm] == solver['before'][algorithm], path
     zone = store_layout_zone_capacity_receipt(root)
     assert solver['after'][algorithm] == zone['before'][algorithm], path
-    return zone['after'][algorithm]
+    connector = store_layout_shared_connector_receipt(root)
+    assert zone['after'][algorithm] == connector['before'][algorithm], path
+    return connector['after'][algorithm]
 
 
 def before_aisle_entry_search(root, path, raw):
@@ -153,10 +155,28 @@ def store_layout_zone_capacity_receipt(root):
 def before_store_layout_zone_capacity(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_store_layout_shared_connector(root, path, raw)
     row = store_layout_zone_capacity_receipt(root)
     assert identities(raw) == row['after'], path
     inserted = row['insertion'].encode()
     assert raw.count(inserted) == 1, path
+    previous = raw.replace(inserted, b'', 1)
+    assert identities(previous) == row['before'], path
+    return previous
+
+
+def store_layout_shared_connector_receipt(root):
+    row = json.loads((root / 'tests/store_layout_shared_connector_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_store_layout_shared_connector(root, path, raw):
+    if path != PATH:
+        return raw
+    row = store_layout_shared_connector_receipt(root)
+    inserted = row['insertion'].encode()
+    assert identities(raw) == row['after'] and raw.count(inserted) == 1, path
     previous = raw.replace(inserted, b'', 1)
     assert identities(previous) == row['before'], path
     return previous
