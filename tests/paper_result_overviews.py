@@ -301,7 +301,8 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         expected = deepstock_traffic_author_overview_hash(root, path, expected, algorithm)
         reviewed = linkedin_author_overview_hash(root, path, expected, algorithm)
         reviewed = apollo_author_overview_hash(root, path, reviewed, algorithm)
-        return generation_author_overview_hash(root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm)
+        reviewed = generation_author_overview_hash(root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm)
+        return scope_planning_reader_hash(root, path, reviewed, algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
