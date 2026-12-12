@@ -193,7 +193,9 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         # later evidence amendment. The published overview is still checked.
         from scope_planning_reader import before_scope_planning_reader
         from ono_inventory_reader_03 import before_ono_inventory_reader_03
-        latest_before = before_ono_inventory_reader_03(ROOT, path, raw)
+        from vn2_diagram_08 import before_vn2_diagram_08
+        latest_before = before_vn2_diagram_08(ROOT, path, raw)
+        latest_before = before_ono_inventory_reader_03(ROOT, path, latest_before)
         latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, latest_before))
         latest_before = before_igpo_author_overview(ROOT, path, latest_before)
         latest_before = before_apollo_author_overview(ROOT, path, latest_before)
