@@ -70,7 +70,8 @@ def test_full_download_keeps_three_author_comparisons_distinct(tmp_path):
     path = P + 'README.md'
     raw = (ROOT/path).read_bytes()
     assert before_paper_result_overview(ROOT,path,raw) != raw
-    _, summary, toy, *_ = raw.decode().split('\n## ')
+    from retail_grain_v3_decisions import before_retail_grain_v3
+    _, summary, toy, *_ = before_retail_grain_v3(ROOT, path, raw).decode().split('\n## ')
     for expected in (
         '9単位のうち7つ', '3モデルの平均が4つ、LightGBMが3つ、world modelが1つ',
         '同じ単価で換算した実績の合計で割る', '実店舗で支出した費用や得られた利益ではない',
