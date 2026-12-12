@@ -120,6 +120,8 @@ def before_full_article_rewrites(root, path, current):
     old = before_dsi_full_prose(root, path, old)
     old = before_gatesid_full_prose(root, path, old)
     old = before_common_threshold_full_prose(root, path, old)
+    from grace_reader_06 import before_grace_reader_06
+    old = before_grace_reader_06(root, path, old)
     old = before_grace_full_prose(root, path, old)
     old = before_uvr_full_prose(root, path, old)
     old = before_series_reader_assets(root, path, old)
