@@ -26,7 +26,8 @@ def cainz_category_shelf_hash(root, path, expected, algorithm):
     assert hermans['after'][algorithm] == reynolds['before'][algorithm], path
     study = shelf_cart_touch_receipt(root)
     assert reynolds['after'][algorithm] == study['before'][algorithm], path
-    return study['after'][algorithm]
+    from shelf_facing_width import shelf_facing_width_hash
+    return shelf_facing_width_hash(root, path, study['after'][algorithm], algorithm)
 
 
 def before_cainz_category_shelf(root, path, current):
@@ -116,6 +117,8 @@ def shelf_cart_touch_receipt(root):
 def before_shelf_cart_touch(root, path, raw):
     if path != PATH:
         return raw
+    from shelf_facing_width import before_shelf_facing_width
+    raw = before_shelf_facing_width(root, path, raw)
     row = shelf_cart_touch_receipt(root)
     assert read_ids(raw) == row['after'], path
     for value in row['insertions']:
