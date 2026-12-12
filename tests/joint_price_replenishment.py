@@ -39,7 +39,9 @@ def joint_price_replenishment_hash(root, path, expected, algorithm):
     assert skip['after'][algorithm] == markdown['before'][algorithm], path
     product = product_code_as_of_receipt(root)
     assert markdown['after'][algorithm] == product['before'][algorithm], path
-    return product['after'][algorithm]
+    coverage = forecast_coverage_receipt(root)
+    assert product['after'][algorithm] == coverage['before'][algorithm], path
+    return coverage['after'][algorithm]
 
 
 def before_joint_price_replenishment(root, path, raw):
@@ -192,9 +194,27 @@ def product_code_as_of_receipt(root):
 def before_product_code_as_of(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_forecast_coverage(root, path, raw)
     row = product_code_as_of_receipt(root)
     block = row['insertion'].encode()
     assert ids(raw) == row['after'] and raw.count(block) == 1, path
     prior = raw.replace(block, b'', 1)
     assert ids(prior) == row['before'], path
     return prior
+
+
+def forecast_coverage_receipt(root):
+    row = json.loads((root / 'tests/forecast_coverage_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_forecast_coverage(root, path, raw):
+    if path != PATH:
+        return raw
+    row = forecast_coverage_receipt(root)
+    inserted = row['insertion'].encode()
+    assert ids(raw) == row['after'] and raw.count(inserted) == 1, path
+    previous = raw.replace(inserted, b'', 1)
+    assert ids(previous) == row['before'], path
+    return previous
