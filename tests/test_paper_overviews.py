@@ -231,7 +231,7 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
         'inventory-common-threshold-history': ('約1.58倍', '2倍', '累積需要の条件付き確率'),
         'ono-inventory-forecast-selection': ('85,056', '85,093', '約0.04%'),
         'query-prefix-reuse': ('44,225件', '85.82%', '71.45 ms'),
-        'retail-forecast-decision-grain': ('4つ', '9つのうち7つ', 'カテゴリ×店舗の計画', '27通りのうち22通り', '8つのうち4つで3モデルの平均', '欠品がなければ売れた数量'),
+        'retail-forecast-decision-grain': ('4つの公開データ源', '9単位すべて', 'Favoritaを除く8単位のうち3つ', '9.4%', '0.972', '欠品で売れなかった分'),
         'sabreagent-design-time-inventory': ('1,320事例', '0.6311', '0.5380'),
         'series-wise-validation': ('11のデータセット', '10種類', '約3割の系列', '全系列で', '0.857', '0.849'),
         'shelf-placement-options': ('6カテゴリ・237商品', '5店舗分の販売はシミュレーション', '粗利率には仮の値', '4.0%', '推定利益'),
