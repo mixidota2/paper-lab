@@ -327,7 +327,9 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = forecast_critic_reader_09_hash(root, path, expected, algorithm)
     expected = exaone_retail_reader_hash(root, path, expected, algorithm)
     from retail_grain_v3_decisions import retail_grain_v3_hash
-    return retail_grain_v3_hash(root, path, expected, algorithm)
+    expected = retail_grain_v3_hash(root, path, expected, algorithm)
+    from contextual_accuracy_cost import contextual_accuracy_cost_hash
+    return contextual_accuracy_cost_hash(root, path, expected, algorithm)
 
 
 def pinterest_full_rewrite_hash(root, path, expected, algorithm='sha256'):

@@ -5,6 +5,7 @@ from igpo_author_overview import before_igpo_author_overview
 from apollo_author_overview import before_apollo_author_overview
 
 import yaml
+from contextual_accuracy_cost import before_contextual_accuracy_cost
 
 from paper_lab.build import build
 from deepstock_traffic_author_overviews import before_deepstock_traffic_author_overview
@@ -140,6 +141,7 @@ EXPECT = {
     ),
     'contextual-deconvolution': (
         '在庫シミュレーション', '同じ販促予定', '補充にかかる時間は7日', '1個10ドル',
+        '4組の平均', '0.80%', '11.05%', '1,000商品、表3では100商品',
         '4.82ドル', '4.01ドル', '8.93ドル', '9.56ドル', '約2割', '17〜25%', 'Favorita',
     ),
     'forecast-critic': (
@@ -189,7 +191,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        latest_before = before_igpo_author_overview(ROOT, path, raw)
+        latest_before = before_contextual_accuracy_cost(ROOT, path, raw)
+        latest_before = before_igpo_author_overview(ROOT, path, latest_before)
         latest_before = before_apollo_author_overview(ROOT, path, latest_before)
         latest_before = before_deepstock_traffic_author_overview(ROOT, path, latest_before)
         archived = before_reader_summary(ROOT, path, latest_before)
@@ -211,7 +214,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
@@ -235,11 +238,15 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl', 'storewide-shelf-decomposition'):
+        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl', 'storewide-shelf-decomposition', 'contextual-deconvolution'):
             import re
             from html import unescape
 
             links = {
+                'contextual-deconvolution': (
+                    'https://arxiv.org/html/2607.25664v1#S4.T6',
+                    'https://arxiv.org/html/2607.25664v1#S4.F2',
+                ),
                 'invevolve-whitebox-inventory-evolution': (
                     'https://arxiv.org/html/2605.00369v4#S5.SS1',
                     'https://arxiv.org/html/2605.00369v4#S5.SS2',
