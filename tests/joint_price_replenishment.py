@@ -37,7 +37,9 @@ def joint_price_replenishment_hash(root, path, expected, algorithm):
     assert inspections['after'][algorithm] == skip['before'][algorithm], path
     markdown = markdown_assignment_receipt(root)
     assert skip['after'][algorithm] == markdown['before'][algorithm], path
-    return markdown['after'][algorithm]
+    product = product_code_as_of_receipt(root)
+    assert markdown['after'][algorithm] == product['before'][algorithm], path
+    return product['after'][algorithm]
 
 
 def before_joint_price_replenishment(root, path, raw):
@@ -172,7 +174,25 @@ def markdown_assignment_receipt(root):
 def before_markdown_assignment(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_product_code_as_of(root, path, raw)
     row = markdown_assignment_receipt(root)
+    block = row['insertion'].encode()
+    assert ids(raw) == row['after'] and raw.count(block) == 1, path
+    prior = raw.replace(block, b'', 1)
+    assert ids(prior) == row['before'], path
+    return prior
+
+
+def product_code_as_of_receipt(root):
+    row = json.loads((root / 'tests/product_code_as_of_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_product_code_as_of(root, path, raw):
+    if path != PATH:
+        return raw
+    row = product_code_as_of_receipt(root)
     block = row['insertion'].encode()
     assert ids(raw) == row['after'] and raw.count(block) == 1, path
     prior = raw.replace(block, b'', 1)
