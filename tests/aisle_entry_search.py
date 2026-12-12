@@ -27,7 +27,9 @@ def aisle_entry_search_hash(root, path, expected, algorithm):
     assert department['after'][algorithm] == margin['before'][algorithm], path
     selection = store_layout_selection_receipt(root)
     assert margin['after'][algorithm] == selection['before'][algorithm], path
-    return selection['after'][algorithm]
+    scenario = store_layout_scenario_receipt(root)
+    assert selection['after'][algorithm] == scenario['before'][algorithm], path
+    return scenario['after'][algorithm]
 
 
 def before_aisle_entry_search(root, path, raw):
@@ -90,7 +92,26 @@ def store_layout_selection_receipt(root):
 def before_store_layout_selection(root, path, raw):
     if path != PATH:
         return raw
+    raw = before_store_layout_scenario(root, path, raw)
     row = store_layout_selection_receipt(root)
+    assert identities(raw) == row['after'], path
+    inserted = row['insertion'].encode()
+    assert raw.count(inserted) == 1, path
+    previous = raw.replace(inserted, b'', 1)
+    assert identities(previous) == row['before'], path
+    return previous
+
+
+def store_layout_scenario_receipt(root):
+    row = json.loads((root / 'tests/store_layout_scenario_receipt.json').read_text())
+    assert row['path'] == PATH
+    return row
+
+
+def before_store_layout_scenario(root, path, raw):
+    if path != PATH:
+        return raw
+    row = store_layout_scenario_receipt(root)
     assert identities(raw) == row['after'], path
     inserted = row['insertion'].encode()
     assert raw.count(inserted) == 1, path
