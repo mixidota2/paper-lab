@@ -1,0 +1,47 @@
+{
+  "scipy": "1.17.0",
+  "assignment": {
+    "rows": [
+      "ABAA",
+      "AABC",
+      "BBCC"
+    ],
+    "connected": false,
+    "position": 97,
+    "pair": 56,
+    "total": 153,
+    "optimized": 97
+  },
+  "blocks_position": {
+    "rows": [
+      "AAAC",
+      "AABC",
+      "BBBC"
+    ],
+    "connected": true,
+    "position": 91,
+    "pair": 32,
+    "total": 123,
+    "optimized": 91,
+    "variables": 108,
+    "constraints": 15,
+    "upper_bound": 91,
+    "relative_gap": 0.0
+  },
+  "blocks_pairs": {
+    "rows": [
+      "AAAC",
+      "ABAC",
+      "BBBC"
+    ],
+    "connected": true,
+    "position": 84,
+    "pair": 40,
+    "total": 124,
+    "optimized": 124,
+    "variables": 136,
+    "constraints": 99,
+    "upper_bound": 124,
+    "relative_gap": 0.0
+  }
+}
