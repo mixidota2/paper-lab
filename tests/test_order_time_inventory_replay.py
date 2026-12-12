@@ -92,7 +92,7 @@ def test_cutoff_section_restores_exact_history_and_builds(tmp_path):
     for other in (raw + b'\n', raw.replace(b'10:29', b'10:28', 1)):
         with pytest.raises(AssertionError):
             before_order_time_inventory(ROOT, PATH, other)
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/forecast-to-replenishment.html').read_text()
     marker = f'<span id="{ANCHOR}"></span>'
     assert html.count(marker) == 1

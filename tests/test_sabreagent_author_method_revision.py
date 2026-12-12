@@ -31,7 +31,7 @@ def test_article_scope_and_generated_downloads(tmp_path):
     method = (article / 'method.md').read_text()
     assert all(s in method for s in ('不足量の符号を残し','納期0でも κ=1','差は5個','差は2個','近似の中での最適値','Labはκを使う計算を再現していません'))
     site = tmp_path / 'site'
-    assert len(build(root=ROOT, site_dir=site)) == 124
+    assert len(build(root=ROOT, site_dir=site)) == 125
     assert f'href="papers/{SLUG}.html"' in (site / 'index.html').read_text()
     html = (site / 'papers' / f'{SLUG}.html').read_text()
     assert '近似の中での最適値' in html and '次の期は実行しません' in html

@@ -1,0 +1,72 @@
+id: netflix-recommendation-concentration
+arxiv_id: '2608.21274'
+title: 'Recommendation Quality and the Concentration of Consumption: Experimental Evidence from Netflix'
+authors: [Guy Aridor, Winston Chou, Nathan Kallus, Antoine Scheid, Allen Tran, Kevin Zielnicki]
+year: 2026
+submitted: '2026-08-21'
+topics: [recommender-systems, causal-inference]
+urls:
+  paper: https://arxiv.org/abs/2608.21274v1
+  arxiv: https://arxiv.org/abs/2608.21274
+  pdf: https://arxiv.org/pdf/2608.21274v1
+  official_code: null
+verdict: Must Read
+status: published
+question: 推薦を更新すると、何が再生され、どの経路から再生されるか
+summary: Netflixは従来の推薦を維持した群と、12件の更新を順に適用した群を比べました。更新した群では再生した異なる作品の数が対照群より1.2%増え、再生に占める人気上位の作品の割合は下がりました。
+verification:
+  mechanism: PARTIAL
+  performance: NOT TESTED
+  scaling: NOT TESTED
+  production_applicability: NOT TESTED
+source_review:
+  checked: '2026-12-12'
+  version: v1
+  url: https://arxiv.org/html/2608.21274v1
+  scope: §3〜5と図2〜6を確認しました。論文の結果と、Labの架空例を分けています。
+core_idea:
+  author_claim: 著者は推薦の更新を受ける群と従来版にとどまる群を比べ、再生の量、経路、作品の人気帯がどのように変わるかを調べました。
+  research_bot_interpretation: 一つの推薦欄を変える場合も、その欄から始まった行動とアプリ全体の行動を別々に数えると、どちらが増えたかを区別できます。
+sections:
+  overview: |-
+    Netflixの研究チームは推薦を改善したときに、利用者が再生する作品の種類や視聴行動がどう変わるかを調べました。2025年2月から4月までの60日間、契約者855万9,252人を対象に、従来の推薦を維持した群と、期間中に12件の更新を順に適用した群を比べました。更新には一部の推薦欄に専用の順位付けを導入する変更も含まれます。ホーム画面の見た目は変えていません。
+
+    更新した群では、1回以上再生した日数が対照群より0.21%、再生した異なる作品の数が1.2%増えました。利用者ごとに、各セッションの最初の再生のうち推薦を経由した割合を求めると、更新群の平均は対照群より相対で0.5%高くなりました。初日に30分以上（30分未満の作品では最後まで）視聴した作品数は利用者あたりで1.3%増えましたが、再生した作品に占める割合は下がりました。
+
+    推薦と再生のどちらでも、人気上位の作品が占める割合は下がり、中位の作品が占める割合は上がりました。最も再生が少ない作品群の変化は小幅でした。この実験が示すのは12件を合わせた効果です。特定の推薦欄だけを変えた効果は分かりません。
+  problem: |-
+    一つの推薦欄を変えて、その欄から作品を見つける人が増えたとします。以前は検索や別の欄から見つけていた人が新しい欄を使うようになっただけなら、アプリ全体で作品を見つける人は増えません。欄の実績だけでは全体でも増えたかどうかは分かりません。
+  why_it_might_work: |-
+    経路ごとの人数を集計するだけでは、変えた欄に数字が集まったのか、アプリ全体で人数が増えたのかを判別できません。割り付けた全員を分母にして、各アカウントを一度だけ数えれば、同じ集計から欄ごとの差と全体の差を求められます。
+  evidence: |-
+    [一次資料の§3〜5](https://arxiv.org/html/2608.21274v1#S3)で、実験の設定と報告値を確認できます。図2・3は推薦と再生の内訳、図4・5は視聴行動と再生経路、図6は視聴時間などで測った作品との相性を示します。
+
+    <figure class="teaching teaching--table">
+    <table><thead><tr><th>再生数で分けた作品</th><th>推薦に占める割合</th><th>再生に占める割合</th></tr></thead><tbody>
+    <tr><td>上位5%</td><td>低下</td><td>低下</td></tr>
+    <tr><td>上位と下位の間</td><td>上昇</td><td>上昇</td></tr>
+    <tr><td>下位50%</td><td>変化は小さい</td><td>変化は小さい</td></tr>
+    </tbody></table>
+    <figcaption>論文の図2・3の結果を整理しました。著者は両群の再生数を合わせて作品の人気帯を決め、推薦または再生があった利用者について、それぞれの構成比を比べました。</figcaption></figure>
+  executable_understanding: |-
+    電子書籍アプリのホーム画面で、推薦欄の一つだけ並び順を変えたとします。表示前に1,000アカウントずつ2群に割り付けます。7日以内に未読の本を決めた位置まで読み進めたアカウントを1回ずつ数えます。複数の経路に触れたときの扱いは実験前に決め、推薦欄を見ていないアカウントも分母に含めます。
+
+    <figure class="teaching teaching--table">
+    <table><thead><tr><th>最初に読み進めた本を見つけた経路</th><th>従来の並び順</th><th>新しい並び順</th></tr></thead><tbody>
+    <tr><td>並び順を変えた推薦欄</td><td>20</td><td>35</td></tr>
+    <tr><td>ほかの推薦欄</td><td>35</td><td>27</td></tr>
+    <tr><td>検索</td><td>45</td><td>38</td></tr>
+    <tr><td>どの経路でも読み進めなかった</td><td>900</td><td>900</td></tr>
+    <tr><td>アプリ全体で読み進めたアカウント</td><td>100</td><td>100</td></tr>
+    </tbody></table>
+    <figcaption>Labが作った架空の件数です。全体の値は、変更した推薦欄、ほかの推薦欄、検索で読み進めた件数の合計です。</figcaption></figure>
+  results: |-
+    並び順を変えた欄から読み進めた割合は2.0%から3.5%に増えました。一方、ほかの欄は8件、検索は7件減りました。変えた欄で増えた15件と残りの経路で減った15件が打ち消し合うため、アプリ全体で読み進めた割合は両群とも10.0%です。
+  what_we_verified: |-
+    架空の件数を使い、各群の内訳が全1,000件を満たし、経路ごとの差を足すと全体の差になることを確認しました。
+  what_we_did_not_verify: |-
+    特定の利用者が検索から推薦欄へ移ったことや、二つの並び順の効果が統計的に同等であることは、この例からは分かりません。Netflixの実験を再現したものでも、実際の読書アプリで効果を測ったものでもありません。
+  implementation: |-
+    `run.py` が各群の件数を合計し、経路別と全体の差を `results.json` に書き出します。モデルの学習や利用者の行動の生成は行いません。実際に導入を判断するときは、アプリ全体の差とその不確かさを合わせて確認します。
+  method: method.md
+  mapping: mapping.md

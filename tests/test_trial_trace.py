@@ -16,7 +16,7 @@ def test_existing_catalog_sources_and_new_plan(tmp_path):
     from review_103 import preflight
     site=tmp_path/'site';build(root=ROOT,site_dir=site);plan=preflight(site)
     added=[f'load-{slug}-{w}' for slug in (SLUG,'query-prefix-reuse','retail-forecast-decision-grain','series-wise-validation','hasterad-retail-substitution','deep-cross-division','ono-inventory-forecast-selection','discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery') for w in (360,768,1440)]
-    assert len(plan['required_cases'])==468
+    assert len(plan['required_cases'])==471
     assert set(plan['required_cases'])==set(baseline['cases'])|set(added)
     assert [x for x in plan['required_cases'] if x not in added]==baseline['cases']
     for name in ('run.py','model.js','ui.js','test.cjs','results.json'):

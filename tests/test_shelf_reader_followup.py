@@ -69,7 +69,7 @@ def test_move_budget_and_paired_randomization_numbers():
 
 
 def test_rendered_examples_keep_link_targets_and_synthetic_scope(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     guide = (tmp_path / 'guides/store-layout-fixed-counts.html').read_text()
     assert all(x in guide for x in ('112点', '124点', '確率は2分の1', '3.125%', '6.25%', '架空の例'))
     assert 'store_layout_connected_greedy.py' in guide

@@ -31,7 +31,7 @@ def test_method_describes_promotion_availability_and_boundaries():
 
 def test_article_and_download_are_reachable_without_altering_toy_assets(tmp_path):
     from paper_lab.build import build
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     assert 'href="papers/apollopfn.html"' in (tmp_path / 'index.html').read_text()
     html = (tmp_path / 'papers/apollopfn.html').read_text()
     for phrase in ('月曜日の時点で決まっている金曜日の販促','その週の販売実績は入力しません','時系列全体の同時分布を示していません'):

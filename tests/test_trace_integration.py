@@ -65,7 +65,7 @@ def test_trace_is_mandatory_and_missing_case_or_semantics_fails(tmp_path):
     assert len(baseline['required_cases'])==391
     assert set(baseline['required_cases']) <= set(names)
     assert all(group in plan['semantic_groups'] for group in baseline['semantic_groups'])
-    assert len(names)==468
+    assert len(names)==471
     assert {f'trace-{w}' for w in (360,390,768,1440)}|{'nojs-'+TRACE} <= set(names)
     assert all([TRACE,w] in plan['semantic_groups'] for w in (360,390,768,1440))
     report={'preflight':plan,'browser':'EXECUTED','execution_completed':True,'cases':[{'name':n,'status':'PASS'} for n in names],

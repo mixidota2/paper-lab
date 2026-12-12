@@ -21,7 +21,7 @@ def test_display_stock_evidence_can_restore_the_preceding_guide_exactly():
 
 
 def test_built_guide_names_the_observation_unit_and_keeps_facings_separate(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/shelf-decisions.html').read_text()
     marker = f'<span id="{ANCHOR}"></span>'
     assert html.count(marker) == 1

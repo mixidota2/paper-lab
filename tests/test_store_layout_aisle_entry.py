@@ -22,7 +22,7 @@ def test_addition_preserves_exact_previous_guide_and_rejects_other_edits():
 
 
 def test_rendered_source_note_distinguishes_entry_model_and_store_test(tmp_path):
-    assert len(build(root=ROOT, site_dir=tmp_path)) == 124
+    assert len(build(root=ROOT, site_dir=tmp_path)) == 125
     html = (tmp_path / 'guides/store-layout-fixed-counts.html').read_text()
     marker = f'<span id="{ANCHOR}"></span>'
     assert html.count(marker) == 1

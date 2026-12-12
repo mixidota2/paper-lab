@@ -1,0 +1,37 @@
+{
+  "fixture": "synthetic",
+  "control": {
+    "assigned": 1000,
+    "paths": {
+      "changed_row": 20,
+      "other_rows": 35,
+      "search": 45,
+      "no_progress": 900
+    },
+    "readers": 100
+  },
+  "treatment": {
+    "assigned": 1000,
+    "paths": {
+      "changed_row": 35,
+      "other_rows": 27,
+      "search": 38,
+      "no_progress": 900
+    },
+    "readers": 100
+  },
+  "difference_accounts": {
+    "changed_row": 15,
+    "other_rows": -8,
+    "search": -7,
+    "no_progress": 0,
+    "all_readers": 0
+  },
+  "difference_percentage_points": {
+    "changed_row": 1.5,
+    "other_rows": -0.8,
+    "search": -0.7,
+    "no_progress": 0.0,
+    "all_readers": 0.0
+  }
+}

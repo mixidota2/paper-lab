@@ -1,4 +1,5 @@
-"""Pinned main catalog: adding EpiSEM must retain every existing Lab."""
+"""Pinned main catalog: new articles must retain every existing Lab."""
+import ast
 import json
 from pathlib import Path
 
@@ -27,6 +28,23 @@ assert TRACE not in EXISTING
 
 def assert_catalog(ids):
     actual = list(ids)
-    assert len(actual) == len(set(actual)) == 124
+    assert len(actual) == len(set(actual)) == 125
     assert set(CURRENT['ids']) == EXISTING | {TRACE}
-    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery'}, 'Existing main Labs must remain; EpiSEM and deletion-cost Labs coexist'
+    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration'}, 'Existing main Labs must remain when adding a paper'
+
+
+def update_review_runner_124_to_125(source):
+    """Replay only the catalog counts; keep the historical browser logic exact."""
+    source = ast.unparse(ast.parse(source))
+    for old, new, count in (
+        ("Prepared 124-Lab review.", "Prepared 125-Lab review.", 1),
+        ("len(pages) == 124", "len(pages) == 125", 1),
+        ("Expected all 124 pages", "Expected all 125 pages", 1),
+        ("'pages': 124", "'pages': 125", 1),
+        ("locator('[data-paper]').count() == 124", "locator('[data-paper]').count() == 125", 2),
+        ("locator('[data-paper]:visible').count() == 124", "locator('[data-paper]:visible').count() == 125", 2),
+        ("124件のLab ／ 3件のテーマガイド", "125件のLab ／ 3件のテーマガイド", 1),
+    ):
+        assert source.count(old) == count, old
+        source = source.replace(old, new)
+    return source
