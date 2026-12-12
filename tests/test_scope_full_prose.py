@@ -79,13 +79,13 @@ def test_old_numbers_and_original_paper_overview_remain_exact():
 def test_offline_evidence_and_two_daily_comparators_are_not_conflated():
     lab = yaml.safe_load((ROOT / PAPER / 'lab.yaml').read_bytes())
     ev = lab['sections']['evidence']
-    assert '参照値で調整した日次の指標' in ev and '通貨で測った実現利益' in ev
-    assert all(s in ev for s in ('53.65', '約0.026%', '表2でSCOPEの補充を毎日に固定', '279,026.38',
-                                 '表1で毎日補充する比較手法の最高値283,074.28'))
+    assert '参照値で調整した日次の指標' in ev and '金額ではありません' in ev
+    assert all(s in ev for s in ('206,276.14', '206,329.79', 'SCOPEで補充間隔だけを毎日に固定', '279,026.38',
+                                 '表1で毎日補充する比較方式の最高値283,074.28'))
     assert round(float(100*F('53.65')/F('206276.14')),3) == .026
     method = (ROOT / PAPER / 'method.md').read_text()
-    assert 'グループ別に間隔を変えたときの正解は作りません' in method
-    assert '検証の評価値を各段階へ勾配として戻すわけではありません' in method
+    assert 'グループ別に最適な間隔を求めて手本にするわけではありません' in method
+    assert '完成した計画の評価値を各段階の勾配に使って再学習する方法ではなく' in method
 
 
 def test_mapping_distinguishes_artificial_plans_and_author_benchmark():
@@ -94,6 +94,6 @@ def test_mapping_distinguishes_artificial_plans_and_author_benchmark():
     assert before_paper_result_overview(ROOT, path, raw) != raw
     text = raw.decode()
     for term in ('2商品と4通り', '8通りをすべて', '1.58%高く',
-                 '需要をカバーする割合はほぼ同じ',
-                 '現場で得た利益や売り逃しの実測値ではありません'):
+                 '両方式とも42.7%',
+                 '実際の売上や欠品への効果も測っていません'):
         assert term in text

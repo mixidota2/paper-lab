@@ -191,7 +191,8 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         prior = before_paper_result_overview(ROOT, path, raw)
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
-        latest_before = before_contextual_accuracy_cost(ROOT, path, raw)
+        from scope_planning_reader import before_scope_planning_reader
+        latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, raw))
         latest_before = before_igpo_author_overview(ROOT, path, latest_before)
         latest_before = before_apollo_author_overview(ROOT, path, latest_before)
         latest_before = before_deepstock_traffic_author_overview(ROOT, path, latest_before)
@@ -214,7 +215,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
@@ -238,11 +239,12 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         assert after == before
         html = (tmp_path / 'papers' / f'{slug}.html').read_text()
         section = html.split('<section id="overview"', 1)[1].split('</section>', 1)[0]
-        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl', 'storewide-shelf-decomposition', 'contextual-deconvolution'):
+        if slug in ('invevolve-whitebox-inventory-evolution', 'dream-taobao-agentic-control', 'deepstock-policy-regularized-inventory-drl', 'storewide-shelf-decomposition', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies'):
             import re
             from html import unescape
 
             links = {
+                'scope-coupled-supply-chain-policies': ('https://arxiv.org/html/2607.28488v1#S3',),
                 'contextual-deconvolution': (
                     'https://arxiv.org/html/2607.25664v1#S4.T6',
                     'https://arxiv.org/html/2607.25664v1#S4.F2',
@@ -265,6 +267,10 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         if slug == 'evaluation-choices-forecasting-leaderboard':
             assert all(token in overview for token in tokens)  # Exact historical overview.
             assert all(token in published_overview for token in ('625組', '16位', '0.02', '5,832件', '差の54.6%', '54%を埋め'))
+        elif slug == 'scope-coupled-supply-chain-policies':
+            assert all(token in overview for token in tokens)  # Exact historical overview.
+            assert all(token in published_overview for token in
+                       ('90日ずつ', '91日ずつ', '18のシナリオ', '約0.026%', '1.58%', '42.7%', '実現利益や欠品を測ったわけではありません'))
         else:
             assert all(token in published_overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))

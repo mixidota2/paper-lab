@@ -236,6 +236,8 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 
 def before_paper_result_overview(root, path, raw):
+    from scope_planning_reader import before_scope_planning_reader
+    raw = before_scope_planning_reader(root, path, raw)
     from contextual_accuracy_cost import before_contextual_accuracy_cost
     raw = before_contextual_accuracy_cost(root, path, raw)
     from forecast_critic_reader_09 import before_forecast_critic_reader_09
@@ -287,6 +289,7 @@ def before_paper_result_overview(root, path, raw):
 
 
 def paper_result_overview_hash(root, path, expected, algorithm):
+    from scope_planning_reader import scope_planning_reader_hash
     if path not in PATHS:
         expected = bitemporal_author_overview_hash(root, path, expected, algorithm)
         expected = dcdn_author_overview_hash(root, path, expected, algorithm)
@@ -321,4 +324,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         row = shelf_reader_receipt(root, path)
         assert reviewed == row['before'][algorithm], path
         return row['after'][algorithm]
-    return reviewed
+    return scope_planning_reader_hash(root, path, reviewed, algorithm)
