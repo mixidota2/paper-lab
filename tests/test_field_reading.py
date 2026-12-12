@@ -7,6 +7,7 @@ import pytest
 from cainz_category_shelf import before_cainz_category_shelf
 from layout_comparison_revision import before_layout_comparison
 import yaml
+from ono_inventory_reader_03 import before_ono_inventory_reader_03
 
 from field_reading_revision import PATHS, before_field_reading, field_reading_hash, receipts
 from paper_lab.build import build
@@ -19,7 +20,8 @@ def test_field_reading_reconstructs_exact_previous_files():
     rows = receipts(ROOT)
     assert rows.keys() == PATHS
     for path in PATHS:
-        current = before_layout_comparison(ROOT,path,before_cainz_category_shelf(ROOT, path, (ROOT/path).read_bytes()))
+        reviewed = before_ono_inventory_reader_03(ROOT, path, (ROOT/path).read_bytes())
+        current = before_layout_comparison(ROOT,path,before_cainz_category_shelf(ROOT, path, reviewed))
         old = before_field_reading(ROOT,path,current)
         assert old == subprocess.check_output(['git','show',f'{BASE}:{path}'],cwd=ROOT)
         for alg, calc in (('sha256',lambda b:sha256(b).hexdigest()),

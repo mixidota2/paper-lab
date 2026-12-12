@@ -192,7 +192,9 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         # Compare the original overview-only revision after undoing the exact
         # later evidence amendment. The published overview is still checked.
         from scope_planning_reader import before_scope_planning_reader
-        latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, raw))
+        from ono_inventory_reader_03 import before_ono_inventory_reader_03
+        latest_before = before_ono_inventory_reader_03(ROOT, path, raw)
+        latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, latest_before))
         latest_before = before_igpo_author_overview(ROOT, path, latest_before)
         latest_before = before_apollo_author_overview(ROOT, path, latest_before)
         latest_before = before_deepstock_traffic_author_overview(ROOT, path, latest_before)
@@ -215,7 +217,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies', 'ono-inventory-forecast-selection'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
@@ -379,9 +381,12 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
     raw = (ROOT / ono_readme).read_bytes()
     assert before_paper_result_overview(ROOT, ono_readme, raw) != raw
     assert (tmp_path / 'downloads/ono-inventory-forecast-selection/README.md').read_bytes() == raw
-    reader = raw.decode()
-    assert all(token in reader for token in ('表2と表7では集計する条件が異なります',
-                                             '10回のうち9回', '6回に減ります', '数量充足率は96%'))
+    previous_reader = before_ono_inventory_reader_03(ROOT, ono_readme, raw).decode()
+    assert all(token in previous_reader for token in ('表2と表7では集計する条件が異なります',
+                                                      '10回のうち9回', '6回に減ります', '数量充足率は96%'))
+    assert all(token in raw.decode() for token in ('表2と表7では集計条件が異なる',
+                                                  '欠品のなかったサイクルは9回', '6回に減ります',
+                                                  '数量で数えた充足率は96%'))
 
 
 def test_hasterad_distinguishes_the_two_synthetic_comparisons():

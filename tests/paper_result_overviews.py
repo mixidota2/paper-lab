@@ -236,6 +236,8 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 
 
 def before_paper_result_overview(root, path, raw):
+    from ono_inventory_reader_03 import before_ono_inventory_reader_03
+    raw = before_ono_inventory_reader_03(root, path, raw)
     from scope_planning_reader import before_scope_planning_reader
     raw = before_scope_planning_reader(root, path, raw)
     from contextual_accuracy_cost import before_contextual_accuracy_cost
@@ -290,6 +292,7 @@ def before_paper_result_overview(root, path, raw):
 
 def paper_result_overview_hash(root, path, expected, algorithm):
     from scope_planning_reader import scope_planning_reader_hash
+    from ono_inventory_reader_03 import ono_inventory_reader_03_hash
     if path not in PATHS:
         expected = bitemporal_author_overview_hash(root, path, expected, algorithm)
         expected = dcdn_author_overview_hash(root, path, expected, algorithm)
@@ -302,7 +305,7 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         reviewed = linkedin_author_overview_hash(root, path, expected, algorithm)
         reviewed = apollo_author_overview_hash(root, path, reviewed, algorithm)
         reviewed = generation_author_overview_hash(root, path, stockout_sales_units_hash(root, path, reviewed, algorithm), algorithm)
-        return scope_planning_reader_hash(root, path, reviewed, algorithm)
+        return ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm)
     record = records(root)[path]
     assert expected == record['before'][algorithm], path
     latest = record.get('later', record)
@@ -325,4 +328,4 @@ def paper_result_overview_hash(root, path, expected, algorithm):
         row = shelf_reader_receipt(root, path)
         assert reviewed == row['before'][algorithm], path
         return row['after'][algorithm]
-    return scope_planning_reader_hash(root, path, reviewed, algorithm)
+    return ono_inventory_reader_03_hash(root, path, scope_planning_reader_hash(root, path, reviewed, algorithm), algorithm)
