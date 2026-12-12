@@ -16,9 +16,12 @@ SOURCE = ROOT/'papers'/WRAPPED
 
 
 def test_catalog_rejects_replacement_of_an_existing_lab():
-    assert_catalog(EXISTING | {TRACE, EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD,'deep-cross-division','ono-inventory-forecast-selection','discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery'})
+    expected = EXISTING | {TRACE, EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD,'deep-cross-division','ono-inventory-forecast-selection','discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration'}
+    assert_catalog(expected)
     with pytest.raises(AssertionError):
-        assert_catalog((EXISTING - {sorted(EXISTING)[0]}) | {TRACE,EPISEM,'invented-replacement'})
+        assert_catalog((expected - {WRAPPED}) | {'invented-replacement'})
+    with pytest.raises(AssertionError):
+        assert_catalog(expected - {WRAPPED})
 
 
 def test_wrapped_experiment_and_regeneration(tmp_path):
