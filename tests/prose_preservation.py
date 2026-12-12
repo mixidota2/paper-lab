@@ -2621,18 +2621,44 @@ def before_netflix_counterfactual_overview(root, path, raw):
     return previous
 
 
+def _netflix_propensity_example_receipt(root):
+    row = json.loads((root / 'tests/netflix_propensity_example_receipt.json').read_text())
+    assert row['path'] == NETFLIX_COUNTERFACTUAL_PAPER
+    return row
+
+
+def before_netflix_propensity_example(root, path, current):
+    if path != NETFLIX_COUNTERFACTUAL_PAPER:
+        return current
+    row = _netflix_propensity_example_receipt(root)
+    assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
+    token = b'\n    <h3 id="netflix-row-propensity-example">'
+    assert current.count(token) == 1, path
+    start = current.index(token)
+    stop = current.index(b'  results: |-\n', start)
+    prior = current[:start] + current[stop:]
+    assert hashlib.sha256(prior).hexdigest() == row['before']['sha256'], path
+    return prior
+
+
 def netflix_counterfactual_full_prose_hash(root, path, expected, algorithm='sha256'):
     row = netflix_counterfactual_full_prose_row(root, path)
     if row is None:
         return expected
     assert expected == row['before'][algorithm], path
-    return netflix_counterfactual_overview_hash(root, path, row['after'][algorithm], algorithm)
+    expected = netflix_counterfactual_overview_hash(root, path, row['after'][algorithm], algorithm)
+    if path == NETFLIX_COUNTERFACTUAL_PAPER:
+        example = _netflix_propensity_example_receipt(root)
+        assert expected == example['before'][algorithm], path
+        return example['after'][algorithm]
+    return expected
 
 
 def before_netflix_counterfactual_full_prose(root, path, current):
     row = netflix_counterfactual_full_prose_row(root, path)
     if row is None:
         return current
+    current = before_netflix_propensity_example(root, path, current)
     current = before_netflix_counterfactual_overview(root, path, current)
     assert hashlib.sha256(current).hexdigest() == row['after']['sha256'], path
     lines = current.decode().splitlines(keepends=True)

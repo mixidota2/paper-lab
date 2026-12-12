@@ -7,6 +7,7 @@ import yaml
 from prose_preservation import (
     before_netflix_counterfactual_full_prose,
     before_netflix_counterfactual_overview,
+    before_netflix_propensity_example,
     netflix_counterfactual_overview_hash,
 )
 
@@ -33,7 +34,8 @@ def test_netflix_counterfactual_prose_holds_numeric_experiment_fixed():
 
 def test_netflix_counterfactual_overview_is_paper_result():
     path = PREFIX + 'lab.yaml'
-    original, latest = read_pair('lab.yaml')
+    original, current = read_pair('lab.yaml')
+    latest = before_netflix_propensity_example(ROOT, path, current)
     previous = before_netflix_counterfactual_overview(ROOT, path, latest)
     assert yaml.safe_load(original)['sections']['overview'] == yaml.safe_load(previous)['sections']['overview']
     before, after = map(yaml.safe_load, (previous, latest))
