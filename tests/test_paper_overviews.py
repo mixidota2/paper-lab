@@ -3,6 +3,7 @@ import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from quasid_reader_04 import before_quasid_reader_04
 
 import pytest
 import yaml
@@ -173,6 +174,7 @@ def before_full_article_rewrites(root, path, current):
     old = before_perishable_full_rewrite(root, path, old)
     old = before_sid_ope_reader_full_prose(root, path, old)
     old = before_sid_ope_full_rewrite(root, path, old)
+    old = before_quasid_reader_04(root, path, old)
     old = before_quasid_reader_assets(root, path, old)
     old = before_quasid_full_rewrite(root, path, old)
     old = before_sidinspector_reader_assets(root, path, old)

@@ -174,6 +174,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = sidinspector_reader_assets_hash(root, path, expected, algorithm)
     expected = quasid_full_rewrite_hash(root, path, expected, algorithm)
     expected = quasid_reader_assets_hash(root, path, expected, algorithm)
+    from quasid_reader_04 import quasid_reader_04_hash
+    expected = quasid_reader_04_hash(root, path, expected, algorithm)
     expected = weather_cutoff_rewrite_hash(root, path, expected, algorithm)
     expected = axial_ingredient_order_hash(root, path, expected, algorithm)
     expected = stockout_example_hash(root, path, expected, algorithm)
