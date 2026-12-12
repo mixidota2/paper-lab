@@ -1,0 +1,13 @@
+{
+  "path": "paper_lab/templates/guide.html",
+  "before": {
+    "sha256": "4dd856e645c8ddddf2a02ab29f3099bc01a247bddcdbacf21a26da070036fd94",
+    "blob": "e64e41fbc0b54ead9a48d1706b94d958a706e442"
+  },
+  "after": {
+    "sha256": "d2ac109476b6ceca125455a903affe46993916848c17de6ebe57df75b1660e8e",
+    "blob": "9e1b17e3f8e7014e3cf0be3bb96c8a55b71b89bb"
+  },
+  "old_line": "{% if layout_available %}<section class=\"note-section\"><h2>棚本数を変えずに、店内の配置を選ぶ</h2><p>カテゴリ別の本数を固定し、位置への割当、連続ブロック、カテゴリ間の相互作用と客動線を比較します。研究の計算例と実店舗の効果、商用製品の公開機能と内部方式を区別して読みます。</p><a class=\"button\" data-layout-guide-link href=\"store-layout-fixed-counts.html\">棚本数を固定した配置のテーマガイドを読む →</a><p>ガイド追加日：2026年11月18日。5・4・3本の図は模式図で、合成最適化実験は未実施です。</p></section>{% endif %}",
+  "new_line": "{% if layout_available %}<section class=\"note-section\"><h2>棚本数を変えずに、店内の配置を選ぶ</h2><p>このガイドではカテゴリごとの棚本数を変えずに、置き場所を選ぶ方法を比べます。同じカテゴリの棚をつなげる条件や、隣に置くカテゴリの組み合わせによって、選ぶ配置は変わります。客が歩く経路を評価に入れる方法も扱います。研究で計算した結果と店舗で測った結果を分け、商用製品は公開資料から分かる機能と、資料からは分からない内部の解き方を区別します。</p><a class=\"button\" data-layout-guide-link href=\"store-layout-fixed-counts.html\">棚本数を固定した配置のテーマガイドを読む →</a><p>ガイドは2026年11月18日に追加しました。Labは架空の売場に3カテゴリの棚を5本・4本・3本ずつ置く計算例を載せています。実店舗で売上への効果を測った実験ではありません。</p></section>{% endif %}"
+}

@@ -38,7 +38,11 @@ def test_generated_theme_and_reciprocal_links(tmp_path):
     assert len(build(root=ROOT, site_dir=site)) == 124
     target = site / 'guides' / f'{SLUG}.html'
     doc = Document(target.read_text())
-    assert f'{SLUG}.html' in Document((site / 'guides/index.html').read_text()).links
+    listing = (site / 'guides/index.html').read_text()
+    assert f'{SLUG}.html' in Document(listing).links
+    assert '3カテゴリの棚を5本・4本・3本ずつ置く計算例' in listing
+    assert '実店舗で売上への効果を測った実験ではありません' in listing
+    assert '合成最適化実験は未実施' not in listing
     assert f'{SLUG}.html' in Document((site / 'guides/shelf-decisions.html').read_text()).links
     assert 'shelf-decisions.html#store-location' in doc.links
     assert '../papers/whole-foods-shelf.html' in doc.links
