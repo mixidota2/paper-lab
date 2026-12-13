@@ -141,16 +141,26 @@ def test_internal_consistency_of_distillation_and_probe_scope():
     text = (root/'papers/onetrans-v2-cascade-unification/lab.yaml').read_text()
     assert 'title: 後の段階の点数から学ぶ' in text
     assert 'text: 精密な順位付けの点数を学習に使う' in text
-    from prose_preservation import before_sparse_inspection_full_prose, before_sparse_reader_all_full_prose
+    from prose_preservation import (
+        before_sparse_inspection_full_prose, before_sparse_reader_all_full_prose,
+        before_tsfm_overview_competitors,
+    )
     path = 'papers/tsfm-sparse-event-ranking/lab.yaml'
     raw = (root/path).read_bytes()
     prior_source = before_sparse_inspection_full_prose(root,path,raw)
     prior = yaml.safe_load(before_sparse_reader_all_full_prose(root,path,prior_source))
     assert 'probeで比較した6モデルすべて' in prior['summary']
     assert '12 TSFM' in prior['summary']
+    previous = yaml.safe_load(before_tsfm_overview_competitors(root, path, raw))['summary']
+    assert '12モデルの点予測' in previous
+    assert 'Favoritaでは6モデルとも過去の観測値から学んだLightGBMを下回りました' in previous
     sparse = yaml.safe_load(raw)
-    assert '12モデルの点予測' in sparse['summary']
-    assert 'Favoritaでは6モデルとも過去の観測値から学んだLightGBMを下回りました' in sparse['summary']
+    sentences = sparse['summary'].split('。')
+    point, probe, direct = sentences[1:4]
+    assert all(s in point for s in ('12種類の時系列基盤モデルの点予測', '学習不要の方法', '最大0.031'))
+    assert all(s in probe for s in ('30組中29組', '同じモデルの点予測')) and 'LightGBM' not in probe
+    assert all(s in direct for s in ('Favoritaの売上とWikipediaの閲覧数',
+                                     '6モデルすべて', '観測履歴から直接学んだLightGBMを下回りました'))
 
 
 def test_retail_stop_display_uses_accounting_mode_and_actual_stop():
