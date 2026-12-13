@@ -40,7 +40,7 @@ def test_rendered_evidence_and_honest_cta(tmp_path):
     for text in ['Favoritaで同じ境界になるかは示していません','1,000商品','100 SKU','Appendix U','定義どおりなら比は負にならない','2607.25664v1']:
         assert text in c
     w=(pages/'whole-foods-shelf.html').read_text()
-    for text in ['集計の分母','CI','最大値は等分案を下回らない','10.1145/3764919.3770880']:
+    for text in ['集計の分母','CI','最大値は等分案を下回りません','10.1145/3764919.3770880']:
         assert text in w
 
 
@@ -60,7 +60,7 @@ def test_mapping_files_reach_rendered_sections_and_promotion_conditions(tmp_path
         html=(pages/f'{slug}.html').read_text()
         return re.search(r'<section[^>]*id="'+key+r'"[^>]*>(.*?)</section>',html,re.S).group(1)
     w=section('whole-foods-shelf','mapping')
-    for text in ['部門ごとに面積をどこまで増減できるかを制限','過去の面積分布と費用の条件','候補に含めた等分案を下回らない','PDFのバイト列は照合していない']:
+    for text in ['部門ごとの面積を増減できる範囲を限りました','過去の面積分布と費用をもとに制約','候補に含めた等分案を下回らない','PDFのバイト列は照合していない']:
         assert text in w
     c=section('contextual-deconvolution','mapping')
     for text in ['商品ごとの平均日次費用を出し、その中央値','同じ100商品に両手法を使い、28日間の費用を足しました','平均日次費用の中央値は別の値','今回PDFを取り直して再計算した値ではありません']:

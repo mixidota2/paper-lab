@@ -75,10 +75,10 @@ def test_whole_foods_explains_response_and_distinguishes_toy_from_evidence():
     assert '面積が1%変わると、各部門の週販売数量が何%変わるか' in lab['core_idea']['author_claim']
     assert '罰則が係数を小さくする問題に対処' in lab['core_idea']['research_bot_interpretation']
     explanation = lab['sections']['executable_understanding']
-    assert 'A部門を1広げれば、B部門は1狭くなる' in explanation
-    assert '棒グラフは、50ずつ配る案と、点数が最も高い案を比べる。折れ線は、A部門の面積ごとの点数' in explanation
-    assert '売上の金額を表さない' in explanation
-    assert '最大値は等分案を下回らない' in lab['sections']['results']
+    assert 'A部門の面積を10から90まで1ずつ増やすと、B部門の面積は1ずつ減る' in explanation
+    assert all(term in explanation for term in ('折れ線はA部門の面積ごとの点数', '棒グラフは、面積を50ずつ配る案と、81案のうち点数が最も高い案を比べます'))
+    assert '売上金額には換算していません' in explanation
+    assert '最大値は等分案を下回りません' in lab['sections']['results']
     assert '信頼区間（CI）' in (source / 'mapping.md').read_text()
 
 

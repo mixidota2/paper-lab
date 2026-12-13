@@ -12,7 +12,7 @@ PAPER = ROOT / "papers" / SLUG
 def test_wholefoods_download_guide_distinguishes_simulation_and_example(tmp_path):
     raw = (PAPER / "README.md").read_bytes()
     author, example = raw.decode().split("## Labの例では、二つの部門への配り方を81通り試す")
-    assert all(text in author for text in ("改装で7.5%", "新店で6.7%", "後に測った売上でも", "評価期間"))
+    assert all(text in author for text in ("改装案で7.5%", "新店案で6.7%", "売場を変えた後に測った売上は載っていません", "対象店舗数"))
     assert "269.0716" not in author
     assert "この点数は売上金額ではありません" in example
     assert "配布した `run.py` だけでは動きません" in example

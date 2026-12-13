@@ -195,7 +195,9 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         from ono_inventory_reader_03 import before_ono_inventory_reader_03
         from vn2_diagram_08 import before_vn2_diagram_08
         from proximal_cost_comparators import before_proximal_cost_comparators
-        latest_before = before_proximal_cost_comparators(ROOT, path, raw)
+        from prose_preservation import before_wholefoods_paper_simulation_scope
+        latest_before = before_wholefoods_paper_simulation_scope(ROOT, path, raw)
+        latest_before = before_proximal_cost_comparators(ROOT, path, latest_before)
         latest_before = before_vn2_diagram_08(ROOT, path, latest_before)
         latest_before = before_ono_inventory_reader_03(ROOT, path, latest_before)
         latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, latest_before))
@@ -221,7 +223,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies', 'ono-inventory-forecast-selection', 'proximal-residual-value-inventory-placement'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies', 'ono-inventory-forecast-selection', 'proximal-residual-value-inventory-placement', 'whole-foods-shelf'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
@@ -277,6 +279,13 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert all(token in overview for token in tokens)  # Exact historical overview.
             assert all(token in published_overview for token in
                        ('90日ずつ', '91日ずつ', '18のシナリオ', '約0.026%', '1.58%', '42.7%', '実現利益や欠品を測ったわけではありません'))
+        elif slug == 'whole-foods-shelf':
+            assert all(token in overview for token in tokens)
+            assert all(token in published_overview for token in (
+                '面積の上限', 'どこに置くかではなく', '試算上の売上は改装案で7.5%、新店案で6.7%',
+                'この差は利益の差ではありません', '基準手法や対象店舗数',
+                '売場を変えた後に測った売上は載っていません',
+            ))
         else:
             assert all(token in published_overview for token in tokens)
         assert not any(x in section for x in ('Labでは', '小実験', 'スライダー'))

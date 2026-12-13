@@ -1,5 +1,7 @@
 """Keep the paper, simulation evidence and toy values separate and auditable."""
 from pathlib import Path
+import hashlib
+import subprocess
 import json
 import xml.etree.ElementTree as ET
 
@@ -7,7 +9,10 @@ import pytest
 import yaml
 
 from paper_result_overviews import before_paper_result_overview
-from prose_preservation import before_wholefoods_all_full_prose
+from prose_preservation import (
+    before_wholefoods_all_full_prose, before_wholefoods_paper_simulation_scope,
+    wholefoods_paper_simulation_scope_hash,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REL = 'papers/whole-foods-shelf/'
@@ -26,9 +31,9 @@ def test_study_and_overview_keep_the_original_scope():
         assert now[key] == previous[key]
     assert now['source_review']['url'] == previous['source_review']['url']
     overview = now['sections']['overview']
-    markers = ['Liら', '商圏', '週販売数量', '比較の基準', '別々に試算', '改装案で7.5%',
-               '新店案で6.7%', '改装や開店のあとに測った売上ではなく', '粗利が増えた割合でもありません',
-               '部門ごとの長期効果を調べた詳しい結果は、論文に載っていません']
+    markers = ['Liら', '商圏', '週販売数', '基準とした方法', '別々に試算', '改装案で7.5%',
+               '新店案で6.7%', '売場を変えた後に測った売上は載っていません',
+               '部門別の詳しい検証結果は示されていません', '対象店舗数']
     assert all(m in overview for m in markers)
     assert all(m not in overview for m in ('Lab', '教材', '操作図', '268.7006'))
     for before, after in zip(previous['teaching_figures'], now['teaching_figures'], strict=True):
@@ -71,3 +76,22 @@ def test_exact_full_prose_and_accessible_figures():
             svg = ET.fromstring(raw)
             assert svg.attrib['aria-labelledby'] == 'title desc'
             assert svg.attrib['role'] == 'img' and svg.attrib['viewBox']
+
+
+@pytest.mark.parametrize('name', ('lab.yaml', 'README.md', 'method.md', 'mapping.md'))
+def test_reviewed_scope_receipt_preserves_history_and_rejects_unreviewed_change(name):
+    path = REL + name
+    raw = (ROOT / path).read_bytes()
+    prior = before_wholefoods_paper_simulation_scope(ROOT, path, raw)
+    assert prior == subprocess.check_output(
+        ['git', 'show', f'8f976c7289fcaaa85e0accf8e39f11105100907a:{path}'], cwd=ROOT
+    )
+    for algorithm, digest in (
+        ('sha256', lambda raw: hashlib.sha256(raw).hexdigest()),
+        ('blob', lambda raw: hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()),
+    ):
+        assert wholefoods_paper_simulation_scope_hash(ROOT, path, digest(prior), algorithm) == digest(raw)
+        with pytest.raises(AssertionError):
+            wholefoods_paper_simulation_scope_hash(ROOT, path, digest(raw), algorithm)
+    with pytest.raises(AssertionError):
+        before_wholefoods_paper_simulation_scope(ROOT, path, raw+b'\n')
