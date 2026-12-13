@@ -295,6 +295,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = sparse_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = sparse_inspection_full_prose_hash(root, path, expected, algorithm)
     expected = tsfm_overview_reference_hash(root, path, expected, algorithm)
+    expected = tsfm_overview_competitors_hash(root, path, expected, algorithm)
     expected = sgc_all_full_prose_hash(root, path, expected, algorithm)
     expected = tgr_reader_all_full_prose_hash(root, path, expected, algorithm)
     expected = genpage_reader_full_prose_hash(root, path, expected, algorithm)
@@ -4563,6 +4564,7 @@ def tsfm_overview_reference_hash(root, path, expected, algorithm='sha256'):
 
 
 def before_tsfm_overview_reference(root, path, raw):
+    raw = before_tsfm_overview_competitors(root, path, raw)
     row = _tsfm_overview_reference_row(root, path)
     if row is None:
         return raw
@@ -4572,6 +4574,33 @@ def before_tsfm_overview_reference(root, path, raw):
     previous = raw.replace(new, old, 1)
     assert hashlib.sha256(previous).hexdigest() == row['before']['sha256'], path
     return previous
+
+
+def _tsfm_overview_competitors_row(root, path):
+    if path not in {*_TSFM_OVERVIEW_REFERENCE_FILES, 'papers/tsfm-sparse-event-ranking/method.md'}:
+        return None
+    return json.loads((root / 'tests/tsfm_overview_competitors_receipt.json').read_text())[path]
+
+
+def tsfm_overview_competitors_hash(root, path, expected, algorithm='sha256'):
+    row = _tsfm_overview_competitors_row(root, path)
+    if row is None:
+        return expected
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_tsfm_overview_competitors(root, path, raw):
+    row = _tsfm_overview_competitors_row(root, path)
+    if row is None:
+        return raw
+    assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
+    for old, new in reversed(row['parts']):
+        old, new = old.encode(), new.encode()
+        assert raw.count(new) == 1, path
+        raw = raw.replace(new, old, 1)
+    assert hashlib.sha256(raw).hexdigest() == row['before']['sha256'], path
+    return raw
 
 
 def before_sparse_inspection_full_prose(root, path, content):

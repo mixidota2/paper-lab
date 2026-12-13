@@ -7,7 +7,8 @@ import pytest
 import yaml
 
 from prose_preservation import (before_sparse_inspection_full_prose, before_tsfm_overview_reference,
-                               sparse_inspection_full_prose_hash, tsfm_overview_reference_hash)
+                               sparse_inspection_full_prose_hash, tsfm_overview_reference_hash,
+                               before_tsfm_overview_competitors, tsfm_overview_competitors_hash)
 
 R=Path(__file__).resolve().parents[1]
 P='papers/tsfm-sparse-event-ranking/'
@@ -25,7 +26,9 @@ def test_sparse_review_keeps_result_generator_and_render_contracts():
         assert (prior==new)==(path in (P+'run.py',P+'results.json'))
         underlying = sparse_inspection_full_prose_hash(R, path, hashlib.sha256(prior).hexdigest())
         assert underlying == hashlib.sha256(before_tsfm_overview_reference(R, path, new)).hexdigest()
-        assert tsfm_overview_reference_hash(R, path, underlying) == hashlib.sha256(new).hexdigest()
+        ref = tsfm_overview_reference_hash(R, path, underlying)
+        assert ref == hashlib.sha256(before_tsfm_overview_competitors(R, path, new)).hexdigest()
+        assert tsfm_overview_competitors_hash(R, path, ref) == hashlib.sha256(new).hexdigest()
         with pytest.raises(AssertionError):
             before_sparse_inspection_full_prose(R,path,new+b'\n')
     data=json.loads((R/(P+'results.json')).read_bytes())
@@ -60,7 +63,8 @@ def test_tsfm_overview_preserves_original_experiment_and_clears_baseline_scope()
     path = P + 'lab.yaml'
     raw = (R/path).read_bytes()
     old = before_tsfm_overview_reference(R, path, raw)
-    before, after = map(yaml.safe_load, (old, raw))
+    reference = before_tsfm_overview_competitors(R, path, raw)
+    before, after = map(yaml.safe_load, (old, reference))
     prior = before['sections'].pop('overview')
     latest = after['sections'].pop('overview')
     assert latest != prior and before == after
@@ -68,4 +72,27 @@ def test_tsfm_overview_preserves_original_experiment_and_clears_baseline_scope()
                                       'AmazonとM5', '30組中29組', '過去の観測値から直接学ぶLightGBM'))
     before_readme = before_tsfm_overview_reference(R, P+'README.md', (R/(P+'README.md')).read_bytes())
     assert prior.encode() in before_readme
-    assert before_readme.replace(prior.encode(), latest.encode(), 1) == (R/(P+'README.md')).read_bytes()
+    reference_readme = before_tsfm_overview_competitors(R, P+'README.md', (R/(P+'README.md')).read_bytes())
+    assert before_readme.replace(prior.encode(), latest.encode(), 1) == reference_readme
+
+
+def test_tsfm_overview_distinguishes_matched_point_forecasts_from_direct_lightgbm():
+    path = P + 'lab.yaml'
+    current = (R / path).read_bytes()
+    baseline = before_tsfm_overview_competitors(R, path, current)
+    old, new = map(yaml.safe_load, (baseline, current))
+    summary = new.pop('summary')
+    old.pop('summary')
+    overview = new['sections'].pop('overview')
+    old['sections'].pop('overview')
+    assert old == new
+    assert all(text in overview for text in (
+        '30組中29組', '同じモデルの点予測', 'Wikipediaの閲覧数では6モデルすべてが下回りました',
+        'M5では3モデルが上回り、3モデルが下回りました', '点予測で上位だったモデルの一部',
+        '発生確率がどれだけ正しいかや、在庫費用が減るかは測っていません',
+    ))
+    assert '同じモデルの点予測' in summary and '最大0.031' in summary
+    for name in ('lab.yaml', 'README.md', 'method.md'):
+        path = P + name
+        with pytest.raises(AssertionError):
+            before_tsfm_overview_competitors(R, path, (R / path).read_bytes() + b'\n')
