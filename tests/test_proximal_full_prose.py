@@ -84,3 +84,22 @@ def test_signed_hessian_example_does_not_require_nonnegative_inverse():
         assert inverse[0][1] < 0 and inverse[1][0] < 0
         assert tuple(map(sum,inverse)) == expected
         assert F(1,a) > 0 and F(1,d) > 0
+
+
+def test_historical_analog_cost_is_not_split_allocation_or_residual_only():
+    from proximal_cost_comparators import PATHS, before_proximal_cost_comparators
+    for path in PATHS:
+        raw = (ROOT / path).read_bytes()
+        assert before_proximal_cost_comparators(ROOT, path, raw) != raw
+        with pytest.raises(AssertionError):
+            before_proximal_cost_comparators(ROOT, path, raw + b'\n')
+    page = yaml.safe_load((ROOT / PAPERS / 'lab.yaml').read_bytes())
+    assert '補助項を含めた方式' in page['summary']
+    overview = page['sections']['overview']
+    paragraphs = overview.split('\n\n')
+    assert '500回' in paragraphs[1] and all(v in paragraphs[1] for v in ('0.201%', '12.716%'))
+    assert all(v in paragraphs[2] for v in ('分割の試験とは別', '需要を満たした数量あたり',
+                                             '0.950', '5.0%', '1.070', '補助項だけを外す'))
+    assert '学習と実行で配置後の在庫を評価する考え方は共通' in (ROOT / PAPERS / 'method.md').read_text()
+    mapping = (ROOT / PAPERS / 'mapping.md').read_text()
+    assert '| §6.1–6.2、表1 |' in mapping and '| §6.3、図4、式(11) |' in mapping

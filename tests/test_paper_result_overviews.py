@@ -194,7 +194,9 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
         from scope_planning_reader import before_scope_planning_reader
         from ono_inventory_reader_03 import before_ono_inventory_reader_03
         from vn2_diagram_08 import before_vn2_diagram_08
-        latest_before = before_vn2_diagram_08(ROOT, path, raw)
+        from proximal_cost_comparators import before_proximal_cost_comparators
+        latest_before = before_proximal_cost_comparators(ROOT, path, raw)
+        latest_before = before_vn2_diagram_08(ROOT, path, latest_before)
         latest_before = before_ono_inventory_reader_03(ROOT, path, latest_before)
         latest_before = before_contextual_accuracy_cost(ROOT, path, before_scope_planning_reader(ROOT, path, latest_before))
         latest_before = before_igpo_author_overview(ROOT, path, latest_before)
@@ -219,7 +221,7 @@ def test_author_test_and_comparator_are_visible_without_lab_instructions(tmp_pat
             assert current == previous
             readme = (tmp_path / 'downloads' / slug / 'README.md').read_text()
             assert published_overview in readme
-        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies', 'ono-inventory-forecast-selection'}:
+        if slug in READER_SUMMARY_PAPERS | {'forecast-critic', 'deepstock-policy-regularized-inventory-drl', 'apollopfn', 'igpo-huawei-inventory-grounded-search', 'contextual-deconvolution', 'scope-coupled-supply-chain-policies', 'ono-inventory-forecast-selection', 'proximal-residual-value-inventory-placement'}:
             assert overview != published_overview
         else:
             assert overview == published_overview
