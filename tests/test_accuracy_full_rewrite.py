@@ -2,6 +2,7 @@
 import hashlib
 import itertools
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ import yaml
 from prose_preservation import (
     accuracy_full_rewrite_hash, accuracy_rank_reading_hash, before_accuracy_rank_reading,
     restored_before_paper_overview, before_accuracy_metric_definition, accuracy_metric_definition_hash,
+    before_accuracy_service_scope, accuracy_service_scope_hash,
 )
 
 from paper_result_overviews import before_paper_result_overview
@@ -42,20 +44,20 @@ def test_accuracy_distinguishes_benchmark_counts_and_actual_service():
     e = data['sections']['evidence']
     assert all(s in p for s in ('4,021品目','3,828品目','20,330件','4,558品目'))
     assert '補充規則の目標90%' in e and '| 77.5% | 92.0% |' in e
-    assert '| 54% | 63% |' in e and '80%以上で完納率80%以上' in e
+    assert '注文完納率の54%から63%' in e and '80%以上で完納率80%以上' in e
     assert '−0.555264' in data['sections']['results'] and 'NOT OBSERVED' in data['sections']['results']
 
 
 def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes():
     slug_path = 'papers/' + NAME + '/'
     path = slug_path + 'lab.yaml'
-    after_raw = before_accuracy_metric_definition(ROOT, path, (ROOT / path).read_bytes())
+    after_raw = before_accuracy_metric_definition(ROOT, path, before_accuracy_service_scope(ROOT, path, (ROOT / path).read_bytes()))
     before_raw = before_accuracy_rank_reading(ROOT, path, after_raw)
     after, before = map(yaml.safe_load, (after_raw, before_raw))
     revised_summary = after.pop('summary')
     before.pop('summary')
     readme_path = slug_path + 'README.md'
-    assert revised_summary in before_accuracy_metric_definition(ROOT, readme_path, (ROOT / readme_path).read_bytes()).decode()
+    assert revised_summary in before_accuracy_metric_definition(ROOT, readme_path, before_accuracy_service_scope(ROOT, readme_path, (ROOT / readme_path).read_bytes())).decode()
     overview = after['sections'].pop('overview')
     before['sections'].pop('overview')
     assert all(s in overview for s in ('予測誤差（MASE）が小さい順', '注文完納率が高い順',
@@ -72,7 +74,7 @@ def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes(
     assert after == before
     for name in ('lab.yaml', 'README.md'):
         name = slug_path + name
-        raw = before_accuracy_metric_definition(ROOT, name, (ROOT / name).read_bytes())
+        raw = before_accuracy_metric_definition(ROOT, name, before_accuracy_service_scope(ROOT, name, (ROOT / name).read_bytes()))
         previous = before_accuracy_rank_reading(ROOT, name, raw)
         expected = hashlib.sha256(previous).hexdigest()
         assert accuracy_rank_reading_hash(ROOT, name, expected) == hashlib.sha256(raw).hexdigest()
@@ -88,7 +90,7 @@ def test_accuracy_metric_definitions_distinguish_order_and_material_outcomes():
     assert data['summary'] in (src / 'README.md').read_text()
     assert '実際の補充方法は変えていません' in sections['overview']
     assert all(k in sections['evidence'] for k in (
-        '例示の目標', '補正後のChronos-2はこの目標に届きません',
+        '例示の目標', '補正後のChronos-2も届きません',
         '注文完納率の54%から63%', '品目別の代理指標の77.5%から92.0%',
     ))
     assert '契約基準' not in sections['evidence']
@@ -101,7 +103,7 @@ def test_accuracy_metric_definitions_distinguish_order_and_material_outcomes():
 @pytest.mark.parametrize('algorithm', ('sha256', 'blob'))
 def test_accuracy_metric_definition_receipt_rejects_unreviewed_bytes(filename, algorithm):
     path = 'papers/' + NAME + '/' + filename
-    raw = (ROOT / path).read_bytes()
+    raw = before_accuracy_service_scope(ROOT, path, (ROOT / path).read_bytes())
     before = before_accuracy_metric_definition(ROOT, path, raw)
 
     def digest(content):
@@ -131,3 +133,21 @@ def test_mapping_keeps_author_benchmark_and_artificial_replay_separate(tmp_path)
     build(ROOT, site_dir=tmp_path)
     assert (tmp_path/'downloads'/NAME/'mapping.md').read_bytes() == raw
     assert '非公開の注文を処理し直したわけではなく' in (tmp_path/'papers'/f'{NAME}.html').read_text()
+
+
+
+@pytest.mark.parametrize('filename', ('lab.yaml', 'README.md', 'method.md', 'mapping.md'))
+def test_accuracy_service_scope_receipt_rejects_unreviewed_bytes(filename):
+    path = f'papers/{NAME}/{filename}'
+    raw = (ROOT / path).read_bytes()
+    prior = before_accuracy_service_scope(ROOT, path, raw)
+    assert prior == subprocess.check_output(['git', 'show', f'8f976c7289fcaaa85e0accf8e39f11105100907a:{path}'], cwd=ROOT)
+    for algorithm, digest in (
+        ('sha256', lambda b: hashlib.sha256(b).hexdigest()),
+        ('blob', lambda b: hashlib.sha1(f'blob {len(b)}\0'.encode() + b).hexdigest()),
+    ):
+        assert accuracy_service_scope_hash(ROOT, path, digest(prior), algorithm) == digest(raw)
+        with pytest.raises(AssertionError):
+            accuracy_service_scope_hash(ROOT, path, digest(raw), algorithm)
+    with pytest.raises(AssertionError):
+        before_accuracy_service_scope(ROOT, path, raw + b'\n')
