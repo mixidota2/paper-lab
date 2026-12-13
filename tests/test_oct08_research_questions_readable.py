@@ -44,7 +44,7 @@ def test_readable_copy_contains_all_questions_and_sources():
     assert re.findall(headings, readable, re.M) == re.findall(headings, original, re.M)
     def printed_ids(text):
         return Counter(re.findall(identifiers, re.sub(r'\]\(https://[^)\n]+\)', ']', text)))
-    previous = before_history_review(before_forecast_review(readable.encode())).decode()
+    previous = before_history_review(before_forecast_review(before_latent_review(before_placement_review(before_modularity_review(before_harness_review(readable.encode())))))).decode()
     assert printed_ids(previous) == printed_ids(original)
     # The December rewrite lists each source once instead of repeating two IDs.
     # 2609.38999 was present in the archive but followed Japanese text without
@@ -75,7 +75,7 @@ def test_december_source_review_leaves_the_historical_copy_and_other_topics_unch
         ["git", "show", f"{base}:{ORIGINAL.relative_to(ROOT)}"], cwd=ROOT
     )
     assert prior.split(start)[0] == new.split(start)[0]
-    assert prior.split(end)[1] == before_ranking_review(before_history_review(before_forecast_review(new))).split(end)[1]
+    assert prior.split(end)[1] == before_ranking_review(before_history_review(before_forecast_review(before_latent_review(before_placement_review(before_modularity_review(before_harness_review(new))))))).split(end)[1]
     old_section, new_section = (raw.split(start)[1].split(end)[0] for raw in (prior, new))
     assert old_section != new_section
     assert hashlib.sha256(new_section).hexdigest() == "a3ac8b625ee715851bcd1362b91eccbc8b91c1118cfcecf65b8775421ed40d01"
@@ -123,7 +123,7 @@ def before_ranking_review(new):
 
 def test_ranking_review_distinguishes_policy_scope_and_result():
     new = READABLE.read_bytes()
-    before_ranking_review(before_history_review(before_forecast_review(new)))
+    before_ranking_review(before_history_review(before_forecast_review(before_latent_review(before_placement_review(before_modularity_review(before_harness_review(new)))))))
     _, section, _ = without_ranking_body(new)
     section = section.decode()
     for claim in (
@@ -171,7 +171,7 @@ def before_history_review(new):
 
 def test_history_review_distinguishes_online_retrieval_and_offline_profiling():
     new = READABLE.read_bytes()
-    before_history_review(before_forecast_review(new))
+    before_history_review(before_forecast_review(before_latent_review(before_placement_review(before_modularity_review(before_harness_review(new))))))
     _, section, _ = split_history(new)
     section = section.decode()
     for claim in (
@@ -218,7 +218,7 @@ def before_forecast_review(new):
 
 def test_forecast_review_separates_input_scope_scoring_and_inventory_outcomes():
     new = READABLE.read_bytes()
-    previous = before_forecast_review(new)
+    previous = before_forecast_review(before_latent_review(before_placement_review(before_modularity_review(before_harness_review(new)))))
     _, section, _ = split_forecast(new)
     _, old_section, _ = split_forecast(previous)
     identifiers = rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])"
@@ -235,5 +235,182 @@ def test_forecast_review_separates_input_scope_scoring_and_inventory_outcomes():
         "シミュレーションでの結果は93.07%でした",
         "Favoritaではすべて直近履歴を使うLightGBMを下回り",
         "論文の表に方式間の差の信頼区間は載っていません",
+    ):
+        assert claim in section.decode()
+
+LATENT_START = FORECAST_END
+LATENT_END = b'<a id="thread-causal-placement-and-assortment"></a>'
+
+
+def split_latent(data):
+    prefix, body = data.split(LATENT_START)
+    section, suffix = body.split(LATENT_END)
+    return prefix, section, suffix
+
+
+def before_latent_review(new):
+    previous = subprocess.check_output(
+        ["git", "cat-file", "blob", "f6815680eec3b9bbec3d73713eb7aa634a31be9f"], cwd=ROOT
+    )
+    assert hashlib.sha256(previous).hexdigest() == (
+        "9a5d3cffe88babad96a98738e5349fdd85d0bfb814f6318713b740d6bfff144b"
+    )
+    prefix, section, suffix = split_latent(new)
+    old_prefix, old_section, old_suffix = split_latent(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "7f7b2e7fc0e827e5c2c0aba79e99c85a61c4778604f2145f58d82f08186165db"
+    )
+    return prefix + LATENT_START + old_section + LATENT_END + suffix
+
+
+def test_latent_demand_review_separates_forecast_and_observed_sales_proxy():
+    new = READABLE.read_bytes()
+    previous = before_latent_review(before_placement_review(before_modularity_review(before_harness_review(new))))
+    _, section, _ = split_latent(new)
+    _, old_section, _ = split_latent(previous)
+    identifiers = rb"(?<![0-9])\d{4}\.\d{5}(?![0-9])"
+    assert set(re.findall(identifiers, section)) == set(re.findall(identifiers, old_section))
+    for claim in (
+        "WAPEは29.02%に2.73ポイント下がり、WPEは+2.58%",
+        "iTransformerで補うと、WAPEは29.26%、WPEは+0.57%",
+        "実際の欠品日に買えなかった数量を測ったわけではありません",
+        "学習に使わなかった販売シーズンを時系列順に再生し",
+        "地点Cでは2%から3%に上がりました",
+        "欠品で需要の一部が記録に残りませんでした",
+        "充足率は82.3%から95.6%に上がりました",
+        "利益の試算は0.3395から0.2413に下がりました",
+        "固定の発注ルールと比べた値です",
+        "充足率の分母に本来の需要ではなく観測売上を使いました",
+    ):
+        assert claim in section.decode()
+
+def public_suffix_before_review(new, start):
+    """Recover the exact earlier candidate without private unstaged Git objects."""
+    public = subprocess.check_output(
+        ["git", "cat-file", "blob", "f6815680eec3b9bbec3d73713eb7aa634a31be9f"], cwd=ROOT
+    )
+    assert hashlib.sha256(public).hexdigest() == (
+        "9a5d3cffe88babad96a98738e5349fdd85d0bfb814f6318713b740d6bfff144b"
+    )
+    reviewed_prefix, _ = new.split(start)
+    _, published_suffix = public.split(start)
+    return reviewed_prefix + start + published_suffix
+
+
+PLACEMENT_START = LATENT_END
+PLACEMENT_END = b'<a id="thread-ml-pipeline-modularity"></a>'
+
+
+def split_placement(data):
+    prefix, body = data.split(PLACEMENT_START)
+    section, suffix = body.split(PLACEMENT_END)
+    return prefix, section, suffix
+
+
+def before_placement_review(new):
+    previous = public_suffix_before_review(new, PLACEMENT_START)
+    assert hashlib.sha256(previous).hexdigest() == (
+        "8370b983c47c2fbb2adf998fe9fcbd13a3551ee166c2692aaa86fb760ad8e593"
+    )
+    prefix, section, suffix = split_placement(new)
+    old_prefix, old_section, old_suffix = split_placement(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "819f62a3d368ac94ec020ddfaf54ace4383ee726d3d44367a199105e6e2245c5"
+    )
+    return prefix + PLACEMENT_START + old_section + PLACEMENT_END + suffix
+
+
+def test_placement_review_separates_models_historical_comparisons_and_field_trials():
+    new = READABLE.read_bytes()
+    before_placement_review(before_modularity_review(before_harness_review(new)))
+    _, section, _ = split_placement(new)
+    for claim in (
+        "比べたのは購買の有無であり、面積を変えたかどうかではありません",
+        "売上が11.83%増、粗利が9.50%増",
+        "面積を変えたことだけで売上や粗利が増えたかは分かりません",
+        "同じ効果推定値に判断ごとに別々の補正を加えます",
+        "固定効果回帰で推定したカテゴリー売上の差は、変更中が+21.2%、元へ戻した後が+27.6%",
+        "売上や顧客層などが似た店から選び、無作為には割り付けていません",
+        "3か月後と6か月後の差の95%信頼区間はゼロを含みます",
+    ):
+        assert claim in section.decode()
+
+MODULARITY_START = PLACEMENT_END
+MODULARITY_END = b'<a id="thread-agent-architecture-and-harness"></a>'
+
+
+def split_modularity(data):
+    prefix, body = data.split(MODULARITY_START)
+    section, suffix = body.split(MODULARITY_END)
+    return prefix, section, suffix
+
+
+def before_modularity_review(new):
+    previous = public_suffix_before_review(new, MODULARITY_START)
+    assert hashlib.sha256(previous).hexdigest() == (
+        "0621580755dc1aa3eaa96afab303013dd655577ef455ce8c06f8d3ae8cd3461a"
+    )
+    prefix, section, suffix = split_modularity(new)
+    old_prefix, old_section, old_suffix = split_modularity(previous)
+    assert prefix == old_prefix
+    assert suffix == old_suffix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "dfa1ccb37ca85875075e99a84f4c7f4da9b3c14f4f4638cf323ba6ea58b64f46"
+    )
+    return prefix + MODULARITY_START + old_section + MODULARITY_END + suffix
+
+
+def test_modularity_review_separates_rescoring_behavior_and_runtime_guarantees():
+    new = READABLE.read_bytes()
+    before_modularity_review(before_harness_review(new))
+    _, section, _ = split_modularity(new)
+    for claim in (
+        "同じ627件の変更案を二通りで採点",
+        "45.9%、応答までの検査だけを外すと69.4%",
+        "クリックやセッション全体の指標まで同じ精度では予測できません",
+        "推薦の表示が7%減り",
+        "実験では処理を分けると配分がわずかに変わりました",
+        "中央値は1/2.23",
+        "どれからキャッシュを読み戻し、どの要求をまとめて処理するか",
+    ):
+        assert claim in section.decode()
+
+HARNESS_START = MODULARITY_END
+
+
+def before_harness_review(new):
+    previous = public_suffix_before_review(new, HARNESS_START)
+    assert hashlib.sha256(previous).hexdigest() == (
+        "3f662a76ac6d35f573c092cab08921b2fce7a2d0a24f24a67729f183f7c55054"
+    )
+    prefix, section = new.split(HARNESS_START)
+    old_prefix, old_section = previous.split(HARNESS_START)
+    assert prefix == old_prefix
+    assert section != old_section
+    assert hashlib.sha256(section).hexdigest() == (
+        "027f21a3685220cab32ca0c9d803c37963e57e449b4bccc03b1ce28793225d87"
+    )
+    return prefix + HARNESS_START + old_section
+
+
+def test_harness_review_preserves_benchmark_conditions_and_revision_scope():
+    new = READABLE.read_bytes()
+    before_harness_review(new)
+    _, section = new.split(HARNESS_START)
+    for claim in (
+        "最初のトークンを返すまでの平均は1.5秒",
+        "方式全体でクリック率（CTR）が相対で3.17%上がり",
+        "初回合格率がほぼ同じで",
+        "行動ごとに選んだ課題で何割にその行動が現れたかの平均",
+        "課題の失敗率でも、履歴を削ったことの因果効果でもありません",
+        "差の90%区間全体が±5ポイント以内",
+        "応答上限だけの影響は分かりません",
     ):
         assert claim in section.decode()
