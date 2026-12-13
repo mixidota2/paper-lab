@@ -1,4 +1,4 @@
-"""Chrome may create DevToolsActivePort before it writes the port."""
+"""Chrome launch and renderer confirmation tests."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -69,3 +69,108 @@ def test_wait_respects_deadline_and_process_exit(tmp_path, monkeypatch):
     assert sleeps == [.1]
     with pytest.raises(AssertionError, match='Chrome exited'):
         cdp.wait_for_active_port(p, SimpleNamespace(poll=lambda: 0), 30)
+
+
+@pytest.fixture
+def seatbelt(monkeypatch):
+    def setup(snapshots, kills, results=None):
+        snapshots = iter(snapshots)
+        outcomes = iter(kills)
+        results = results or {}
+        state = SimpleNamespace(snapshots=[], detached=[], liveness=[], checked=[])
+        helper = 'Google Chrome Helper (Renderer)'
+        executable = (cdp.APP / 'Contents/Frameworks/Google Chrome Framework.framework'
+                      / 'Versions/158.0.8127.37/Helpers' / (helper + '.app')
+                      / 'Contents/MacOS' / helper)
+
+        def process_info(method):
+            assert method == 'SystemInfo.getProcessInfo'
+            snapshot = next(snapshots)
+            state.snapshots.append(snapshot)
+            return {'processInfo': [
+                {'type': 'browser', 'id': 1000},
+                *({'type': 'renderer', 'id': pid} for pid in snapshot),
+            ]}
+
+        def detach():
+            state.detached.append(True)
+
+        def kill(pid, signal):
+            assert signal == 0
+            state.liveness.append(pid)
+            expected_pid, failure = next(outcomes)
+            assert pid == expected_pid
+            if failure:
+                raise failure
+
+        def check(pid, operation, flags):
+            assert operation is None and flags == 0
+            state.checked.append(pid)
+            return results.get(pid, 1)
+
+        monkeypatch.setattr(cdp.os, 'getuid', lambda: 501)
+        monkeypatch.setattr(cdp.os, 'kill', kill)
+        monkeypatch.setattr(cdp, 'command', lambda _: SimpleNamespace(stdout=f'501 {executable}'))
+        monkeypatch.setattr(cdp.ctypes, 'CDLL', lambda *_, **__: SimpleNamespace(sandbox_check=check))
+        session = SimpleNamespace(send=process_info, detach=detach)
+        browser = SimpleNamespace(new_browser_cdp_session=lambda: session)
+        return browser, state
+    return setup
+
+
+def test_renderer_disappearing_before_liveness_check_retries_all_renderers(seatbelt):
+    browser, state = seatbelt([[11, 12], [11, 13]], [
+        (11, None), (11, None), (12, ProcessLookupError()),
+        (11, None), (11, None), (13, None), (13, None),
+    ])
+    cdp.verify_seatbelt(browser)
+    assert state.snapshots == [[11, 12], [11, 13]]
+    assert state.detached == [True, True]
+    assert state.checked == [11, 11, 13]
+    assert state.liveness == [11, 11, 12, 11, 11, 13, 13]
+
+
+def test_positive_result_from_renderer_that_exited_is_not_success(seatbelt):
+    browser, state = seatbelt([[11], [12]], [
+        (11, None), (11, ProcessLookupError()), (12, None), (12, None),
+    ])
+    cdp.verify_seatbelt(browser)
+    assert state.checked == [11, 12]
+    assert state.snapshots == [[11], [12]]
+
+
+@pytest.mark.parametrize('sandbox_result', [0, -1])
+def test_replacement_renderer_must_still_have_positive_proof(seatbelt, sandbox_result):
+    browser, state = seatbelt([[11], [12]], [
+        (11, ProcessLookupError()), (12, None),
+    ], {12: sandbox_result})
+    with pytest.raises(AssertionError, match='Renderer sandbox is not confirmed'):
+        cdp.verify_seatbelt(browser)
+    assert state.checked == [12]
+
+
+def test_empty_retry_snapshot_does_not_pass_based_on_disappeared_renderer(seatbelt):
+    browser, state = seatbelt([[11], []], [
+        (11, None), (11, ProcessLookupError()),
+    ])
+    with pytest.raises(AssertionError, match='No renderer process observed'):
+        cdp.verify_seatbelt(browser)
+    assert state.checked == [11]
+
+
+def test_renderer_disappearance_retries_are_bounded(seatbelt):
+    browser, state = seatbelt([[11], [12], [13]], [
+        (11, ProcessLookupError()), (12, ProcessLookupError()), (13, ProcessLookupError()),
+    ])
+    with pytest.raises(AssertionError, match='complete renderer snapshot after 3 attempts'):
+        cdp.verify_seatbelt(browser)
+    assert state.snapshots == [[11], [12], [13]]
+    assert state.checked == []
+
+
+def test_renderer_liveness_permission_denial_is_not_retried(seatbelt):
+    browser, state = seatbelt([[11]], [(11, PermissionError())])
+    with pytest.raises(PermissionError):
+        cdp.verify_seatbelt(browser)
+    assert state.snapshots == [[11]]
+    assert state.checked == []

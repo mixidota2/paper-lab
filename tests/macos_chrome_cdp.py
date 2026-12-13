@@ -80,34 +80,65 @@ def connect_checked_cdp(pw):
     return browser
 
 
-def verify_seatbelt(browser):
+def _renderer_pids(browser):
     session = browser.new_browser_cdp_session()
     try:
         processes = session.send('SystemInfo.getProcessInfo')['processInfo']
     finally:
         session.detach()
+    return [int(process['id']) for process in processes if process['type'] == 'renderer']
+
+
+class _RendererExited(Exception):
+    pass
+
+
+def _confirm_renderer_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError as exc:
+        # If Chrome was between renderer lifetimes, this snapshot is stale.
+        # Do not retry permission errors or reinterpret any test result.
+        raise _RendererExited(pid) from exc
+
+
+def _verify_renderer(pid, check):
+    _confirm_renderer_alive(pid)
+    identity = command(['/bin/ps', '-p', str(pid), '-o', 'uid=,comm=']).stdout.strip()
+    assert identity.split(maxsplit=1)[0] == str(os.getuid()), identity
+    # Chromium supports both signed renderer helpers (crrev.com/c/7970768).
+    executable = identity.split(maxsplit=1)[1]
+    prefix = str(APP / 'Contents/Frameworks/Google Chrome Framework.framework/Versions')
+    assert re.fullmatch(
+        re.escape(prefix) + r'/[0-9]+(?:\.[0-9]+){3}/Helpers/'
+        r'(Google Chrome Helper \((?:Aperitif )?Renderer\))'
+        r'\.app/Contents/MacOS/\1', executable), identity
+    ctypes.set_errno(0)
+    result = check(pid, None, 0)
+    print('Renderer Seatbelt:', pid, result, 'errno:', ctypes.get_errno(), flush=True)
+    assert result == 1, 'Renderer sandbox is not confirmed'
+    _confirm_renderer_alive(pid)
+
+
+def verify_seatbelt(browser):
     library = ctypes.CDLL('/usr/lib/libsandbox.1.dylib', use_errno=True)
     check = library.sandbox_check
     check.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int)
     check.restype = ctypes.c_int
-    renderers = [p for p in processes if p['type'] == 'renderer']
-    assert renderers, 'No renderer process observed'
-    for process in renderers:
-        os.kill(int(process['id']), 0)  # Confirm the CDP-reported renderer is alive.
-        identity = command(['/bin/ps', '-p', str(process['id']), '-o', 'uid=,comm=']).stdout.strip()
-        assert identity.split(maxsplit=1)[0] == str(os.getuid()), identity
-        # Chromium supports both signed renderer helpers (crrev.com/c/7970768).
-        executable = identity.split(maxsplit=1)[1]
-        prefix = str(APP / 'Contents/Frameworks/Google Chrome Framework.framework/Versions')
-        assert re.fullmatch(
-            re.escape(prefix) + r'/[0-9]+(?:\.[0-9]+){3}/Helpers/'
-            r'(Google Chrome Helper \((?:Aperitif )?Renderer\))'
-            r'\.app/Contents/MacOS/\1', executable), identity
-        ctypes.set_errno(0)
-        result = check(int(process['id']), None, 0)
-        print('Renderer Seatbelt:', process['id'], result, 'errno:', ctypes.get_errno(), flush=True)
-        assert result == 1, 'Renderer sandbox is not confirmed'
-        os.kill(int(process['id']), 0)
+    for attempt in range(1, 4):
+        renderers = _renderer_pids(browser)
+        assert renderers, 'No renderer process observed'
+        try:
+            for pid in renderers:
+                _verify_renderer(pid, check)
+        except _RendererExited as exc:
+            if attempt == 3:
+                raise AssertionError(
+                    'Could not verify a complete renderer snapshot after 3 attempts'
+                ) from exc
+            print('Renderer PID disappeared; retry full snapshot:', exc.args[0], flush=True)
+        else:
+            return
 
 
 def wait_for_active_port(active, process, deadline):
