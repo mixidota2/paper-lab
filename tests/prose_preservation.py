@@ -326,6 +326,7 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     expected = common_threshold_author_hash(root, path, expected, algorithm)
     from paper_result_overviews import paper_result_overview_hash
     expected = paper_result_overview_hash(root, path, expected, algorithm)
+    expected = wholefoods_paper_simulation_scope_hash(root, path, expected, algorithm)
     from forecast_critic_reader_09 import forecast_critic_reader_09_hash
     expected = readme_catalog_122_hash(root, path, expected, algorithm)
     from exaone_retail_reader import exaone_retail_reader_hash
@@ -5407,4 +5408,35 @@ def before_harness_bench_reader_assets(root, path, current):
         lines[start:stop] = [old]
     prior = ''.join(lines).encode()
     assert hashlib.sha256(prior).hexdigest() == row['before_sha256'], path
+    return prior
+
+
+
+def _wholefoods_paper_simulation_scope_row(root, path):
+    filenames = ('README.md', 'lab.yaml', 'method.md', 'mapping.md')
+    paths = {'papers/whole-foods-shelf/' + filename for filename in filenames}
+    if path not in paths:
+        return None
+    rows = json.loads((root / 'tests/wholefoods_paper_simulation_scope_receipt.json').read_text())
+    assert rows.keys() == paths
+    return rows[path]
+
+
+def wholefoods_paper_simulation_scope_hash(root, path, expected, algorithm):
+    row = _wholefoods_paper_simulation_scope_row(root, path)
+    if row is None:
+        return expected
+    assert expected == row['before'][algorithm], path
+    return row['after'][algorithm]
+
+
+def before_wholefoods_paper_simulation_scope(root, path, raw):
+    import base64
+    import zlib
+    row = _wholefoods_paper_simulation_scope_row(root, path)
+    if row is None:
+        return raw
+    assert hashlib.sha256(raw).hexdigest() == row['after']['sha256'], path
+    prior = zlib.decompress(base64.b64decode(row['old_zlib'], validate=True))
+    assert hashlib.sha256(prior).hexdigest() == row['before']['sha256'], path
     return prior

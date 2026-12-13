@@ -452,6 +452,16 @@ def test_scoped_source_transition_and_rendered_overviews(tmp_path):
             historic = yaml.safe_load(before_reader_summary(ROOT, path, (ROOT / path).read_bytes()))['sections']['overview']
             assert all(value in historic for value in anchors[slug])
             assert all(value in text for value in ('625組', '16位', '0.02', '54.6%'))
+        elif slug == 'whole-foods-shelf':
+            from prose_preservation import before_wholefoods_paper_simulation_scope
+            old = yaml.safe_load(before_wholefoods_paper_simulation_scope(
+                ROOT, path, (ROOT / path).read_bytes()
+            ))['sections']['overview']
+            assert all(value in old for value in anchors[slug])
+            assert all(value in text for value in (
+                '面積の上限', 'どこに置くかではなく', '改装案で7.5%', '新店案で6.7%',
+                'この差は利益の差ではありません', '基準手法や対象店舗数',
+            ))
         else:
             assert all(value in text for value in anchors[slug])
         with pytest.raises(AssertionError):
