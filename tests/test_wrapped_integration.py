@@ -16,7 +16,7 @@ SOURCE = ROOT/'papers'/WRAPPED
 
 
 def test_catalog_rejects_replacement_of_an_existing_lab():
-    expected = EXISTING | {TRACE, EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD,'deep-cross-division','ono-inventory-forecast-selection','discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration'}
+    expected = EXISTING | {TRACE, EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD,'deep-cross-division','ono-inventory-forecast-selection','discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration', 'fafe-goyal-multilocation-newsvendor'}
     assert_catalog(expected)
     with pytest.raises(AssertionError):
         assert_catalog((expected - {WRAPPED}) | {'invented-replacement'})

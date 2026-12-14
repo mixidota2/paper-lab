@@ -6,7 +6,7 @@ import plistlib
 from pathlib import Path
 import subprocess
 from importlib.metadata import version
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from macos_chrome_cdp import chrome_process, connect_checked_cdp, verify_seatbelt
 from reference_browser import local_site
 from review_103_evidence import console_diagnostic
@@ -50,6 +50,48 @@ def inspect_guess(page, base, slug):
     return {"slug": slug, "choices": list(GUESS_OPTIONS), "selection": "PASS", "reset": "PASS", "output_unchanged": "PASS"}
 
 
+def inspect_fafe(page, base, width, snapshot, fit):
+    slug = "fafe-goyal-multilocation-newsvendor"
+    article_url = f"{base}/papers/{slug}.html"
+    standalone_url = f"{base}/downloads/{slug}/interactive.html"
+    assert page.goto(article_url).ok
+    fit(page)
+    embedded = page.locator(f'iframe[src="../downloads/{slug}/interactive.html"]')
+    assert embedded.count() == 1
+    assert embedded.get_attribute("sandbox") == "allow-scripts"
+    frame = embedded.content_frame
+    expect(frame.locator("#opt-cost")).to_have_text("1.41512")
+    frame.locator('[data-cost="0"]').click()
+    assert frame.locator("#opt-cost").inner_text() == "1.15673"
+    frame.locator('[data-cost="5"]').click()
+    assert frame.locator("#opt-cost").inner_text() == "1.60000"
+    assert "合計費用は同じ" in frame.locator("#boundary").inner_text()
+    slider = frame.get_by_role("slider")
+    slider.press("ArrowLeft")
+    assert slider.input_value() == "4.9"
+    assert slider.get_attribute("aria-valuetext") == "4.9"
+    frame.locator('[data-cost="2.5"]').click()
+    assert slider.input_value() == "2.5"
+    assert "合計 6" in frame.locator("#route-total").inner_text()
+    frame.locator("#best").click()
+    assert "合計 4" in frame.locator("#route-total").inner_text()
+    assert frame.locator("#route-list li").count() == 2
+    assert frame.locator("#best").get_attribute("aria-pressed") == "true"
+    assert frame.locator("body").evaluate("e => e.ownerDocument.documentElement.scrollWidth <= e.ownerDocument.defaultView.innerWidth")
+    snapshot(page, OUT, f"fafe-embedded-{width}", embedded)
+    assert page.goto(standalone_url).ok
+    fit(page)
+    assert page.locator("#opt-cost").inner_text() == "1.41512"
+    page.locator("#best").click()
+    assert "合計 4" in page.locator("#route-total").inner_text()
+    page.locator("#nearest").click()
+    assert "合計 6" in page.locator("#route-total").inner_text()
+    assert page.locator("#nearest").get_attribute("aria-pressed") == "true"
+    snapshot(page, OUT, f"fafe-standalone-{width}", page.locator("#route-total"))
+    return {"width": width, "embedded": "PASS", "standalone": "PASS", "keyboard": "PASS",
+            "tie": "PASS", "reset": "PASS", "routes": "PASS", "fit": "PASS"}
+
+
 def main():
     assert version("playwright") == "1.63.0"
     OUT.mkdir(parents=True, exist_ok=False)
@@ -57,7 +99,7 @@ def main():
         "status": "STARTED", "manual_visual_review": "NOT TESTED",
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "source_sha256": hashlib.sha256((ROOT / "guides/store-layout-fixed-counts.md").read_bytes()).hexdigest(),
-        "widths": [], "hasterad_widths": [], "reference_guess": [], "research_checks": [], "errors": [],
+        "widths": [], "hasterad_widths": [], "reference_guess": [], "research_checks": [], "fafe_checks": [], "errors": [],
     }
 
     def snapshot(page, out, name, locator=None):
@@ -84,13 +126,13 @@ def main():
                 assert page.goto(base + "/index.html").ok
                 verify_seatbelt(browser)
                 fit(page)
-                assert page.locator("[data-paper]:visible").count() == 125
+                assert page.locator("[data-paper]:visible").count() == 126
                 page.get_by_role("searchbox").fill("2609.04518")
                 assert page.locator("[data-paper]:visible").count() == 1
                 snapshot(page, OUT, f"search-{width}")
                 snapshot(page, OUT, f"search-result-{width}", page.locator("[data-paper]:visible").first)
                 page.get_by_role("button", name="条件を消去").click()
-                assert page.locator("[data-paper]:visible").count() == 125
+                assert page.locator("[data-paper]:visible").count() == 126
                 page.locator('a[href="guides/index.html"]').first.click()
                 assert page.url.endswith("/guides/index.html")
                 page.locator("[data-layout-guide-link]").click()
@@ -181,6 +223,20 @@ def main():
                     for slug in RESEARCH_SLUGS:
                         result = protected_research(page, browser, base, slug, width, verify_seatbelt, settled, assert_paper_heading)
                         record["research_checks"].append(result)
+                finally:
+                    page.close()
+            for width in (360, 768, 1440):
+                page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+                page.on("pageerror", lambda error: record["errors"].append(str(error)))
+                page.on("console", lambda msg: record["errors"].append(msg.text) if msg.type == "error" else None)
+                page.on("requestfailed", lambda request: record["errors"].append(f"Request failed: {request.url}"))
+                page.on("response", lambda response: record["errors"].append(f"HTTP {response.status}: {response.url}")
+                        if response.status >= 400 and response.url.startswith(base + "/") else None)
+                try:
+                    verify_seatbelt(browser)
+                    outcome = inspect_fafe(page, base, width, snapshot, fit)
+                    verify_seatbelt(browser)
+                    record["fafe_checks"].append({**outcome, "sandbox": "CONFIRMED"})
                 finally:
                     page.close()
             assert_research_record(record["research_checks"])

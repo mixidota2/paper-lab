@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店舗間の移送費が変わると、各店に何個置くか</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e4035'/%3E%3Cpath d='M8 8h7v16H8zm9 0h7v16h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {color-scheme:light; font-family:system-ui,sans-serif; color:#152727; background:#f5f8f6}
+* {box-sizing:border-box}
+body {margin:0} main {max-width:51rem;padding:1rem;margin:auto}
+section {border:1px solid #c7d4cc;background:white;border-radius:.85rem;padding:clamp(.75rem,3vw,1.4rem);margin:1rem 0}
+h1 {font-size:clamp(1.55rem,5vw,2.4rem);line-height:1.25}
+h2 {font-size:1.25rem;margin-top:0} p,li {line-height:1.65}
+label {display:block;font-weight:700} input[type=range] {display:block; width:100%;min-height:2.5rem; accent-color:#17654c}
+output {display:block;font-size:1.65rem;font-variant-numeric:tabular-nums}
+.buttons {display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+button {border:1px solid #668478;background:#f2f9f4;color:#152727;border-radius:.42rem;padding:.5rem .75rem;min-height:44px;font:inherit}
+button[aria-pressed=true] {background:#17654c;color:#fff}
+:focus-visible {outline:3px solid #a44407;outline-offset:2px}
+table {width:100%;border-collapse:collapse;table-layout:fixed;margin:1rem 0}
+th,td {border-bottom:1px solid #d9e3dc;padding:.55rem .3rem;text-align:right;overflow-wrap:anywhere}
+tr>th:first-child {text-align:left;width:39%}
+td {font-variant-numeric:tabular-nums} tr:last-child {font-weight:bold}
+a {color:#145538} #summary {font-weight:bold}
+</style>
+<main><h1>店舗間の移送費が変わると、各店に何個置くか</h1><p>各店は需要が分かる前に在庫を置きます。需要が分かった後、余った店から足りない店へ商品を移します。この教材では、移送単価を変えると、最初に置く在庫量と費用がどう変わるかを比べます。</p>
+<noscript><p>操作するにはJavaScriptを有効にしてください。</p></noscript>
+<section aria-labelledby="toy"><h2 id="toy">Labの人工例</h2><p>2店の需要は互いに独立し、どちらも0〜2単位の一様分布に従います。余った1単位を保管すると費用は1、満たせなかった1単位の需要を繰り越すと費用は4です。在庫と需要は小数で扱い、費用に通貨の単位はありません。</p>
+<label for="ell">店から店へ1単位を移す費用</label><output id="chosen" for="ell">2.5</output>
+<input id="ell" type="range" min="0" max="5" step="0.1" value="2.5">
+<div class="buttons"><button type="button" data-cost="0">無料</button><button type="button" data-cost="2.5">2.5に戻す</button><button type="button" data-cost="5">保管費と繰越費の合計</button></div>
+<table><thead><tr><th scope="col">比べる項目</th><th scope="col">2店を一緒に考えて配置</th><th scope="col">各店が自分の需要だけで配置</th></tr></thead><tbody><tr><th scope="row">最初に置く在庫（1店あたり）</th><td id="opt-each"></td><td id="ind-each"></td></tr><tr><th scope="row">最初に置く在庫（2店の合計）</th><td id="opt-total"></td><td id="ind-total"></td></tr><tr><th scope="row">保管費の平均</th><td id="opt-hold"></td><td id="ind-hold"></td></tr><tr><th scope="row">繰越費の平均</th><td id="opt-backlog"></td><td id="ind-backlog"></td></tr><tr><th scope="row">移送費の平均</th><td id="opt-ship"></td><td id="ind-ship"></td></tr><tr><th scope="row">合計費用の平均</th><td id="opt-cost"></td><td id="ind-cost"></td></tr></tbody></table>
+<p id="summary" aria-live="polite"></p><p id="boundary"></p><p>どちらの配置でも、需要が分かった後に余った店から足りない店に移します。比べているのは最初に置く量です。費用は、この人工例の需要分布で平均した値です。</p>
+</section>
+<section aria-labelledby="route"><h2 id="route">近い店から移すと最小費用になるか</h2><p>別の人工例です。一直線上の位置0と位置3にそれぞれ1単位余り、位置2と位置5にそれぞれ1単位足りません。1単位を移す費用は2店間の距離です。移さずに余りと不足を1単位ずつ残す費用は6です。</p>
+<div class="buttons"><button type="button" id="nearest" aria-pressed="true">近い組から選ぶ</button><button type="button" id="best" aria-pressed="false">すべての組み合わせを比べる</button></div>
+<div aria-live="polite"><ul id="route-list"></ul><p id="route-total"></p></div><p>最も近い組から選ぶと、残りの組にかかる費用が大きくなることがあります。</p>
+</section>
+<section aria-labelledby="paper"><h2 id="paper">原論文と教材の違い</h2><p>FafeとGoyalは、移送単価が一律で、各拠点の需要と全拠点の合計需要の累積分布が連続なら、在庫をどう配ると最適かを示しました。この教材の2店の計算は、その条件に合う例です。4店の例は、需要が分かった後の移送だけを比べます。単価が異なる場合に著者らが提案した在庫の決め方や、著者らの実験結果は再現していません。</p>
+<ul><li><a href="https://arxiv.org/html/2611.28596v1#S2">第2節：余りと不足の間で商品を移すモデル</a></li><li><a href="https://arxiv.org/html/2611.28596v1#S3">第3節：移送単価が一律のときの最適条件</a></li><li><a href="https://arxiv.org/html/2611.28596v1#S4">第4節：移送単価が組み合わせで異なる場合の手法</a></li><li><a href="https://arxiv.org/html/2611.28596v1#S5.T2">第5節・表2：著者らが報告した比較結果</a></li></ul></section>
+</main>
+<script type="application/json" id="copy-data">{"title": "店舗間の移送費が変わると、各店に何個置くか", "intro": "各店は需要が分かる前に在庫を置きます。需要が分かった後、余った店から足りない店へ商品を移します。この教材では、移送単価を変えると、最初に置く在庫量と費用がどう変わるかを比べます。", "toy": "Labの人工例", "conditions": "2店の需要は互いに独立し、どちらも0〜2単位の一様分布に従います。余った1単位を保管すると費用は1、満たせなかった1単位の需要を繰り越すと費用は4です。在庫と需要は小数で扱い、費用に通貨の単位はありません。", "control": "店から店へ1単位を移す費用", "zero": "無料", "mid": "2.5に戻す", "high": "保管費と繰越費の合計", "metric": "比べる項目", "optimal": "2店を一緒に考えて配置", "ind": "各店が自分の需要だけで配置", "each": "最初に置く在庫（1店あたり）", "total": "最初に置く在庫（2店の合計）", "hold": "保管費の平均", "backlog": "繰越費の平均", "ship": "移送費の平均", "cost": "合計費用の平均", "note": "どちらの配置でも、需要が分かった後に余った店から足りない店に移します。比べているのは最初に置く量です。費用は、この人工例の需要分布で平均した値です。", "free": "移送が無料なら2店の在庫の合計が同じであれば、費用も同じです。表には2店に同じ量を置く例を表示しています。", "equal": "移送単価が5なら、移しても余りと不足を残しても合計費用は同じです。この表では、同額の場合も可能な分は移したときの内訳を表示しています。", "delta": "2店を一緒に考えて配置する場合の平均合計費用は、各店で配置した場合より {value} 低くなります。", "same": "この単価では、二つの配置の平均合計費用は同じです。", "route": "近い店から移すと最小費用になるか", "routeIntro": "別の人工例です。一直線上の位置0と位置3にそれぞれ1単位余り、位置2と位置5にそれぞれ1単位足りません。1単位を移す費用は2店間の距離です。移さずに余りと不足を1単位ずつ残す費用は6です。", "nearest": "近い組から選ぶ", "best": "すべての組み合わせを比べる", "routeText": "位置 {from} の店から位置 {to} の店へ1単位移すと、費用は {cost} です。", "routeTotal": "二つの移送の費用は合計 {cost} です。移送後に余りと不足は残りません。", "routeLesson": "最も近い組から選ぶと、残りの組にかかる費用が大きくなることがあります。", "paper": "原論文と教材の違い", "paperText": "FafeとGoyalは、移送単価が一律で、各拠点の需要と全拠点の合計需要の累積分布が連続なら、在庫をどう配ると最適かを示しました。この教材の2店の計算は、その条件に合う例です。4店の例は、需要が分かった後の移送だけを比べます。単価が異なる場合に著者らが提案した在庫の決め方や、著者らの実験結果は再現していません。", "modelLink": "第2節：余りと不足の間で商品を移すモデル", "formulaLink": "第3節：移送単価が一律のときの最適条件", "methodLink": "第4節：移送単価が組み合わせで異なる場合の手法", "testsLink": "第5節・表2：著者らが報告した比較結果", "js": "操作するにはJavaScriptを有効にしてください。"}</script>
+<script>'use strict';
+const limits = Object.freeze({hold:1, backlog:4, upper:5});
+function costAt(q, ell) {
+  const Q=2*q, lack=(4-Q)**3/24, kept=Q-2+lack;
+  const moved=(2-q)**2/2-lack;
+  const hold=kept, backlog=4*lack, ship=ell*moved;
+  return {each:q,total:Q,hold,backlog,ship,moved,cost:hold+backlog+ship};
+}
+function compare(ell) {
+  if (!Number.isFinite(ell) || ell<0 || ell>limits.upper) throw new RangeError('ell');
+  const a=ell/limits.upper;
+  // Set u=1-r. Equation 7 is 2(1-alpha)u²+alpha*u-0.2=0.
+  const u=.4/(a+Math.sqrt(a*a+1.6*(1-a)));
+  return {opt:costAt(2*(1-u),ell), ind:costAt(1.6,ell)};
+}
+function routes(nearest) {
+  const assignments=[[{from:0,to:2},{from:3,to:5}],[{from:3,to:2},{from:0,to:5}]];
+  const lines=assignments[nearest?1:0].map(({from,to})=>({from,to,cost:Math.abs(from-to)}));
+  return {lines,cost:lines.reduce((a,x)=>a+x.cost,0)};
+}
+if (typeof module !== 'undefined') module.exports={compare,routes};
+</script>
+<script>'use strict';
+const words=JSON.parse(document.getElementById('copy-data').textContent);
+const by=id=>document.getElementById(id);
+const fixed=(v,n=5)=>v.toFixed(n);
+const format=(s,o)=>s.replace(/\{(\w+)\}/g,(_,key)=>o[key]);
+const range=by('ell');
+function draw(){
+  const ell=Number(range.value), {opt,ind}=compare(ell);
+  by('chosen').textContent=fixed(ell,1);
+  range.setAttribute('aria-valuetext',fixed(ell,1));
+  for (const k of ['each','total','hold','backlog','ship','cost']){
+    by('opt-'+k).textContent=fixed(opt[k]); by('ind-'+k).textContent=fixed(ind[k]);
+  }
+  by('summary').textContent=ell===5
+    ? words.same : format(words.delta,{value:fixed(ind.cost-opt.cost)});
+  by('boundary').textContent=ell===0?words.free:ell===5?words.equal:'';
+}
+function drawRoutes(nearest){
+  const record=routes(nearest);
+  by('nearest').setAttribute('aria-pressed',String(nearest));
+  by('best').setAttribute('aria-pressed',String(!nearest));
+  by('route-list').replaceChildren(...record.lines.map(line=>{
+    const li=document.createElement('li');
+    li.textContent=format(words.routeText,line);
+    return li;
+  }));
+  by('route-total').textContent=format(words.routeTotal,record);
+}
+range.addEventListener('input',draw);
+for (const b of document.querySelectorAll('button[data-cost]')){
+  b.addEventListener('click',()=>{range.value=b.dataset.cost;draw();});
+}
+by('nearest').addEventListener('click',()=>drawRoutes(true));
+by('best').addEventListener('click',()=>drawRoutes(false));
+draw(); drawRoutes(true);
+</script>
+</html>

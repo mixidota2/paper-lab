@@ -1,0 +1,2168 @@
+{
+  "verification": {
+    "mechanism": "PARTIAL",
+    "performance": "NOT TESTED",
+    "scaling": "NOT TESTED",
+    "production_applicability": "NOT TESTED"
+  },
+  "kind": "synthetic",
+  "assumptions": {
+    "holding_cost": 1,
+    "backlog_cost": 4,
+    "independent_uniform_demand": [
+      0,
+      2
+    ]
+  },
+  "policies": [
+    {
+      "unit_transfer_cost": 0.0,
+      "joint_stocking": {
+        "initial_per_store": 1.367544467966324,
+        "initial_total": 2.735088935932648,
+        "holding_cost": 0.819416340203805,
+        "backlog_cost": 0.337309617084627,
+        "transfer_cost": 0.0,
+        "expected_total_cost": 1.156725957288432,
+        "transferred_units": 0.115672595728843
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0,
+        "expected_total_cost": 1.306666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.05,
+      "joint_stocking": {
+        "initial_per_store": 1.369388714755014,
+        "initial_total": 2.738777429510027,
+        "holding_cost": 0.822369284111782,
+        "backlog_cost": 0.334367418407018,
+        "transfer_cost": 0.005762172096871,
+        "expected_total_cost": 1.162498874615671,
+        "transferred_units": 0.115243441937412
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.002933333333333,
+        "expected_total_cost": 1.3096,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.1,
+      "joint_stocking": {
+        "initial_per_store": 1.371246032471295,
+        "initial_total": 2.74249206494259,
+        "holding_cost": 0.82534749214593,
+        "backlog_cost": 0.331421708813361,
+        "transfer_cost": 0.01148103486382,
+        "expected_total_cost": 1.168250235823112,
+        "transferred_units": 0.114810348638204
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.005866666666667,
+        "expected_total_cost": 1.312533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.15,
+      "joint_stocking": {
+        "initial_per_store": 1.373116451767666,
+        "initial_total": 2.746232903535332,
+        "holding_cost": 0.828351092470591,
+        "backlog_cost": 0.328472755741035,
+        "transfer_cost": 0.017155995388038,
+        "expected_total_cost": 1.173979843599664,
+        "transferred_units": 0.114373302586922
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0088,
+        "expected_total_cost": 1.315466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.2,
+      "joint_stocking": {
+        "initial_per_store": 1.375,
+        "initial_total": 2.75,
+        "holding_cost": 0.831380208333333,
+        "backlog_cost": 0.325520833333333,
+        "transfer_cost": 0.022786458333333,
+        "expected_total_cost": 1.1796875,
+        "transferred_units": 0.113932291666667
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.011733333333333,
+        "expected_total_cost": 1.3184,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.25,
+      "joint_stocking": {
+        "initial_per_store": 1.376896701091944,
+        "initial_total": 2.753793402183888,
+        "holding_cost": 0.834434957800631,
+        "backlog_cost": 0.322566222466972,
+        "transfer_cost": 0.028371826234577,
+        "expected_total_cost": 1.185373006502179,
+        "transferred_units": 0.113487304938308
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.014666666666667,
+        "expected_total_cost": 1.321333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.3,
+      "joint_stocking": {
+        "initial_per_store": 1.378806575396986,
+        "initial_total": 2.757613150793972,
+        "holding_cost": 0.837515453487236,
+        "backlog_cost": 0.319609210773056,
+        "transfer_cost": 0.033911499807524,
+        "expected_total_cost": 1.191036164067816,
+        "transferred_units": 0.113038332691746
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0176,
+        "expected_total_cost": 1.324266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.35,
+      "joint_stocking": {
+        "initial_per_store": 1.3807296395583,
+        "initial_total": 2.761459279116601,
+        "holding_cost": 0.840621802279385,
+        "backlog_cost": 0.316650092651137,
+        "transfer_cost": 0.039404878274304,
+        "expected_total_cost": 1.196676773204827,
+        "transferred_units": 0.112585366498012
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.020533333333333,
+        "expected_total_cost": 1.3272,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.4,
+      "joint_stocking": {
+        "initial_per_store": 1.382665906366493,
+        "initial_total": 2.765331812732986,
+        "holding_cost": 0.843754105051978,
+        "backlog_cost": 0.313689169275969,
+        "transfer_cost": 0.044851359704864,
+        "expected_total_cost": 1.202294634032811,
+        "transferred_units": 0.11212839926216
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.023466666666667,
+        "expected_total_cost": 1.330133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.45,
+      "joint_stocking": {
+        "initial_per_store": 1.384615384615385,
+        "initial_total": 2.769230769230769,
+        "holding_cost": 0.846912456379912,
+        "backlog_cost": 0.310726748596571,
+        "transfer_cost": 0.050250341374602,
+        "expected_total_cost": 1.207889546351085,
+        "transferred_units": 0.111667425276893
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0264,
+        "expected_total_cost": 1.333066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.5,
+      "joint_stocking": {
+        "initial_per_store": 1.386578078955984,
+        "initial_total": 2.773156157911967,
+        "holding_cost": 0.850096944243772,
+        "backlog_cost": 0.30776314532722,
+        "transfer_cost": 0.05560122013843,
+        "expected_total_cost": 1.213461309709422,
+        "transferred_units": 0.111202440276861
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.029333333333333,
+        "expected_total_cost": 1.336,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.55,
+      "joint_stocking": {
+        "initial_per_store": 1.388553989748809,
+        "initial_total": 2.777107979497617,
+        "holding_cost": 0.853307649730106,
+        "backlog_cost": 0.304798680929956,
+        "transfer_cost": 0.060903392821459,
+        "expected_total_cost": 1.219009723481521,
+        "transferred_units": 0.110733441493561
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.032266666666667,
+        "expected_total_cost": 1.338933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.6,
+      "joint_stocking": {
+        "initial_per_store": 1.390543112914747,
+        "initial_total": 2.781086225829493,
+        "holding_cost": 0.856544646726548,
+        "backlog_cost": 0.301833683588218,
+        "transfer_cost": 0.066156256626462,
+        "expected_total_cost": 1.224534586941227,
+        "transferred_units": 0.110260427710769
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0352,
+        "expected_total_cost": 1.341866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.65,
+      "joint_stocking": {
+        "initial_per_store": 1.392545439784637,
+        "initial_total": 2.785090879569274,
+        "holding_cost": 0.859808001612074,
+        "backlog_cost": 0.2988684881712,
+        "transfer_cost": 0.071359209558273,
+        "expected_total_cost": 1.230035699341547,
+        "transferred_units": 0.10978339932042
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.038133333333333,
+        "expected_total_cost": 1.3448,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.7,
+      "joint_stocking": {
+        "initial_per_store": 1.394560956947797,
+        "initial_total": 2.789121913895595,
+        "holding_cost": 0.863097772942729,
+        "backlog_cost": 0.295903436188536,
+        "transfer_cost": 0.076511650865195,
+        "expected_total_cost": 1.235512859996459,
+        "transferred_units": 0.10930235837885
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.041066666666667,
+        "expected_total_cost": 1.347733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.75,
+      "joint_stocking": {
+        "initial_per_store": 1.396589646099715,
+        "initial_total": 2.79317929219943,
+        "holding_cost": 0.866414011133157,
+        "backlog_cost": 0.292938875734908,
+        "transfer_cost": 0.08161298149748,
+        "expected_total_cost": 1.240965868365545,
+        "transferred_units": 0.108817308663307
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.044,
+        "expected_total_cost": 1.350666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.8,
+      "joint_stocking": {
+        "initial_per_store": 1.398631483889153,
+        "initial_total": 2.797262967778305,
+        "holding_cost": 0.869756758134353,
+        "backlog_cost": 0.289975161424192,
+        "transfer_cost": 0.086662604582907,
+        "expected_total_cost": 1.246394524141452,
+        "transferred_units": 0.108328255728633
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.046933333333333,
+        "expected_total_cost": 1.3536,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.85,
+      "joint_stocking": {
+        "initial_per_store": 1.400686441764928,
+        "initial_total": 2.801372883529856,
+        "holding_cost": 0.873126047108042,
+        "backlog_cost": 0.287012654312745,
+        "transfer_cost": 0.091659925919404,
+        "expected_total_cost": 1.251798627340192,
+        "transferred_units": 0.107835206964005
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.049866666666667,
+        "expected_total_cost": 1.356533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.9,
+      "joint_stocking": {
+        "initial_per_store": 1.402754485822647,
+        "initial_total": 2.805508971645293,
+        "holding_cost": 0.876521902098158,
+        "backlog_cost": 0.284051721811458,
+        "transfer_cost": 0.096604354484659,
+        "expected_total_cost": 1.257177978394275,
+        "transferred_units": 0.107338171649621
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0528,
+        "expected_total_cost": 1.359466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 0.95,
+      "joint_stocking": {
+        "initial_per_store": 1.404835576651686,
+        "initial_total": 2.809671153303372,
+        "holding_cost": 0.879944337699921,
+        "backlog_cost": 0.281092737586197,
+        "transfer_cost": 0.101495302962556,
+        "expected_total_cost": 1.262532378248674,
+        "transferred_units": 0.106837161013216
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.055733333333333,
+        "expected_total_cost": 1.3624,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.0,
+      "joint_stocking": {
+        "initial_per_store": 1.406929669182746,
+        "initial_total": 2.813859338365493,
+        "holding_cost": 0.883393358727061,
+        "backlog_cost": 0.278136081446274,
+        "transfer_cost": 0.106332188286275,
+        "expected_total_cost": 1.26786162845961,
+        "transferred_units": 0.106332188286275
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.058666666666667,
+        "expected_total_cost": 1.365333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.05,
+      "joint_stocking": {
+        "initial_per_store": 1.409036712536301,
+        "initial_total": 2.818073425072602,
+        "holding_cost": 0.886868959877749,
+        "backlog_cost": 0.275182139220591,
+        "transfer_cost": 0.111114432197794,
+        "expected_total_cost": 1.273165531296134,
+        "transferred_units": 0.105823268759804
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0616,
+        "expected_total_cost": 1.368266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.1,
+      "joint_stocking": {
+        "initial_per_store": 1.411156649872293,
+        "initial_total": 2.822313299744586,
+        "holding_cost": 0.890371125399871,
+        "backlog_cost": 0.272231302621139,
+        "transfer_cost": 0.115841461823479,
+        "expected_total_cost": 1.278443889844488,
+        "transferred_units": 0.105310419839526
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.064533333333333,
+        "expected_total_cost": 1.3712,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.15,
+      "joint_stocking": {
+        "initial_per_store": 1.413289418241457,
+        "initial_total": 2.826578836482914,
+        "holding_cost": 0.893899828756292,
+        "backlog_cost": 0.269283969093514,
+        "transfer_cost": 0.120512710265397,
+        "expected_total_cost": 1.283696508115203,
+        "transferred_units": 0.104793661100346
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.067466666666667,
+        "expected_total_cost": 1.374133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.2,
+      "joint_stocking": {
+        "initial_per_store": 1.415434948438638,
+        "initial_total": 2.830869896877275,
+        "holding_cost": 0.897455032290819,
+        "backlog_cost": 0.266340541654175,
+        "transfer_cost": 0.12512761720791,
+        "expected_total_cost": 1.288923191152905,
+        "transferred_units": 0.104273014339925
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0704,
+        "expected_total_cost": 1.377066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.25,
+      "joint_stocking": {
+        "initial_per_store": 1.417593164858526,
+        "initial_total": 2.835186329717051,
+        "holding_cost": 0.90103668689559,
+        "backlog_cost": 0.263401428714156,
+        "transfer_cost": 0.129685629539019,
+        "expected_total_cost": 1.294123745148765,
+        "transferred_units": 0.103748503631215
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.073333333333333,
+        "expected_total_cost": 1.38,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.3,
+      "joint_stocking": {
+        "initial_per_store": 1.419763985354216,
+        "initial_total": 2.839527970708433,
+        "holding_cost": 0.90464473168068,
+        "backlog_cost": 0.260467043888987,
+        "transfer_cost": 0.134186201985894,
+        "expected_total_cost": 1.29929797755556,
+        "transferred_units": 0.103220155373764
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.076266666666667,
+        "expected_total_cost": 1.382933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.35,
+      "joint_stocking": {
+        "initial_per_store": 1.42194732109904,
+        "initial_total": 2.84389464219808,
+        "holding_cost": 0.908279093646732,
+        "backlog_cost": 0.257537805794609,
+        "transfer_cost": 0.138628797763909,
+        "expected_total_cost": 1.30444569720525,
+        "transferred_units": 0.102687998343636
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0792,
+        "expected_total_cost": 1.385866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.4,
+      "joint_stocking": {
+        "initial_per_store": 1.424143076452108,
+        "initial_total": 2.848286152904217,
+        "holding_cost": 0.911939687361488,
+        "backlog_cost": 0.254614137829083,
+        "transfer_cost": 0.14301288923845,
+        "expected_total_cost": 1.309566714429021,
+        "transferred_units": 0.10215206374175
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.082133333333333,
+        "expected_total_cost": 1.3888,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.45,
+      "joint_stocking": {
+        "initial_per_store": 1.426351148828053,
+        "initial_total": 2.852702297656106,
+        "holding_cost": 0.915626414641091,
+        "backlog_cost": 0.251696467939942,
+        "transfer_cost": 0.14733795859867,
+        "expected_total_cost": 1.314660841179703,
+        "transferred_units": 0.101612385240462
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.085066666666667,
+        "expected_total_cost": 1.391733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.5,
+      "joint_stocking": {
+        "initial_per_store": 1.428571428571429,
+        "initial_total": 2.857142857142857,
+        "holding_cost": 0.919339164237123,
+        "backlog_cost": 0.248785228377065,
+        "transfer_cost": 0.151603498542274,
+        "expected_total_cost": 1.319727891156463,
+        "transferred_units": 0.101068999028183
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.088,
+        "expected_total_cost": 1.394666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.55,
+      "joint_stocking": {
+        "initial_per_store": 1.430803798836287,
+        "initial_total": 2.861607597672575,
+        "holding_cost": 0.92307781153032,
+        "backlog_cost": 0.245880855430981,
+        "transfer_cost": 0.155809012970376,
+        "expected_total_cost": 1.324767679931677,
+        "transferred_units": 0.100521943851856
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.090933333333333,
+        "expected_total_cost": 1.3976,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.6,
+      "joint_stocking": {
+        "initial_per_store": 1.43304813547142,
+        "initial_total": 2.86609627094284,
+        "holding_cost": 0.926842218231984,
+        "backlog_cost": 0.242983789156575,
+        "transfer_cost": 0.159954017691316,
+        "expected_total_cost": 1.329780025079876,
+        "transferred_units": 0.099971261057073
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.093866666666667,
+        "expected_total_cost": 1.400533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.65,
+      "joint_stocking": {
+        "initial_per_store": 1.43530430691179,
+        "initial_total": 2.87060861382358,
+        "holding_cost": 0.930632232094127,
+        "backlog_cost": 0.24009447308219,
+        "transfer_cost": 0.164038041132305,
+        "expected_total_cost": 1.334764746308623,
+        "transferred_units": 0.099416994625639
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.0968,
+        "expected_total_cost": 1.403466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.7,
+      "joint_stocking": {
+        "initial_per_store": 1.437572174076678,
+        "initial_total": 2.875144348153357,
+        "holding_cost": 0.9344476866294,
+        "backlog_cost": 0.237213353904172,
+        "transfer_cost": 0.168060625057636,
+        "expected_total_cost": 1.339721665591207,
+        "transferred_units": 0.098859191210374
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.099733333333333,
+        "expected_total_cost": 1.4064,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.75,
+      "joint_stocking": {
+        "initial_per_store": 1.439851590275084,
+        "initial_total": 2.879703180550167,
+        "holding_cost": 0.938288400841907,
+        "backlog_cost": 0.23434088116696,
+        "transfer_cost": 0.172021325292139,
+        "expected_total_cost": 1.344650607301006,
+        "transferred_units": 0.098297900166936
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.102666666666667,
+        "expected_total_cost": 1.409333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.8,
+      "joint_stocking": {
+        "initial_per_store": 1.442142401118903,
+        "initial_total": 2.884284802237806,
+        "holding_cost": 0.942154178970025,
+        "backlog_cost": 0.231477506928877,
+        "transfer_cost": 0.17591971244845,
+        "expected_total_cost": 1.349551398347352,
+        "transferred_units": 0.097733173582472
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1056,
+        "expected_total_cost": 1.412266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.85,
+      "joint_stocking": {
+        "initial_per_store": 1.444444444444444,
+        "initial_total": 2.888888888888889,
+        "holding_cost": 0.946044810242341,
+        "backlog_cost": 0.228623685413809,
+        "transfer_cost": 0.179755372656607,
+        "expected_total_cost": 1.354423868312757,
+        "transferred_units": 0.097165066300869
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.108533333333333,
+        "expected_total_cost": 1.4152,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.9,
+      "joint_stocking": {
+        "initial_per_store": 1.446757550242811,
+        "initial_total": 2.893515100485622,
+        "holding_cost": 0.949960068647884,
+        "backlog_cost": 0.225779872649049,
+        "transfer_cost": 0.18352790829437,
+        "expected_total_cost": 1.359267849591304,
+        "transferred_units": 0.096593635944406
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.111466666666667,
+        "expected_total_cost": 1.418133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 1.95,
+      "joint_stocking": {
+        "initial_per_store": 1.449081540599697,
+        "initial_total": 2.898163081199394,
+        "holding_cost": 0.953899712721799,
+        "backlog_cost": 0.222946526089617,
+        "transfer_cost": 0.187236938716615,
+        "expected_total_cost": 1.364083177528031,
+        "transferred_units": 0.096018942931597
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1144,
+        "expected_total_cost": 1.421066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.0,
+      "joint_stocking": {
+        "initial_per_store": 1.451416229645136,
+        "initial_total": 2.902832459290273,
+        "holding_cost": 0.95786348534763,
+        "backlog_cost": 0.220124104229427,
+        "transfer_cost": 0.190882100982044,
+        "expected_total_cost": 1.368869690559101,
+        "transferred_units": 0.095441050491022
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.117333333333333,
+        "expected_total_cost": 1.424,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.05,
+      "joint_stocking": {
+        "initial_per_store": 1.453761423513731,
+        "initial_total": 2.907522847027462,
+        "holding_cost": 0.961851113577401,
+        "backlog_cost": 0.217313066199756,
+        "transfer_cost": 0.194463050575414,
+        "expected_total_cost": 1.373627230352571,
+        "transferred_units": 0.094860024670934
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.120266666666667,
+        "expected_total_cost": 1.426933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.1,
+      "joint_stocking": {
+        "initial_per_store": 1.456116920315886,
+        "initial_total": 2.912233840631772,
+        "holding_cost": 0.965862308470647,
+        "backlog_cost": 0.214513871355498,
+        "transfer_cost": 0.197979462123374,
+        "expected_total_cost": 1.378355641949518,
+        "transferred_units": 0.094275934344464
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1232,
+        "expected_total_cost": 1.429866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.15,
+      "joint_stocking": {
+        "initial_per_store": 1.458482510120557,
+        "initial_total": 2.916965020241114,
+        "holding_cost": 0.969896764953561,
+        "backlog_cost": 0.211726978849788,
+        "transfer_cost": 0.201431030101972,
+        "expected_total_cost": 1.38305477390532,
+        "transferred_units": 0.093688851210219
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.126133333333333,
+        "expected_total_cost": 1.4328,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.2,
+      "joint_stocking": {
+        "initial_per_store": 1.460857974950008,
+        "initial_total": 2.921715949900016,
+        "holding_cost": 0.973954161699417,
+        "backlog_cost": 0.208952847197605,
+        "transfer_cost": 0.204817469533824,
+        "expected_total_cost": 1.387724478430846,
+        "transferred_units": 0.093098849788102
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.129066666666667,
+        "expected_total_cost": 1.435733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.25,
+      "joint_stocking": {
+        "initial_per_store": 1.463243088787054,
+        "initial_total": 2.926486177574108,
+        "holding_cost": 0.978034161031375,
+        "backlog_cost": 0.206191933829067,
+        "transfer_cost": 0.20813851667287,
+        "expected_total_cost": 1.392364611533312,
+        "transferred_units": 0.092506007410164
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.132,
+        "expected_total_cost": 1.438666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.3,
+      "joint_stocking": {
+        "initial_per_store": 1.465637617595246,
+        "initial_total": 2.931275235190493,
+        "holding_cost": 0.982136408848784,
+        "backlog_cost": 0.203444694633162,
+        "transfer_cost": 0.211393929674608,
+        "expected_total_cost": 1.396975033156554,
+        "transferred_units": 0.091910404206351
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.134933333333333,
+        "expected_total_cost": 1.4416,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.35,
+      "joint_stocking": {
+        "initial_per_store": 1.468041319352429,
+        "initial_total": 2.936082638704857,
+        "holding_cost": 0.986260534578043,
+        "backlog_cost": 0.200711583492743,
+        "transfer_cost": 0.214583489249672,
+        "expected_total_cost": 1.401555607320458,
+        "transferred_units": 0.091312123084967
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.137866666666667,
+        "expected_total_cost": 1.444533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.4,
+      "joint_stocking": {
+        "initial_per_store": 1.470453944098067,
+        "initial_total": 2.940907888196135,
+        "holding_cost": 0.990406151149053,
+        "backlog_cost": 0.197993051811673,
+        "transfer_cost": 0.217706999298548,
+        "expected_total_cost": 1.406106202259274,
+        "transferred_units": 0.090711249707728
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1408,
+        "expected_total_cost": 1.447466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.45,
+      "joint_stocking": {
+        "initial_per_store": 1.472875233994729,
+        "initial_total": 2.945750467989458,
+        "holding_cost": 0.994572854998225,
+        "backlog_cost": 0.195289548035068,
+        "transfer_cost": 0.220764287525258,
+        "expected_total_cost": 1.410626690558551,
+        "transferred_units": 0.090107872459289
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.143733333333333,
+        "expected_total_cost": 1.4504,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.5,
+      "joint_stocking": {
+        "initial_per_store": 1.47530492340404,
+        "initial_total": 2.95060984680808,
+        "holding_cost": 0.99876022609899,
+        "backlog_cost": 0.192601517163637,
+        "transfer_cost": 0.223755206027777,
+        "expected_total_cost": 1.415116949290404,
+        "transferred_units": 0.089502082411111
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.146666666666667,
+        "expected_total_cost": 1.453333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.55,
+      "joint_stocking": {
+        "initial_per_store": 1.477742738977431,
+        "initial_total": 2.955485477954862,
+        "holding_cost": 1.002967828020659,
+        "backlog_cost": 0.189929400263188,
+        "transfer_cost": 0.226679631862982,
+        "expected_total_cost": 1.41957686014683,
+        "transferred_units": 0.088893973279601
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1496,
+        "expected_total_cost": 1.456266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.6,
+      "joint_stocking": {
+        "initial_per_store": 1.480188399761917,
+        "initial_total": 2.960376799523834,
+        "holding_cost": 1.00719520801644,
+        "backlog_cost": 0.187273633970426,
+        "transfer_cost": 0.229537467583923,
+        "expected_total_cost": 1.424006309570789,
+        "transferred_units": 0.088283641378432
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.152533333333333,
+        "expected_total_cost": 1.4592,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.65,
+      "joint_stocking": {
+        "initial_per_store": 1.482641617321136,
+        "initial_total": 2.965283234642272,
+        "holding_cost": 1.011441897141321,
+        "backlog_cost": 0.184634649996193,
+        "transfer_cost": 0.232328641747241,
+        "expected_total_cost": 1.428405188884755,
+        "transferred_units": 0.087671185564997
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.155466666666667,
+        "expected_total_cost": 1.462133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.7,
+      "joint_stocking": {
+        "initial_per_store": 1.48510209587181,
+        "initial_total": 2.97020419174362,
+        "holding_cost": 1.015707410400468,
+        "backlog_cost": 0.182012874627393,
+        "transfer_cost": 0.235053109388574,
+        "expected_total_cost": 1.432773394416434,
+        "transferred_units": 0.087056707180953
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1584,
+        "expected_total_cost": 1.465066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.75,
+      "joint_stocking": {
+        "initial_per_store": 1.48756953243574,
+        "initial_total": 2.97513906487148,
+        "holding_cost": 1.01999124692869,
+        "backlog_cost": 0.179408728228843,
+        "transfer_cost": 0.237710852463844,
+        "expected_total_cost": 1.437110827621378,
+        "transferred_units": 0.086440309986852
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.161333333333333,
+        "expected_total_cost": 1.468,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.8,
+      "joint_stocking": {
+        "initial_per_store": 1.49004361700741,
+        "initial_total": 2.98008723401482,
+        "holding_cost": 1.024292890201411,
+        "backlog_cost": 0.176822624746365,
+        "transfer_cost": 0.240301880254384,
+        "expected_total_cost": 1.44141739520216,
+        "transferred_units": 0.085822100090852
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.164266666666667,
+        "expected_total_cost": 1.470933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.85,
+      "joint_stocking": {
+        "initial_per_store": 1.492524032737201,
+        "initial_total": 2.985048065474402,
+        "holding_cost": 1.028611808277512,
+        "backlog_cost": 0.174254971212437,
+        "transfer_cost": 0.24282622973391,
+        "expected_total_cost": 1.445693009223859,
+        "transferred_units": 0.085202185871547
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1672,
+        "expected_total_cost": 1.473866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.9,
+      "joint_stocking": {
+        "initial_per_store": 1.495010456130172,
+        "initial_total": 2.990020912260344,
+        "holding_cost": 1.032947454074292,
+        "backlog_cost": 0.171706167255791,
+        "transfer_cost": 0.245283965895444,
+        "expected_total_cost": 1.449937587225527,
+        "transferred_units": 0.084580677894981
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.170133333333333,
+        "expected_total_cost": 1.4768,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 2.95,
+      "joint_stocking": {
+        "initial_per_store": 1.497502557260298,
+        "initial_total": 2.995005114520595,
+        "holding_cost": 1.037299265674673,
+        "backlog_cost": 0.169176604616312,
+        "transfer_cost": 0.247675182036382,
+        "expected_total_cost": 1.454151052327368,
+        "transferred_units": 0.083957688825892
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.173066666666667,
+        "expected_total_cost": 1.479733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.0,
+      "joint_stocking": {
+        "initial_per_store": 1.5,
+        "initial_total": 3.0,
+        "holding_cost": 1.041666666666667,
+        "backlog_cost": 0.166666666666667,
+        "transfer_cost": 0.25,
+        "expected_total_cost": 1.458333333333333,
+        "transferred_units": 0.083333333333333
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.176,
+        "expected_total_cost": 1.482666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.05,
+      "joint_stocking": {
+        "initial_per_store": 1.502502442264742,
+        "initial_total": 3.005004884529485,
+        "holding_cost": 1.046049066514998,
+        "backlog_cost": 0.164176727942051,
+        "transfer_cost": 0.252258570371818,
+        "expected_total_cost": 1.462484364828867,
+        "transferred_units": 0.08270772799076
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.178933333333333,
+        "expected_total_cost": 1.4856,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.1,
+      "joint_stocking": {
+        "initial_per_store": 1.505009536272392,
+        "initial_total": 3.010019072544785,
+        "holding_cost": 1.050445860964657,
+        "backlog_cost": 0.161707153679489,
+        "transfer_cost": 0.254451072629367,
+        "expected_total_cost": 1.466604087273514,
+        "transferred_units": 0.082080991170764
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.181866666666667,
+        "expected_total_cost": 1.488533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.15,
+      "joint_stocking": {
+        "initial_per_store": 1.507520928817,
+        "initial_total": 3.015041857634,
+        "holding_cost": 1.054856432476018,
+        "backlog_cost": 0.159258299368071,
+        "transfer_cost": 0.256577715244045,
+        "expected_total_cost": 1.470692447088134,
+        "transferred_units": 0.081453242934617
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1848,
+        "expected_total_cost": 1.491466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.2,
+      "joint_stocking": {
+        "initial_per_store": 1.510036261556571,
+        "initial_total": 3.020072523113143,
+        "holding_cost": 1.059280150691029,
+        "backlog_cost": 0.156830510311543,
+        "transfer_cost": 0.258638735733902,
+        "expected_total_cost": 1.474749396736474,
+        "transferred_units": 0.080824604916844
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.187733333333333,
+        "expected_total_cost": 1.4944,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.25,
+      "joint_stocking": {
+        "initial_per_store": 1.512555171314356,
+        "initial_total": 3.025110342628713,
+        "holding_cost": 1.063716372929868,
+        "backlog_cost": 0.15442412120462,
+        "transfer_cost": 0.260634400666358,
+        "expected_total_cost": 1.478774894800846,
+        "transferred_units": 0.080195200205033
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.190666666666667,
+        "expected_total_cost": 1.497333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.3,
+      "joint_stocking": {
+        "initial_per_store": 1.515077290393103,
+        "initial_total": 3.030154580786207,
+        "holding_cost": 1.068164444717297,
+        "backlog_cost": 0.152039455724362,
+        "transfer_cost": 0.262565005610018,
+        "expected_total_cost": 1.482768906051676,
+        "transferred_units": 0.079565153215157
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.1936,
+        "expected_total_cost": 1.500266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.35,
+      "joint_stocking": {
+        "initial_per_store": 1.517602246901676,
+        "initial_total": 3.035204493803352,
+        "holding_cost": 1.072623700337837,
+        "backlog_cost": 0.149676826137943,
+        "transfer_cost": 0.264430875034945,
+        "expected_total_cost": 1.486731401510725,
+        "transferred_units": 0.07893458956267
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.196533333333333,
+        "expected_total_cost": 1.5032,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.4,
+      "joint_stocking": {
+        "initial_per_store": 1.520129665093367,
+        "initial_total": 3.040259330186734,
+        "holding_cost": 1.077093463418753,
+        "backlog_cost": 0.147336532928076,
+        "transfer_cost": 0.266232362160922,
+        "expected_total_cost": 1.490662358507751,
+        "transferred_units": 0.078303635929683
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.199466666666667,
+        "expected_total_cost": 1.506133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.45,
+      "joint_stocking": {
+        "initial_per_store": 1.522659165715181,
+        "initial_total": 3.045318331430363,
+        "holding_cost": 1.081573047539692,
+        "backlog_cost": 0.145018864437316,
+        "transfer_cost": 0.267969848753443,
+        "expected_total_cost": 1.494561760730451,
+        "transferred_units": 0.077672419928534
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2024,
+        "expected_total_cost": 1.509066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.5,
+      "joint_stocking": {
+        "initial_per_store": 1.525190366367316,
+        "initial_total": 3.050380732734632,
+        "holding_cost": 1.086061756867733,
+        "backlog_cost": 0.142724096532405,
+        "transfer_cost": 0.269643744867352,
+        "expected_total_cost": 1.49842959826749,
+        "transferred_units": 0.077041069962101
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.205333333333333,
+        "expected_total_cost": 1.512,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.55,
+      "joint_stocking": {
+        "initial_per_store": 1.527722881871994,
+        "initial_total": 3.055445763743987,
+        "holding_cost": 1.090558886816428,
+        "backlog_cost": 0.140452492289762,
+        "transfer_cost": 0.271254488538285,
+        "expected_total_cost": 1.502265867644474,
+        "transferred_units": 0.076409715081207
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.208266666666667,
+        "expected_total_cost": 1.514933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.6,
+      "joint_stocking": {
+        "initial_per_store": 1.530256324650785,
+        "initial_total": 3.060512649301569,
+        "holding_cost": 1.095063724727357,
+        "backlog_cost": 0.138204301703153,
+        "transfer_cost": 0.272802545422223,
+        "expected_total_cost": 1.506070571852733,
+        "transferred_units": 0.075778484839506
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2112,
+        "expected_total_cost": 1.517866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.65,
+      "joint_stocking": {
+        "initial_per_store": 1.532790305109477,
+        "initial_total": 3.065580610218953,
+        "holding_cost": 1.099575550572572,
+        "backlog_cost": 0.135979761414476,
+        "transfer_cost": 0.274288408383736,
+        "expected_total_cost": 1.509843720370784,
+        "transferred_units": 0.075147509146229
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.214133333333333,
+        "expected_total_cost": 1.5208,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.7,
+      "joint_stocking": {
+        "initial_per_store": 1.535324432029534,
+        "initial_total": 3.070648864059069,
+        "holding_cost": 1.104093637676206,
+        "backlog_cost": 0.133779094468548,
+        "transfer_cost": 0.275712597033641,
+        "expected_total_cost": 1.513585329178395,
+        "transferred_units": 0.0745169181172
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.217066666666667,
+        "expected_total_cost": 1.523733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.75,
+      "joint_stocking": {
+        "initial_per_store": 1.537858312965142,
+        "initial_total": 3.075716625930283,
+        "holding_cost": 1.108617253453449,
+        "backlog_cost": 0.131602510092665,
+        "transfer_cost": 0.277075657217049,
+        "expected_total_cost": 1.517295420763163,
+        "transferred_units": 0.073886841924546
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.22,
+        "expected_total_cost": 1.526666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.8,
+      "joint_stocking": {
+        "initial_per_store": 1.54039155464479,
+        "initial_total": 3.080783109289579,
+        "holding_cost": 1.113145660164983,
+        "backlog_cost": 0.129450203501615,
+        "transfer_cost": 0.278378160452949,
+        "expected_total_cost": 1.520974024119547,
+        "transferred_units": 0.073257410645513
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.222933333333333,
+        "expected_total_cost": 1.5296,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.85,
+      "joint_stocking": {
+        "initial_per_store": 1.542923763376349,
+        "initial_total": 3.085847526752699,
+        "holding_cost": 1.117678115684887,
+        "backlog_cost": 0.127322355728753,
+        "transfer_cost": 0.279620703326701,
+        "expected_total_cost": 1.524621174740341,
+        "transferred_units": 0.072628754110831
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.225866666666667,
+        "expected_total_cost": 1.532533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.9,
+      "joint_stocking": {
+        "initial_per_store": 1.545454545454545,
+        "initial_total": 3.090909090909091,
+        "holding_cost": 1.12221387427999,
+        "backlog_cost": 0.125219133483596,
+        "transfer_cost": 0.280803906836965,
+        "expected_total_cost": 1.528236914600551,
+        "transferred_units": 0.072001001753068
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2288,
+        "expected_total_cost": 1.535466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 3.95,
+      "joint_stocking": {
+        "initial_per_store": 1.547983507569726,
+        "initial_total": 3.095967015139451,
+        "holding_cost": 1.126752187398538,
+        "backlog_cost": 0.123140689036348,
+        "transfer_cost": 0.281928415698818,
+        "expected_total_cost": 1.531821292133705,
+        "transferred_units": 0.071374282455397
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.231733333333333,
+        "expected_total_cost": 1.5384,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.0,
+      "joint_stocking": {
+        "initial_per_store": 1.550510257216822,
+        "initial_total": 3.101020514433644,
+        "holding_cost": 1.131292304466046,
+        "backlog_cost": 0.121087160129608,
+        "transfer_cost": 0.282994897604968,
+        "expected_total_cost": 1.535374362200621,
+        "transferred_units": 0.070748724401242
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.234666666666667,
+        "expected_total_cost": 1.541333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.05,
+      "joint_stocking": {
+        "initial_per_store": 1.553034403103381,
+        "initial_total": 3.106068806206762,
+        "holding_cost": 1.135833473686122,
+        "backlog_cost": 0.119058669917441,
+        "transfer_cost": 0.284004042447121,
+        "expected_total_cost": 1.538896186050685,
+        "transferred_units": 0.070124454925215
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2376,
+        "expected_total_cost": 1.544266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.1,
+      "joint_stocking": {
+        "initial_per_store": 1.555555555555556,
+        "initial_total": 3.111111111111111,
+        "holding_cost": 1.140374942844079,
+        "backlog_cost": 0.11705532693187,
+        "transfer_cost": 0.284956561499771,
+        "expected_total_cost": 1.54238683127572,
+        "transferred_units": 0.069501600365798
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.240533333333333,
+        "expected_total_cost": 1.5472,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.15,
+      "joint_stocking": {
+        "initial_per_store": 1.558073326920943,
+        "initial_total": 3.116146653841887,
+        "holding_cost": 1.144915960111068,
+        "backlog_cost": 0.115077225076723,
+        "transfer_cost": 0.285853186568751,
+        "expected_total_cost": 1.545846371756541,
+        "transferred_units": 0.068880285920181
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.243466666666667,
+        "expected_total_cost": 1.550133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.2,
+      "joint_stocking": {
+        "initial_per_store": 1.560587331967184,
+        "initial_total": 3.121174663934369,
+        "holding_cost": 1.149455774846543,
+        "backlog_cost": 0.113124443648697,
+        "transfer_cost": 0.286694669107075,
+        "expected_total_cost": 1.549274887602315,
+        "transferred_units": 0.068260635501685
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2464,
+        "expected_total_cost": 1.553066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.25,
+      "joint_stocking": {
+        "initial_per_store": 1.563097188275236,
+        "initial_total": 3.126194376550472,
+        "holding_cost": 1.153993638396809,
+        "backlog_cost": 0.111197047385349,
+        "transfer_cost": 0.287481779300701,
+        "expected_total_cost": 1.55267246508286,
+        "transferred_units": 0.067642771600165
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.249333333333333,
+        "expected_total_cost": 1.556,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.3,
+      "joint_stocking": {
+        "initial_per_store": 1.565602516626278,
+        "initial_total": 3.131205033252556,
+        "holding_cost": 1.158528804887473,
+        "backlog_cost": 0.109295086539667,
+        "transfer_cost": 0.288215305126918,
+        "expected_total_cost": 1.556039196554057,
+        "transferred_units": 0.067026815145795
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.252266666666667,
+        "expected_total_cost": 1.558933333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.35,
+      "joint_stocking": {
+        "initial_per_store": 1.568102941381221,
+        "initial_total": 3.136205882762441,
+        "holding_cost": 1.163060532007622,
+        "backlog_cost": 0.107418596980721,
+        "transfer_cost": 0.288896051388194,
+        "expected_total_cost": 1.559375180376537,
+        "transferred_units": 0.066412885376596
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2552,
+        "expected_total_cost": 1.561866666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.4,
+      "joint_stocking": {
+        "initial_per_store": 1.570598090851831,
+        "initial_total": 3.141196181703662,
+        "holding_cost": 1.167588081783623,
+        "backlog_cost": 0.105567600319847,
+        "transfer_cost": 0.289524838724372,
+        "expected_total_cost": 1.562680520827842,
+        "transferred_units": 0.065801099710085
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.258133333333333,
+        "expected_total_cost": 1.5648,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.45,
+      "joint_stocking": {
+        "initial_per_store": 1.573087597662529,
+        "initial_total": 3.146175195325058,
+        "holding_cost": 1.172110721340476,
+        "backlog_cost": 0.103742104061675,
+        "transfer_cost": 0.290102502606137,
+        "expected_total_cost": 1.565955328008289,
+        "transferred_units": 0.065191573619357
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.261066666666667,
+        "expected_total_cost": 1.567733333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.5,
+      "joint_stocking": {
+        "initial_per_store": 1.575571099101948,
+        "initial_total": 3.151142198203895,
+        "holding_cost": 1.176627723648712,
+        "backlog_cost": 0.101942101779268,
+        "transfer_cost": 0.290629892312764,
+        "expected_total_cost": 1.569199717740743,
+        "transferred_units": 0.064584420513947
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.264,
+        "expected_total_cost": 1.570666666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.55,
+      "joint_stocking": {
+        "initial_per_store": 1.578048237463403,
+        "initial_total": 3.156096474926806,
+        "holding_cost": 1.181138368254934,
+        "backlog_cost": 0.100167573312514,
+        "transfer_cost": 0.291107869897126,
+        "expected_total_cost": 1.572413811464574,
+        "transferred_units": 0.063979751625742
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.266933333333333,
+        "expected_total_cost": 1.5736,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.6,
+      "joint_stocking": {
+        "initial_per_store": 1.580518660373467,
+        "initial_total": 3.161037320746934,
+        "holding_cost": 1.185641941994151,
+        "backlog_cost": 0.098418484988869,
+        "transfer_cost": 0.291537309141003,
+        "expected_total_cost": 1.575597736124024,
+        "transferred_units": 0.063377675900218
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.269866666666667,
+        "expected_total_cost": 1.576533333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.65,
+      "joint_stocking": {
+        "initial_per_store": 1.582982021107901,
+        "initial_total": 3.165964042215801,
+        "holding_cost": 1.190137739682163,
+        "backlog_cost": 0.096694789865446,
+        "transfer_cost": 0.291919094503679,
+        "expected_total_cost": 1.578751624051287,
+        "transferred_units": 0.062778299893264
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2728,
+        "expected_total_cost": 1.579466666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.7,
+      "joint_stocking": {
+        "initial_per_store": 1.585437978894252,
+        "initial_total": 3.170875957788504,
+        "holding_cost": 1.194625064786357,
+        "backlog_cost": 0.094996427991412,
+        "transfer_cost": 0.292254120066805,
+        "expected_total_cost": 1.581875612844574,
+        "transferred_units": 0.062181727673788
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.275733333333333,
+        "expected_total_cost": 1.5824,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.75,
+      "joint_stocking": {
+        "initial_per_store": 1.587886199200495,
+        "initial_total": 3.175772398400991,
+        "holding_cost": 1.199103230073383,
+        "backlog_cost": 0.093323326689568,
+        "transfer_cost": 0.292543288478496,
+        "expected_total_cost": 1.584969845241446,
+        "transferred_units": 0.061588060732315
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.278666666666667,
+        "expected_total_cost": 1.585333333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.8,
+      "joint_stocking": {
+        "initial_per_store": 1.590326354009143,
+        "initial_total": 3.180652708018287,
+        "holding_cost": 1.203571558232275,
+        "backlog_cost": 0.091675400855954,
+        "transfer_cost": 0.292787509899516,
+        "expected_total_cost": 1.588034468987745,
+        "transferred_units": 0.060997397895732
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2816,
+        "expected_total_cost": 1.588266666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.85,
+      "joint_stocking": {
+        "initial_per_store": 1.592758122076334,
+        "initial_total": 3.185516244152668,
+        "holding_cost": 1.208029382471735,
+        "backlog_cost": 0.09005255327627,
+        "transfer_cost": 0.292987700954398,
+        "expected_total_cost": 1.591069636702404,
+        "transferred_units": 0.06040983524833
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.284533333333333,
+        "expected_total_cost": 1.5912,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.9,
+      "joint_stocking": {
+        "initial_per_store": 1.595181189175457,
+        "initial_total": 3.190362378350914,
+        "holding_cost": 1.212476047090382,
+        "backlog_cost": 0.08845467495787,
+        "transfer_cost": 0.293144783690233,
+        "expected_total_cost": 1.594075505738484,
+        "transferred_units": 0.059825466059231
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.287466666666667,
+        "expected_total_cost": 1.594133333333333,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 4.95,
+      "joint_stocking": {
+        "initial_per_store": 1.597595248324956,
+        "initial_total": 3.195190496649912,
+        "holding_cost": 1.216910908018924,
+        "backlog_cost": 0.086881645476047,
+        "transfer_cost": 0.29325968454576,
+        "expected_total_cost": 1.597052238040731,
+        "transferred_units": 0.059244380716315
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.2904,
+        "expected_total_cost": 1.597066666666667,
+        "transferred_units": 0.058666666666667
+      }
+    },
+    {
+      "unit_transfer_cost": 5.0,
+      "joint_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.293333333333333,
+        "expected_total_cost": 1.6,
+        "transferred_units": 0.058666666666667
+      },
+      "independent_stocking": {
+        "initial_per_store": 1.6,
+        "initial_total": 3.2,
+        "holding_cost": 1.221333333333333,
+        "backlog_cost": 0.085333333333333,
+        "transfer_cost": 0.293333333333333,
+        "expected_total_cost": 1.6,
+        "transferred_units": 0.058666666666667
+      }
+    }
+  ],
+  "route_example": {
+    "nearest_first_cost": 6,
+    "min_full_match_cost": 4,
+    "matchings": [
+      {
+        "origins": [
+          0,
+          3
+        ],
+        "destinations": [
+          2,
+          5
+        ],
+        "cost": 4
+      },
+      {
+        "origins": [
+          0,
+          3
+        ],
+        "destinations": [
+          5,
+          2
+        ],
+        "cost": 6
+      }
+    ]
+  }
+}

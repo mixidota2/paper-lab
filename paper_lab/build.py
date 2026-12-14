@@ -490,6 +490,10 @@ def _render_site(root: Path, papers: Path, site: Path, labs: list[Lab]) -> None:
         if lab.id in {"deep-cross-division", "discounted-perishables-forecast"}:
             shutil.copy2(lab.source_dir / "evidence.md", download_dir / "evidence.md")
             shutil.copy2(lab.source_dir / "interactive.html", download_dir / "interactive.html")
+        if lab.id == "fafe-goyal-multilocation-newsvendor":
+            for name in ("interactive.html", "copy.json", "fafe-reference-sweep.json",
+                         "independent_oracle.py", "dom.test.cjs", "model.test.cjs"):
+                shutil.copy2(lab.source_dir / name, download_dir / name)
         if lab.id == "series-wise-validation":
             for name in ("table3.json", "evidence.md"):
                 shutil.copy2(lab.source_dir / name, download_dir / name)
@@ -520,6 +524,8 @@ def _render_site(root: Path, papers: Path, site: Path, labs: list[Lab]) -> None:
             local_experiment_files += ["interactive.html", "evidence.md"]
         if lab.id == "deep-cross-division":
             local_experiment_files += ["interactive.html", "test.cjs", "evidence.md"]
+        if lab.id == "fafe-goyal-multilocation-newsvendor":
+            local_experiment_files += ["interactive.html"]
         if lab.id == "featurearc-inherited-defects-chain-gates":
             local_experiment_files += ["render.py", "interactive.js"]
         sections = paper_sections(lab)
