@@ -1317,7 +1317,9 @@ def readme_catalog_122_hash(root,path,expected,algorithm):
     assert current['before'][algorithm]==previous
     added=json.loads((root/'tests/root_readme_catalog_125_hashes.json').read_text())
     assert added['before'][algorithm]==current['after'][algorithm]
-    return added['after'][algorithm]
+    newest=json.loads((root/'tests/root_readme_catalog_126_hashes.json').read_text())
+    assert newest['before'][algorithm]==added['after'][algorithm]
+    return newest['after'][algorithm]
 
 
 def readme_overview_fields_hash(root,path,expected,algorithm):
@@ -5077,6 +5079,17 @@ def before_readme_overview_fields(root,path,raw):
     return previous
 
 
+def before_readme_catalog_126(root,path,raw):
+    if path != 'README.md':
+        return raw
+    receipt=json.loads((root/'tests/root_readme_catalog_126_hashes.json').read_text())
+    assert hashlib.sha256(raw).hexdigest()==receipt['after']['sha256']
+    assert raw.count('126件のLab'.encode())==3
+    raw=raw.replace('126件のLab'.encode(),'125件のLab'.encode())
+    assert hashlib.sha256(raw).hexdigest()==receipt['before']['sha256']
+    return raw
+
+
 def before_readme_catalog_125(root,path,raw):
     if path != 'README.md':
         return raw
@@ -5101,7 +5114,7 @@ def before_readme_catalog_124(root,path,raw):
 
 def before_readme_catalog_122(root,path,raw):
     if path == 'README.md':
-        raw=before_readme_catalog_125(root,path,raw)
+        raw=before_readme_catalog_125(root,path,before_readme_catalog_126(root,path,raw))
         raw=before_readme_overview_fields(root,path,before_readme_catalog_124(root,path,raw))
         next_count=json.loads((root/'tests/root_readme_catalog_123_hashes.json').read_text())
         assert hashlib.sha256(raw).hexdigest()==next_count['after']['sha256']

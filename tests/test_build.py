@@ -64,6 +64,7 @@ EXPECTED = {
 
     "netflix-counterfactual-observability": "2609.22747",
     "netflix-recommendation-concentration": "2608.21274",
+    "fafe-goyal-multilocation-newsvendor": "2611.28596",
     "unique-baidu-unified-retrieval-ranking": "2609.23718",
     "flashvector-unity-serving-stack-agent": "2609.17391",
     "grace-meta-ads-gtm-serving": "2608.00938",
@@ -137,7 +138,7 @@ def test_library_has_the_full_registry_catalog_and_a_doi_only_paper():
     labs = load_all_labs(ROOT / "papers")
     arxiv_labs = {lab.id: lab.arxiv_id for lab in labs if lab.arxiv_id}
     assert arxiv_labs == EXPECTED
-    assert len(labs) == 125
+    assert len(labs) == 126
     assert_catalog(lab.id for lab in labs)
     assert all(lab.urls.arxiv == f"https://arxiv.org/abs/{lab.arxiv_id}" for lab in labs if lab.arxiv_id)
     shelf = next(lab for lab in labs if lab.id == "whole-foods-shelf")

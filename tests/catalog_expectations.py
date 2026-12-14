@@ -28,9 +28,9 @@ assert TRACE not in EXISTING
 
 def assert_catalog(ids):
     actual = list(ids)
-    assert len(actual) == len(set(actual)) == 125
+    assert len(actual) == len(set(actual)) == 126
     assert set(CURRENT['ids']) == EXISTING | {TRACE}
-    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration'}, 'Existing main Labs must remain when adding a paper'
+    assert set(actual) == set(CURRENT['ids']) | {EPISEM, DELETION, FEATUREARC, INVENTORY_CT, ASSORTMENT, TRIAL_TRACE, REUSEGR, RETAIL_GRAIN, SERIES_CV, HASTERAD, 'deep-cross-division', 'ono-inventory-forecast-selection', 'discounted-perishables-forecast', 'ahe-beta-receipt', 'stockout-data-debt', 'bitemporal-inventory-replay', 'stockout-substitution-likelihood', 'stockout-label-policy-sales', 'freshretailnet-demand-recovery', 'netflix-recommendation-concentration', 'fafe-goyal-multilocation-newsvendor'}, 'Existing main Labs must remain when adding a paper'
 
 
 def update_review_runner_124_to_125(source):
@@ -44,6 +44,22 @@ def update_review_runner_124_to_125(source):
         ("locator('[data-paper]').count() == 124", "locator('[data-paper]').count() == 125", 2),
         ("locator('[data-paper]:visible').count() == 124", "locator('[data-paper]:visible').count() == 125", 2),
         ("124件のLab ／ 3件のテーマガイド", "125件のLab ／ 3件のテーマガイド", 1),
+    ):
+        assert source.count(old) == count, old
+        source = source.replace(old, new)
+    return source
+
+def update_review_runner_125_to_126(source):
+    """Replay only explicit catalog-count textual edits from the prior review runner."""
+    source = ast.unparse(ast.parse(source))
+    for old, new, count in (
+        ("Prepared 125-Lab review.", "Prepared 126-Lab review.", 1),
+        ("len(pages) == 125", "len(pages) == 126", 1),
+        ("Expected all 125 pages", "Expected all 126 pages", 1),
+        ("'pages': 125", "'pages': 126", 1),
+        ("locator('[data-paper]').count() == 125", "locator('[data-paper]').count() == 126", 2),
+        ("locator('[data-paper]:visible').count() == 125", "locator('[data-paper]:visible').count() == 126", 2),
+        ("125件のLab ／ 3件のテーマガイド", "126件のLab ／ 3件のテーマガイド", 1),
     ):
         assert source.count(old) == count, old
         source = source.replace(old, new)
