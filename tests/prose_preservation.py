@@ -327,6 +327,8 @@ def reading_prose_hash(root, path, expected, algorithm='sha256'):
     from paper_result_overviews import paper_result_overview_hash
     expected = paper_result_overview_hash(root, path, expected, algorithm)
     expected = accuracy_service_scope_hash(root, path, expected, algorithm)
+    from accuracy_reader_19 import accuracy_reader_19_hash
+    expected = accuracy_reader_19_hash(root, path, expected, algorithm)
     expected = wholefoods_paper_simulation_scope_hash(root, path, expected, algorithm)
     from forecast_critic_reader_09 import forecast_critic_reader_09_hash
     expected = readme_catalog_122_hash(root, path, expected, algorithm)

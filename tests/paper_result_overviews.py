@@ -238,6 +238,8 @@ def bitemporal_author_overview_hash(root, path, expected, algorithm):
 def before_paper_result_overview(root, path, raw):
     from prose_preservation import before_wholefoods_paper_simulation_scope
     raw = before_wholefoods_paper_simulation_scope(root, path, raw)
+    from accuracy_reader_19 import before_accuracy_reader_19
+    raw = before_accuracy_reader_19(root, path, raw)
     from prose_preservation import before_accuracy_service_scope
     raw = before_accuracy_service_scope(root, path, raw)
     from proximal_cost_comparators import before_proximal_cost_comparators

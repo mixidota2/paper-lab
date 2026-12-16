@@ -15,10 +15,15 @@ from prose_preservation import (
 )
 
 from paper_result_overviews import before_paper_result_overview
+from accuracy_reader_19 import before_accuracy_reader_19
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'accuracy-not-service-intermittent-demand'
 FILES = json.loads((ROOT / 'tests/accuracy_full_rewrite_hashes.json').read_text())['files']
+
+
+def archived(path):
+    return before_accuracy_reader_19(ROOT, path, (ROOT / path).read_bytes())
 
 
 @pytest.mark.parametrize('path, algorithm', tuple(itertools.product(FILES, ('blob', 'sha256'))))
@@ -39,7 +44,7 @@ def test_accuracy_source_guards_match_exact_reviewed_bytes(path, algorithm):
 
 
 def test_accuracy_distinguishes_benchmark_counts_and_actual_service():
-    data = yaml.safe_load((ROOT / 'papers' / NAME / 'lab.yaml').read_text())
+    data = yaml.safe_load(archived(f'papers/{NAME}/lab.yaml'))
     p = data['sections']['problem']
     e = data['sections']['evidence']
     assert all(s in p for s in ('4,021品目','3,828品目','20,330件','4,558品目'))
@@ -51,13 +56,13 @@ def test_accuracy_distinguishes_benchmark_counts_and_actual_service():
 def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes():
     slug_path = 'papers/' + NAME + '/'
     path = slug_path + 'lab.yaml'
-    after_raw = before_accuracy_metric_definition(ROOT, path, before_accuracy_service_scope(ROOT, path, (ROOT / path).read_bytes()))
+    after_raw = before_accuracy_metric_definition(ROOT, path, before_accuracy_service_scope(ROOT, path, archived(path)))
     before_raw = before_accuracy_rank_reading(ROOT, path, after_raw)
     after, before = map(yaml.safe_load, (after_raw, before_raw))
     revised_summary = after.pop('summary')
     before.pop('summary')
     readme_path = slug_path + 'README.md'
-    assert revised_summary in before_accuracy_metric_definition(ROOT, readme_path, before_accuracy_service_scope(ROOT, readme_path, (ROOT / readme_path).read_bytes())).decode()
+    assert revised_summary in before_accuracy_metric_definition(ROOT, readme_path, before_accuracy_service_scope(ROOT, readme_path, archived(readme_path))).decode()
     overview = after['sections'].pop('overview')
     before['sections'].pop('overview')
     assert all(s in overview for s in ('予測誤差（MASE）が小さい順', '注文完納率が高い順',
@@ -74,7 +79,7 @@ def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes(
     assert after == before
     for name in ('lab.yaml', 'README.md'):
         name = slug_path + name
-        raw = before_accuracy_metric_definition(ROOT, name, before_accuracy_service_scope(ROOT, name, (ROOT / name).read_bytes()))
+        raw = before_accuracy_metric_definition(ROOT, name, before_accuracy_service_scope(ROOT, name, archived(name)))
         previous = before_accuracy_rank_reading(ROOT, name, raw)
         expected = hashlib.sha256(previous).hexdigest()
         assert accuracy_rank_reading_hash(ROOT, name, expected) == hashlib.sha256(raw).hexdigest()
@@ -84,17 +89,17 @@ def test_accuracy_rank_text_and_source_labels_change_without_experiment_changes(
 
 
 def test_accuracy_metric_definitions_distinguish_order_and_material_outcomes():
-    src = ROOT / 'papers' / NAME
-    data = yaml.safe_load((src / 'lab.yaml').read_text())
+    old = lambda filename: archived(f'papers/{NAME}/{filename}').decode()
+    data = yaml.safe_load(old('lab.yaml'))
     sections = data['sections']
-    assert data['summary'] in (src / 'README.md').read_text()
+    assert data['summary'] in old('README.md')
     assert '実際の補充方法は変えていません' in sections['overview']
     assert all(k in sections['evidence'] for k in (
         '例示の目標', '補正後のChronos-2も届きません',
         '注文完納率の54%から63%', '品目別の代理指標の77.5%から92.0%',
     ))
     assert '契約基準' not in sections['evidence']
-    for prose in (sections['problem'], (src / 'method.md').read_text()):
+    for prose in (sections['problem'], old('method.md')):
         assert '需要が一度もなかった組み合わせは1' in prose
         assert '各組み合わせを同じ重みで平均' in prose
 
@@ -103,7 +108,7 @@ def test_accuracy_metric_definitions_distinguish_order_and_material_outcomes():
 @pytest.mark.parametrize('algorithm', ('sha256', 'blob'))
 def test_accuracy_metric_definition_receipt_rejects_unreviewed_bytes(filename, algorithm):
     path = 'papers/' + NAME + '/' + filename
-    raw = before_accuracy_service_scope(ROOT, path, (ROOT / path).read_bytes())
+    raw = before_accuracy_service_scope(ROOT, path, archived(path))
     before = before_accuracy_metric_definition(ROOT, path, raw)
 
     def digest(content):
@@ -124,7 +129,7 @@ def test_mapping_keeps_author_benchmark_and_artificial_replay_separate(tmp_path)
     path = f'papers/{NAME}/mapping.md'
     raw = (ROOT / path).read_bytes()
     assert before_paper_result_overview(ROOT, path, raw) != raw
-    _, paper, lab, _ = raw.decode().split('\n## ')
+    _, paper, lab, _ = archived(path).decode().split('\n## ')
     assert all(token in paper for token in ('80%', '−0.555', '−0.278', '54%から63%',
                                              '77.5%から92.0%', '期間中に需要がなかった場合は100%'))
     assert all(token in lab for token in ('−0.555264', '144件', '2期間', '47.9%から97.9%',
@@ -132,14 +137,18 @@ def test_mapping_keeps_author_benchmark_and_artificial_replay_separate(tmp_path)
     assert '47.9%' not in paper and '144件' not in paper
     build(ROOT, site_dir=tmp_path)
     assert (tmp_path/'downloads'/NAME/'mapping.md').read_bytes() == raw
-    assert '非公開の注文を処理し直したわけではなく' in (tmp_path/'papers'/f'{NAME}.html').read_text()
+    live_paper, live_lab = raw.decode().split('## Labの検証', 1)
+    assert '47.9%' not in live_paper and '144件' not in live_paper
+    assert 'この計算に非公開の実注文は使っておらず' in (tmp_path/'papers'/f'{NAME}.html').read_text()
+    assert '−0.555264' in live_lab and '144件' in live_lab
+    assert '表Vで測ったのは別の指標' in live_paper
 
 
 
 @pytest.mark.parametrize('filename', ('lab.yaml', 'README.md', 'method.md', 'mapping.md'))
 def test_accuracy_service_scope_receipt_rejects_unreviewed_bytes(filename):
     path = f'papers/{NAME}/{filename}'
-    raw = (ROOT / path).read_bytes()
+    raw = archived(path)
     prior = before_accuracy_service_scope(ROOT, path, raw)
     assert prior == subprocess.check_output(['git', 'show', f'8f976c7289fcaaa85e0accf8e39f11105100907a:{path}'], cwd=ROOT)
     for algorithm, digest in (

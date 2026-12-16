@@ -115,17 +115,30 @@ def test_forecast_prose_defines_denominators_and_information_boundaries():
 def test_order_completion_and_quantity_fill_are_distinct():
     a = ROOT/'papers/accuracy-not-service-intermittent-demand'
     b = ROOT/'papers/bridging-forecast-accuracy-inventory-kpis'
-    first = yaml.safe_load((a/'lab.yaml').read_text())
+    from accuracy_reader_19 import before_accuracy_reader_19
+
+    def old(filename):
+        f = a / filename
+        return before_accuracy_reader_19(ROOT, f.relative_to(ROOT).as_posix(), f.read_bytes()).decode()
+
+    first = yaml.safe_load(old('lab.yaml'))
     second = yaml.safe_load((b/'lab.yaml').read_text())
     assert '注文完納率（COFR）は、全明細を満たした注文数を全注文数で割った値' in first['sections']['problem']
     assert '需要196個のうち147個（75%）をすぐに満たしました' in second['sections']['results']
-    assert '品目ごとの比を平均した値ではない' in (a/'method.md').read_text()
+    assert '品目ごとの比を平均した値ではない' in old('method.md')
     assert '評価期間中の需要で更新しない' in (b/'method.md').read_text()
     assert '未納分を翌日へ繰り越さない' in (b/'method.md').read_text()
     # This older download mirrors only its summary and verification scope.
-    readme = normalized((a/'README.md').read_text())
+    readme = normalized(old('README.md'))
     for value in [first['summary'], first['sections']['what_we_verified'], first['sections']['what_we_did_not_verify']]:
         assert normalized(value) in readme
+
+    live = yaml.safe_load((a/'lab.yaml').read_text())
+    assert '明細をすべて満たした注文数を全注文数で割った割合' in live['sections']['problem']
+    assert '品目ごとの比の平均ではない' in (a/'method.md').read_text()
+    readme = (a/'README.md').read_text()
+    for token in ('20,330件', '−0.555', '−0.278', 'NOT OBSERVED', 'NOT TESTED'):
+        assert token in readme
 
 
 def test_inventory_learning_explanations_keep_conditions_and_download_mirrors():
